@@ -30,7 +30,7 @@ describe('CommandEmpty', () => {
   it('exposes part="empty"', async () => {
     await renderTemplate('<mui-command-empty>No results found.</mui-command-empty>', {
       imports: [CommandEmpty],
-      providers: [{ provide: COMMAND_CONTEXT, useValue: makeCtx() }],
+      providers: [{ provide: COMMAND_CONTEXT, useValue: makeCtx('xyz') }],
     });
     expect(document.querySelector('.mui-command-empty')).toHaveAttribute('part', 'empty');
   });

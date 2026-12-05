@@ -6,10 +6,12 @@ import {
   InjectionToken,
   Signal,
   ViewEncapsulation,
+  computed,
   inject,
   input,
   model,
   output,
+  signal,
 } from '@angular/core';
 
 export interface CommandContext {
@@ -18,6 +20,10 @@ export interface CommandContext {
   onItemActivated(value: string, label: string): void;
   focusNext(): void;
   focusPrev(): void;
+  /** True while at least one item matches the search. Optional for custom contexts. */
+  readonly hasMatches?: Signal<boolean>;
+  /** Called by each item with a signal telling whether it is currently visible. Returns an unregister fn. */
+  registerItem?(visible: Signal<boolean>): () => void;
 }
 
 export const COMMAND_CONTEXT = new InjectionToken<CommandContext>('COMMAND_CONTEXT');
@@ -53,6 +59,8 @@ export const COMMAND_CONTEXT = new InjectionToken<CommandContext>('COMMAND_CONTE
           self.itemActivated.emit({ value, label }),
         focusNext: () => self.moveFocus(1, host.nativeElement),
         focusPrev: () => self.moveFocus(-1, host.nativeElement),
+        hasMatches: self.hasMatches,
+        registerItem: (visible: Signal<boolean>) => self.registerItem(visible),
       }),
       deps: [Command, ElementRef],
     },
@@ -70,10 +78,22 @@ export class Command {
   /** Emits the `value` and `label` of the item the user runs. */
   readonly itemActivated = output<{ value: string; label: string }>();
 
+  private readonly _items = signal<readonly Signal<boolean>[]>([]);
+
+  /** True when at least one registered item is visible for the current search. */
+  readonly hasMatches = computed(() => this._items().some((visible) => visible()));
+
+  registerItem(visible: Signal<boolean>): () => void {
+    this._items.update((list) => [...list, visible]);
+    return () => this._items.update((list) => list.filter((v) => v !== visible));
+  }
+
   moveFocus(direction: 1 | -1, host: HTMLElement): void {
+    // Skip disabled items and items filtered out by the search (their host is display:none,
+    // which makes .focus() a silent no-op and would strand keyboard focus).
     const items = Array.from(
       host.querySelectorAll<HTMLElement>('[data-command-item]:not([aria-disabled="true"])'),
-    );
+    ).filter((el) => el.closest<HTMLElement>('mui-command-item')?.style.display !== 'none');
     if (!items.length) return;
     const active = this.doc.activeElement as HTMLElement | null;
     const idx = active ? items.indexOf(active) : -1;

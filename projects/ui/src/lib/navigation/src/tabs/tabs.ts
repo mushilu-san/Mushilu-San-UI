@@ -2,9 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   InjectionToken,
+  Signal,
   ViewEncapsulation,
-  model,
+  effect,
   input,
+  model,
+  signal,
 } from '@angular/core';
 import type { TabsOrientation } from './tabs.types';
 
@@ -33,4 +36,23 @@ export class Tabs {
   /** Whether the tab list runs horizontally or vertically. Default `horizontal`. */
   orientation = input<TabsOrientation>('horizontal');
   readonly uid = `t${++nextTabsUid}`;
+
+  private readonly _tabs = signal<readonly { value: string; disabled: Signal<boolean> }[]>([]);
+
+  constructor() {
+    // No tab selected yet: fall back to the first enabled one so the tablist is tabbable
+    // and a panel is visible.
+    effect(() => {
+      if (this.activeTab()) return;
+      const first = this._tabs().find((t) => !t.disabled());
+      if (first) this.activeTab.set(first.value);
+    });
+  }
+
+  /** Called by each Tab on init. Returns an unregister fn. */
+  registerTab(value: string, disabled: Signal<boolean>): () => void {
+    const entry = { value, disabled };
+    this._tabs.update((l) => [...l, entry]);
+    return () => this._tabs.update((l) => l.filter((t) => t !== entry));
+  }
 }

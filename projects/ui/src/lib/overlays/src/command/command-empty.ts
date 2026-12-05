@@ -42,10 +42,9 @@ export class CommandEmpty {
   protected readonly ctx = inject(COMMAND_CONTEXT);
 
   protected shouldShow(): boolean {
-    // Shown when the parent Command has a search but no items are visible.
-    // Items hide themselves — the empty state is always rendered, visibility
-    // is handled by the host element display binding above combined with the
-    // parent checking visible items count. For simplicity, always render.
-    return true;
+    // Shown only when there is a search and no registered item matches it.
+    // Contexts that do not track matches fall back to "search is non-empty".
+    if (!this.ctx.search()) return false;
+    return this.ctx.hasMatches ? !this.ctx.hasMatches() : true;
   }
 }

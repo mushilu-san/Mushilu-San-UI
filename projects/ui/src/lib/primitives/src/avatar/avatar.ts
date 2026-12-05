@@ -4,7 +4,7 @@ import {
   ViewEncapsulation,
   computed,
   input,
-  signal,
+  linkedSignal,
 } from '@angular/core';
 import type { AvatarShape, AvatarSize } from './avatar.types';
 
@@ -45,7 +45,11 @@ export class Avatar {
   /** Avatar shape: `circle` or `square`. Default `circle`. */
   shape = input<AvatarShape>('circle');
 
-  protected readonly imgError = signal(false);
+  /** Resets whenever `src` changes, so a new URL gets a fresh chance after an earlier failure. */
+  protected readonly imgError = linkedSignal<string | undefined, boolean>({
+    source: this.src,
+    computation: () => false,
+  });
   protected readonly initials = computed(() => initials(this.name() || '?'));
   protected readonly showImage = computed(() => !!this.src() && !this.imgError());
   protected readonly showText = computed(() => !this.showImage());

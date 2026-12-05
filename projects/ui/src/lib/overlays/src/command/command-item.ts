@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -63,6 +64,11 @@ export class CommandItem {
     if (!q) return false;
     return !this.value().toLowerCase().includes(q);
   });
+
+  constructor() {
+    const unregister = this.ctx.registerItem?.(computed(() => !this.isHidden()));
+    if (unregister) inject(DestroyRef).onDestroy(unregister);
+  }
 
   protected onActivate(): void {
     if (this.disabled()) return;

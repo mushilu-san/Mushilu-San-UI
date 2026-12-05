@@ -14,6 +14,7 @@
   [attr.aria-label]="heading() ? null : ariaLabel() || null"
   (close)="onNativeClose()"
   (cancel)="onCancel($event)"
+  (keydown.escape)="onEscapeKey($event)"
   (click)="onBackdropClick($event)"
 >
   <div class="mui-dialog__surface">

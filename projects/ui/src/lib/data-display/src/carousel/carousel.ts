@@ -35,6 +35,11 @@ import { CAROUSEL_CONTEXT, CarouselContext } from './carousel-context';
     '[attr.aria-roledescription]': '"carousel"',
     '[attr.part]': '"root"',
     '(keydown)': 'onKeydown($event)',
+    // Auto-play pauses while the user is pointing at or focused inside the carousel (WCAG 2.2.2).
+    '(mouseenter)': '_paused.set(true)',
+    '(mouseleave)': '_paused.set(false)',
+    '(focusin)': '_paused.set(true)',
+    '(focusout)': '_paused.set(false)',
   },
 })
 export class Carousel implements CarouselContext {
@@ -53,6 +58,7 @@ export class Carousel implements CarouselContext {
   readonly count = this._count;
 
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly _paused = signal(false);
 
   constructor() {
     // Clamp active index whenever item count decreases (B-8).
@@ -63,13 +69,12 @@ export class Carousel implements CarouselContext {
       }
     });
 
-    // (Re)start auto-play whenever the interval changes; cleanup stops the old timer (H-B-3d9b82).
+    // (Re)start auto-play whenever the interval changes or pause flips (H-B-3d9b82).
     effect((onCleanup) => {
       const ms = this.autoPlay();
-      if (ms > 0) {
-        const timer = setInterval(() => this.next(), ms);
-        onCleanup(() => clearInterval(timer));
-      }
+      if (ms <= 0 || this._paused()) return;
+      const timer = setInterval(() => this.next(), ms);
+      onCleanup(() => clearInterval(timer));
     });
   }
 

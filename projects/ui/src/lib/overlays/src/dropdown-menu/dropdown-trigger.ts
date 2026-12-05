@@ -17,9 +17,10 @@ export class DropdownTrigger {
   private readonly ctx = inject(DROPDOWN_MENU_CONTEXT);
   protected readonly isOpen = computed(() => this.ctx.open());
 
-  @HostListener('click', ['$event'])
-  protected onClick(event: MouseEvent): void {
-    event.stopPropagation();
+  @HostListener('click')
+  protected onClick(): void {
+    // Inside <mui-dropdown-menu>, so its own document:click handler ignores this click;
+    // other overlays still need to see it to close themselves.
     this.ctx.toggle();
   }
 }

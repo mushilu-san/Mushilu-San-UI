@@ -40,7 +40,7 @@ describe('ComboboxItem', () => {
     expect(screen.getByRole('option')).toHaveAttribute('aria-selected', 'false');
   });
 
-  it('calls ctx.selectItem(value, value) on click', async () => {
+  it('calls ctx.selectItem(value, text) on click', async () => {
     const user = userEvent.setup();
     const ctx = makeCtx();
     await renderTemplate('<mui-combobox-item value="vue">Vue</mui-combobox-item>', {
@@ -48,7 +48,7 @@ describe('ComboboxItem', () => {
       providers: [{ provide: COMBOBOX_CONTEXT, useValue: ctx }],
     });
     await user.click(screen.getByRole('option'));
-    expect(ctx.selectItem).toHaveBeenCalledWith('vue', 'vue');
+    expect(ctx.selectItem).toHaveBeenCalledWith('vue', 'Vue');
   });
 
   it('disabled item does not call ctx.selectItem on click', async () => {

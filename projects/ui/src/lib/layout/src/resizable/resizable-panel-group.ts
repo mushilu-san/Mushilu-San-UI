@@ -171,17 +171,15 @@ export class ResizablePanelGroup implements ResizableGroupContext, OnDestroy {
     this._sizes.update((sizes) => {
       const s = [...sizes];
       const reg = this._registry;
-      const newA = Math.max(
-        reg[panelAIdx].minSize,
-        Math.min(reg[panelAIdx].maxSize, s[panelAIdx] + deltaPct),
-      );
-      const act = newA - s[panelAIdx];
-      const newB = Math.max(
-        reg[panelBIdx].minSize,
-        Math.min(reg[panelBIdx].maxSize, s[panelBIdx] - act),
-      );
-      s[panelAIdx] = newA;
-      s[panelBIdx] = newB;
+      const a = reg[panelAIdx];
+      const b = reg[panelBIdx];
+      // Whatever A gains B loses (and vice versa), so the move is limited by BOTH panels' bounds;
+      // otherwise one panel could keep growing after the other hit its limit and the total drifts.
+      const maxGrow = Math.max(0, Math.min(a.maxSize - s[panelAIdx], s[panelBIdx] - b.minSize));
+      const maxShrink = Math.max(0, Math.min(s[panelAIdx] - a.minSize, b.maxSize - s[panelBIdx]));
+      const delta = Math.max(-maxShrink, Math.min(maxGrow, deltaPct));
+      s[panelAIdx] = s[panelAIdx] + delta;
+      s[panelBIdx] = s[panelBIdx] - delta;
       return s;
     });
   }

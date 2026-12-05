@@ -91,6 +91,23 @@ export class InputOtp implements ControlValueAccessor {
     if (this.isDisabled()) return;
     const inp = event.currentTarget as HTMLInputElement;
     const raw = inp.value.replace(/\D/g, '');
+
+    // Autofill / IME can deliver several digits into one box: spread them over the slots
+    // instead of keeping only the last one.
+    if (raw.length > 1) {
+      const start = raw.length >= this.length() ? 0 : idx;
+      const digits = raw.slice(0, this.length() - start);
+      this._slotsData.update((s) => {
+        const n = [...s];
+        for (let i = 0; i < digits.length; i++) n[start + i] = digits[i];
+        return n;
+      });
+      inp.value = this._slotsData()[idx] ?? '';
+      this.emit();
+      this.getInput(Math.min(start + digits.length, this.length() - 1))?.focus();
+      return;
+    }
+
     const char = raw ? raw[raw.length - 1] : '';
 
     this._slotsData.update((s) => {

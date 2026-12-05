@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnInit,
   ViewEncapsulation,
+  isDevMode,
   booleanAttribute,
   computed,
   inject,
@@ -41,7 +43,7 @@ import { TOGGLE_GROUP_CONTEXT } from './toggle-group';
   encapsulation: ViewEncapsulation.Emulated,
   host: { '[attr.part]': '"root"' },
 })
-export class ToggleGroupItem {
+export class ToggleGroupItem implements OnInit {
   /** Value this item represents. It is the value written to the group's `value` model. */
   value = input.required<string>();
   /** Disables this item only. */
@@ -51,6 +53,16 @@ export class ToggleGroupItem {
 
   protected readonly isSelected = computed(() => this.ctx.isSelected(this.value()));
   protected readonly isDisabled = computed(() => this.disabled() || this.ctx.disabled());
+
+  ngOnInit(): void {
+    // The group stores multiple selections as one comma-joined string, so a comma inside a
+    // value would split into two phantom values.
+    if (isDevMode() && this.value().includes(',')) {
+      console.warn(
+        `[mui-toggle-group-item] value "${this.value()}" contains a comma, which the group uses as its separator. Selection will not work correctly in type="multiple".`,
+      );
+    }
+  }
 
   protected onSelect(): void {
     if (this.isDisabled()) return;
