@@ -112,8 +112,10 @@ export class Table {
   private readonly expanded = signal<ReadonlySet<Row>>(new Set());
   private readonly scrollTop = signal(0);
 
+  protected readonly hiddenSet = computed(() => new Set(this.hiddenColumns()));
+
   protected readonly visibleColumns = computed(() =>
-    this.columns().filter((c) => !this.hiddenColumns().includes(c.key)),
+    this.columns().filter((c) => !this.hiddenSet().has(c.key)),
   );
 
   protected readonly columnCount = computed(
@@ -126,23 +128,38 @@ export class Table {
     if (!this.clientSort() || !direction) return rows;
     const sign = direction === 'asc' ? 1 : -1;
     const collator = new Intl.Collator(undefined, { numeric: true });
-    return [...rows].sort((a, b) => {
-      const x = a[key];
-      const y = b[key];
-      if (typeof x === 'number' && typeof y === 'number') return sign * (x - y);
-      return sign * collator.compare(String(x ?? ''), String(y ?? ''));
+    // Read each cell once (not once per comparison), then sort the keys.
+    const keyed = rows.map((row) => {
+      const value = row[key];
+      return { row, value, text: typeof value === 'number' ? '' : String(value ?? '') };
     });
+    keyed.sort((a, b) => {
+      if (typeof a.value === 'number' && typeof b.value === 'number') {
+        return sign * (a.value - b.value);
+      }
+      const x = typeof a.value === 'number' ? String(a.value) : a.text;
+      const y = typeof b.value === 'number' ? String(b.value) : b.text;
+      return sign * collator.compare(x, y);
+    });
+    return keyed.map((k) => k.row);
   });
 
-  protected readonly window = computed(() => {
-    const total = this.sortedRows().length;
-    const height = this.virtualRowHeight();
-    if (height <= 0) return { start: 0, end: total, before: 0, after: 0 };
-    const first = Math.floor(this.scrollTop() / height);
-    const start = Math.max(0, Math.min(first, total - 1) - OVERSCAN);
-    const end = Math.min(total, first + Math.ceil(this.viewportHeight() / height) + OVERSCAN);
-    return { start, end, before: start * height, after: (total - end) * height };
-  });
+  protected readonly window = computed(
+    () => {
+      const total = this.sortedRows().length;
+      const height = this.virtualRowHeight();
+      if (height <= 0) return { start: 0, end: total, before: 0, after: 0 };
+      const first = Math.floor(this.scrollTop() / height);
+      const start = Math.max(0, Math.min(first, total - 1) - OVERSCAN);
+      const end = Math.min(total, first + Math.ceil(this.viewportHeight() / height) + OVERSCAN);
+      return { start, end, before: start * height, after: (total - end) * height };
+    },
+    {
+      // Scrolling inside the same rows must not re-slice and re-diff the rendered rows.
+      equal: (a, b) =>
+        a.start === b.start && a.end === b.end && a.before === b.before && a.after === b.after,
+    },
+  );
 
   protected readonly renderedRows = computed(() =>
     this.sortedRows().slice(this.window().start, this.window().end),
@@ -189,13 +206,17 @@ export class Table {
     if (this.isLastColumn(key)) return;
     const hidden = this.hiddenColumns();
     this.hiddenColumns.set(
-      hidden.includes(key) ? hidden.filter((k) => k !== key) : [...hidden, key],
+      this.hiddenSet().has(key) ? hidden.filter((k) => k !== key) : [...hidden, key],
     );
   }
 
   protected onScroll(event: Event): void {
-    if (this.virtualRowHeight() <= 0) return;
-    this.scrollTop.set((event.currentTarget as HTMLElement).scrollTop);
+    const height = this.virtualRowHeight();
+    if (height <= 0) return;
+    // Snap to whole rows: the signal then only changes when a new row scrolls in.
+    this.scrollTop.set(
+      Math.floor((event.currentTarget as HTMLElement).scrollTop / height) * height,
+    );
   }
 
   protected cellValue(row: Readonly<Record<string, unknown>>, key: string): string {
