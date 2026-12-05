@@ -21,3 +21,4 @@ export { Avatar } from './avatar/avatar';
 export type { AvatarSize, AvatarShape } from './avatar/avatar.types';
 
 export { CopyButton } from './copy-button/copy-button';
+export { Kbd } from './kbd/kbd';

@@ -8,3 +8,6 @@ export { MuiTableHarness } from './table-harness';
 export { MuiTypographyHarness } from './typography-harness';
 export { MuiTreeHarness } from './tree-harness';
 export { MuiTreeSelectHarness } from './tree-select-harness';
+export { MuiTimelineHarness } from './timeline-harness';
+export { MuiListHarness } from './list-harness';
+export { MuiDescriptionListHarness } from './description-list-harness';

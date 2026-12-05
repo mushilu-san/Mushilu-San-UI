@@ -540,6 +540,41 @@ export const REGISTRY: readonly RegistryEntry[] = [
     summary: 'Preset swatches and a hex field.',
     load: () => import('./components/color-picker/color-picker.docs').then((m) => m.doc),
   },
+  {
+    slug: 'kbd',
+    name: 'Kbd',
+    group: 'primitives',
+    summary: 'Styles a keyboard key.',
+    load: () => import('./components/kbd/kbd.docs').then((m) => m.doc),
+  },
+  {
+    slug: 'timeline',
+    name: 'Timeline',
+    group: 'data-display',
+    summary: 'Events in order along a line.',
+    load: () => import('./components/timeline/timeline.docs').then((m) => m.doc),
+  },
+  {
+    slug: 'list',
+    name: 'List',
+    group: 'data-display',
+    summary: 'Rows with a title, a description and slots.',
+    load: () => import('./components/list/list.docs').then((m) => m.doc),
+  },
+  {
+    slug: 'description-list',
+    name: 'Description list',
+    group: 'data-display',
+    summary: 'Term and value pairs.',
+    load: () => import('./components/description-list/description-list.docs').then((m) => m.doc),
+  },
+  {
+    slug: 'page-header',
+    name: 'Page header',
+    group: 'layout',
+    summary: 'Page title, description and actions.',
+    load: () => import('./components/page-header/page-header.docs').then((m) => m.doc),
+  },
 ];
 
 export function findEntry(

@@ -82,3 +82,14 @@ describe('Alert', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 });
+
+describe('Alert banner', () => {
+  it('marks the host only when banner is set', async () => {
+    await renderTemplate('<mui-alert banner>a</mui-alert><mui-alert>b</mui-alert>', {
+      imports: [Alert],
+    });
+    const [banner, plain] = Array.from(document.querySelectorAll('mui-alert'));
+    expect(banner).toHaveAttribute('data-banner');
+    expect(plain).not.toHaveAttribute('data-banner');
+  });
+});

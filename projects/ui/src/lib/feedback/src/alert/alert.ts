@@ -22,6 +22,7 @@ import type { AlertVariant } from './alert.types';
     '[attr.role]': 'assertive() ? "alert" : "status"',
     '[attr.aria-live]': 'assertive() ? "assertive" : "polite"',
     '[attr.data-variant]': 'variant()',
+    '[attr.data-banner]': 'banner() ? "" : null',
     '[attr.part]': '"root"',
   },
 })
@@ -32,6 +33,9 @@ export class Alert {
   heading = input<string>();
   /** Show a dismiss button and enable Escape-to-dismiss. */
   dismissible = input(false, { transform: booleanAttribute });
+
+  /** Full-width page banner: no rounded corners or side borders. */
+  banner = input(false, { transform: booleanAttribute });
 
   /** Emitted when the user dismisses the alert (button or Escape). */
   readonly dismissed = output<void>();

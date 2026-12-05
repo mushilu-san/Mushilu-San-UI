@@ -87,3 +87,10 @@
     transition: none;
   }
 }
+
+:host([data-banner]) {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 0;
+  border-inline-width: 0;
+}
