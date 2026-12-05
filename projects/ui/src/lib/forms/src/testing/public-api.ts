@@ -12,3 +12,4 @@ export { MuiToggleGroupHarness } from './toggle-group-harness';
 export { MuiLabelHarness } from './label-harness';
 export { MuiDatePickerHarness } from './date-picker-harness';
 export { MuiFormFieldHarness } from './form-field-harness';
+export { MuiMultiSelectHarness } from './multi-select-harness';

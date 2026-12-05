@@ -39,3 +39,6 @@ export { Calendar } from './calendar/calendar';
 export { DatePicker } from './date-picker/date-picker';
 
 export { InputOtp } from './input-otp/input-otp';
+
+export { MultiSelect } from './multi-select/multi-select';
+export type { MultiSelectOption } from './multi-select/multi-select.types';

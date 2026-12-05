@@ -477,6 +477,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     summary: 'A floating panel that opens from a trigger and holds richer content than a menu.',
     load: () => import('./components/popover/popover.docs').then((m) => m.doc),
   },
+  {
+    slug: 'multi-select',
+    name: 'Multi select',
+    group: 'forms',
+    summary: 'Picks several values from a filterable list and shows them as chips.',
+    load: () => import('./components/multi-select/multi-select.docs').then((m) => m.doc),
+  },
 ];
 
 export function findEntry(
