@@ -484,6 +484,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     summary: 'Picks several values from a filterable list and shows them as chips.',
     load: () => import('./components/multi-select/multi-select.docs').then((m) => m.doc),
   },
+  {
+    slug: 'file-upload',
+    name: 'File upload',
+    group: 'forms',
+    summary: 'A dropzone with click to browse, validation, previews and progress.',
+    load: () => import('./components/file-upload/file-upload.docs').then((m) => m.doc),
+  },
 ];
 
 export function findEntry(

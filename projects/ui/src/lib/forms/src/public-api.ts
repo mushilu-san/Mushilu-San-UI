@@ -42,3 +42,6 @@ export { InputOtp } from './input-otp/input-otp';
 
 export { MultiSelect } from './multi-select/multi-select';
 export type { MultiSelectOption } from './multi-select/multi-select.types';
+
+export { FileUpload } from './file-upload/file-upload';
+export type { FileRejection } from './file-upload/file-upload.types';
