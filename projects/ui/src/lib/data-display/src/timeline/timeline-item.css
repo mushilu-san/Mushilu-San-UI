@@ -1,0 +1,51 @@
+:host {
+  display: grid;
+  grid-template-columns: var(--mui-space-4) 1fr;
+  gap: var(--mui-space-3);
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-sans);
+}
+
+.marker {
+  position: relative;
+}
+
+.marker::before {
+  content: '';
+  position: absolute;
+  top: 0.35em;
+  inset-inline-start: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--mui-radius-full);
+  background: var(--mui-color-primary);
+}
+
+.marker::after {
+  content: '';
+  position: absolute;
+  top: calc(0.35em + 14px);
+  bottom: 0;
+  inset-inline-start: 7px;
+  width: 2px;
+  background: var(--mui-color-border-strong);
+}
+
+:host(:last-child) .marker::after {
+  display: none;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--mui-space-5);
+}
+
+.time {
+  color: var(--mui-color-text-muted);
+  font-size: var(--mui-font-size-sm);
+}
+
+.heading {
+  font-weight: var(--mui-font-weight-semibold);
+}

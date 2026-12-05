@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-sans);
+  font-size: var(--mui-font-size-base);
+}
+
+.zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mui-space-1);
+  min-height: 8rem;
+  padding: var(--mui-space-6);
+  border: 2px dashed var(--mui-color-input-border);
+  border-radius: var(--mui-radius-lg);
+  background: var(--mui-color-surface);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--mui-duration-fast) var(--mui-easing-default);
+}
+
+.zone--drag,
+.zone:hover {
+  border-color: var(--mui-color-primary);
+}
+
+.zone--drag {
+  background: var(--mui-color-primary-subtle);
+}
+
+.zone:focus-within {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: var(--mui-focus-ring-offset);
+}
+
+.native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+:host([data-disabled]) .zone {
+  color: var(--mui-color-text-disabled);
+  cursor: default;
+}
+
+.hint {
+  color: var(--mui-color-text-muted);
+  font-size: var(--mui-font-size-sm);
+}
+
+.errors p {
+  margin: var(--mui-space-2) 0 0;
+  color: var(--mui-color-danger);
+  font-size: var(--mui-font-size-sm);
+}
+
+.files {
+  margin: var(--mui-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--mui-space-3);
+  padding-block: var(--mui-space-2);
+  border-bottom: 1px solid var(--mui-color-border);
+}
+
+.preview {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: var(--mui-radius-sm);
+}
+
+.meta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+progress {
+  width: 100%;
+  accent-color: var(--mui-color-primary);
+}
+
+.remove {
+  min-width: var(--mui-touch-target);
+  min-height: var(--mui-touch-target);
+  border: none;
+  border-radius: var(--mui-radius-full);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.remove:focus-visible {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zone {
+    transition: none;
+  }
+}

@@ -1,0 +1,48 @@
+:host {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--mui-color-input-border);
+  border-radius: var(--mui-radius-md);
+  background: var(--mui-color-bg);
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-sans);
+}
+
+:host(:focus-within) {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: var(--mui-focus-ring-offset);
+}
+
+.step {
+  min-width: var(--mui-touch-target);
+  min-height: var(--mui-touch-target);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--mui-font-size-lg);
+  cursor: pointer;
+  user-select: none;
+}
+
+.step[aria-disabled='true'] {
+  color: var(--mui-color-text-disabled);
+  cursor: default;
+}
+
+.field {
+  width: 8ch;
+  min-width: var(--mui-touch-target);
+  border: none;
+  border-inline: 1px solid var(--mui-color-border);
+  outline: none; /* the host draws the focus ring */
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--mui-font-size-base);
+  text-align: center;
+}
+
+:host([data-disabled]) {
+  color: var(--mui-color-text-disabled);
+}

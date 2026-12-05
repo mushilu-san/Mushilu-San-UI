@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/angular';
+import { signal } from '@angular/core';
+import { fireEvent, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { renderComponent, renderTemplate } from '../../../../core/testing';
-import { Table } from './table';
+import { Table, TableDetail } from './table';
 import type { TableColumn } from './table.types';
 
 const COLUMNS: TableColumn[] = [
@@ -118,5 +119,89 @@ describe('Table', () => {
     const host = document.querySelector('mui-table')!;
     expect(host).toHaveAttribute('role', 'region');
     expect(host).toHaveAttribute('tabindex', '0');
+  });
+});
+
+describe('Table features', () => {
+  const render = (attrs: string, extra: Record<string, unknown> = {}, content = '') =>
+    renderTemplate(`<mui-table [columns]="cols" [rows]="rows" ${attrs}>${content}</mui-table>`, {
+      imports: [Table, TableDetail],
+      componentProperties: { cols: COLUMNS, rows: ROWS, ...extra },
+    });
+  const firstCells = () =>
+    Array.from(document.querySelectorAll('[part="tr"]')).map((tr) =>
+      tr.querySelector('[part="td"]')?.textContent?.trim(),
+    );
+
+  it('selects rows and shows an indeterminate select-all', async () => {
+    const h = vi.fn();
+    await render('selectable (selectionChange)="h($event)"', { h });
+    const all = screen.getByRole<HTMLInputElement>('checkbox', { name: 'Select all rows' });
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
+    expect(h).toHaveBeenLastCalledWith([ROWS[0]]);
+    expect(all.indeterminate).toBe(true);
+    await userEvent.click(all);
+    expect(h).toHaveBeenLastCalledWith(ROWS);
+    expect(all.indeterminate).toBe(false);
+    await userEvent.click(all);
+    expect(h).toHaveBeenLastCalledWith([]);
+  });
+
+  it('expands a row and sets aria-expanded', async () => {
+    await render('', {}, '<ng-template muiTableDetail let-row>Detail {{ row.name }}</ng-template>');
+    const btn = screen.getByRole('button', { name: 'Toggle details, row 1' });
+    expect(btn).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(btn);
+    expect(btn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Detail Alice')).toBeInTheDocument();
+    await userEvent.click(btn);
+    expect(screen.queryByText('Detail Alice')).toBeNull();
+  });
+
+  it('hides columns from the menu and keeps the last one', async () => {
+    await render('columnToggle');
+    await userEvent.click(screen.getByText('Columns'));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Age' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Role' }));
+    expect(screen.queryByText('Admin')).toBeNull();
+    expect(screen.getByRole('checkbox', { name: 'Name' })).toBeDisabled();
+  });
+
+  it('sorts numbers in the browser with clientSort', async () => {
+    await render('clientSort');
+    await userEvent.click(screen.getByRole('button', { name: /Age/ }));
+    expect(firstCells()).toEqual(['Bob', 'Alice']);
+  });
+
+  it('leaves order alone without clientSort', async () => {
+    await render('');
+    await userEvent.click(screen.getByRole('button', { name: /Age/ }));
+    expect(firstCells()).toEqual(['Alice', 'Bob']);
+  });
+
+  it('shows empty and loading states', async () => {
+    const loading = signal(false);
+    const { fixture } = await render('[loading]="loading()" emptyMessage="Nothing"', {
+      rows: [],
+      loading,
+    });
+    expect(screen.getByText('Nothing')).toBeInTheDocument();
+    loading.set(true);
+    fixture.detectChanges();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading');
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('renders only a window of rows when virtual', async () => {
+    const rows = Array.from({ length: 500 }, (_, i) => ({ name: `n${i}`, age: i, role: 'r' }));
+    const { fixture } = await render('virtualRowHeight="40" viewportHeight="200"', { rows });
+    expect(firstCells().length).toBeLessThan(20);
+    expect(screen.getByRole('table')).toHaveAttribute('aria-rowcount', '501');
+    const scroll = document.querySelector('[part="scroll"]')!;
+    scroll.scrollTop = 4000;
+    fireEvent.scroll(scroll);
+    fixture.detectChanges();
+    expect(firstCells()).toContain('n100');
+    expect(firstCells()).not.toContain('n0');
   });
 });

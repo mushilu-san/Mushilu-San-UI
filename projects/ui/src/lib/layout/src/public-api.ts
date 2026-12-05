@@ -22,3 +22,4 @@ export { Sidebar } from './sidebar/sidebar';
 export { SidebarSection } from './sidebar/sidebar-section';
 export { SidebarItem } from './sidebar/sidebar-item';
 export { SidebarTrigger } from './sidebar/sidebar-trigger';
+export { PageHeader } from './page-header/page-header';
