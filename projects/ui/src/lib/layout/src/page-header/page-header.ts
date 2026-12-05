@@ -1,8 +1,14 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  input,
+  numberAttribute,
+} from '@angular/core';
 
 /**
  * PageHeader — page title, description and actions. Project `[muiPageBreadcrumb]` above the
- * title and `[muiPageActions]` beside it. Renders the page's `h1`.
+ * title and `[muiPageActions]` beside it.
  */
 @Component({
   selector: 'mui-page-header',
@@ -11,7 +17,9 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@a
     <ng-content select="[muiPageBreadcrumb]" />
     <div class="row">
       <div class="text">
-        <h1 part="title">{{ heading() }}</h1>
+        <div class="title" part="title" role="heading" [attr.aria-level]="level()">
+          {{ heading() }}
+        </div>
         @if (description()) {
           <p part="description">{{ description() }}</p>
         }
@@ -28,6 +36,8 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@a
 export class PageHeader {
   /** Page title. */
   heading = input.required<string>();
+  /** Heading level. Keep `1` unless the page already has an `h1`. */
+  level = input(1, { transform: numberAttribute });
   /** Short text under the title. */
   description = input('');
 }

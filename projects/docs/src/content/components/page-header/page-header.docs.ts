@@ -7,7 +7,9 @@ export const doc: ComponentDoc = {
   selector: 'mui-page-header',
   apiClasses: ['PageHeader'],
   summary: 'Page title, description and actions.',
-  description: ['Renders the `h1`. Use `muiPageBreadcrumb` and `muiPageActions` slots.'],
+  description: [
+    'Renders a level 1 heading by default; set `level` to change it. Use `muiPageBreadcrumb` and `muiPageActions` slots.',
+  ],
   whenToUse: ['The top of a page.'],
   whenNotToUse: [{ text: 'Tabular data. Use a table.' }],
   demos: [

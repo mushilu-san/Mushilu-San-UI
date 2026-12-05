@@ -18,7 +18,8 @@
   min-width: 0;
 }
 
-h1 {
+.title {
+  font-weight: var(--mui-font-weight-bold);
   margin: 0;
   font-size: var(--mui-font-size-3xl);
   line-height: var(--mui-line-height-tight);
