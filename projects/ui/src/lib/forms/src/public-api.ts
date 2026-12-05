@@ -45,3 +45,7 @@ export type { MultiSelectOption } from './multi-select/multi-select.types';
 
 export { FileUpload } from './file-upload/file-upload';
 export type { FileRejection } from './file-upload/file-upload.types';
+
+export { DateRangePicker } from './date-range-picker/date-range-picker';
+export type { DateRange } from './date-range-picker/date-range-picker.types';
+export { TimePicker } from './time-picker/time-picker';

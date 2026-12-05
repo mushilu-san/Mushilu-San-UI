@@ -505,6 +505,20 @@ export const REGISTRY: readonly RegistryEntry[] = [
     summary: 'A dropdown field whose choices are a tree.',
     load: () => import('./components/tree-select/tree-select.docs').then((m) => m.doc),
   },
+  {
+    slug: 'date-range-picker',
+    name: 'Date range picker',
+    group: 'forms',
+    summary: 'Picks a start and an end date.',
+    load: () => import('./components/date-range-picker/date-range-picker.docs').then((m) => m.doc),
+  },
+  {
+    slug: 'time-picker',
+    name: 'Time picker',
+    group: 'forms',
+    summary: 'Picks an hour and a minute.',
+    load: () => import('./components/time-picker/time-picker.docs').then((m) => m.doc),
+  },
 ];
 
 export function findEntry(

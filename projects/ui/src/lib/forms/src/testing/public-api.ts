@@ -14,3 +14,5 @@ export { MuiDatePickerHarness } from './date-picker-harness';
 export { MuiFormFieldHarness } from './form-field-harness';
 export { MuiMultiSelectHarness } from './multi-select-harness';
 export { MuiFileUploadHarness } from './file-upload-harness';
+export { MuiDateRangePickerHarness } from './date-range-picker-harness';
+export { MuiTimePickerHarness } from './time-picker-harness';
