@@ -1,9 +1,10 @@
 name: pr-title
 on:
-  pull_request_target:
+  # Not pull_request_target: its runs ended in `startup_failure`, so the required check never
+  # reported. The step only reads the title, so it needs no token or permissions.
+  pull_request:
     types: [opened, edited, synchronize, reopened]
-permissions:
-  pull-requests: read
+permissions: {}
 jobs:
   pr-title:
     name: pr-title
