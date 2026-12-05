@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -54,6 +56,7 @@ export class Tree {
   expanded = model<string[]>([]);
 
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly focusedId = signal<string | null>(null);
 
   protected readonly visible = computed(() => {
@@ -176,7 +179,13 @@ export class Tree {
 
   private focusNode(id: string): void {
     this.focusedId.set(id);
-    const items = this.el.nativeElement.querySelectorAll<HTMLElement>('[role="treeitem"]');
-    items[this.visible().findIndex((f) => f.node.id === id)]?.focus();
+    const element = () =>
+      Array.from(this.el.nativeElement.querySelectorAll<HTMLElement>('[role="treeitem"]')).find(
+        (li) => li.dataset['id'] === id,
+      );
+    const found = element();
+    if (found) found.focus();
+    // A key can target a node the template has not rendered yet.
+    else afterNextRender(() => element()?.focus(), { injector: this.injector });
   }
 }

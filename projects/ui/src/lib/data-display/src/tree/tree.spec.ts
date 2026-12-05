@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/angular';
+import { fireEvent, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { renderTemplate } from '../../../../core/testing';
@@ -61,6 +61,7 @@ describe('Tree', () => {
     fireEvent.keyDown(src, { key: 'ArrowRight' });
     fireEvent.keyDown(src, { key: 'ArrowRight' });
     expect(src).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() => expect(item('a.ts')).toHaveFocus());
   });
 
   it('mirrors arrows in RTL', async () => {
