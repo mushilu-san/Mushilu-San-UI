@@ -45,3 +45,8 @@ export { Step } from './stepper/step';
 
 // ImageZoom
 export { ImageZoom } from './image-zoom/image-zoom';
+
+// Tree
+export { Tree } from './tree/tree';
+export { TreeSelect } from './tree-select/tree-select';
+export type { TreeNode, TreeSelectionMode } from './tree/tree.types';

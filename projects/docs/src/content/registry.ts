@@ -491,6 +491,20 @@ export const REGISTRY: readonly RegistryEntry[] = [
     summary: 'A dropzone with click to browse, validation, previews and progress.',
     load: () => import('./components/file-upload/file-upload.docs').then((m) => m.doc),
   },
+  {
+    slug: 'tree',
+    name: 'Tree',
+    group: 'data-display',
+    summary: 'An expandable hierarchy with selection and optional checkboxes.',
+    load: () => import('./components/tree/tree.docs').then((m) => m.doc),
+  },
+  {
+    slug: 'tree-select',
+    name: 'Tree select',
+    group: 'data-display',
+    summary: 'A dropdown field whose choices are a tree.',
+    load: () => import('./components/tree-select/tree-select.docs').then((m) => m.doc),
+  },
 ];
 
 export function findEntry(

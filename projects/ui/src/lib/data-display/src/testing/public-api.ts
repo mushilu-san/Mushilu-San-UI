@@ -6,3 +6,5 @@ export { MuiChartHarness } from './chart-harness';
 export { MuiEmptyHarness } from './empty-harness';
 export { MuiTableHarness } from './table-harness';
 export { MuiTypographyHarness } from './typography-harness';
+export { MuiTreeHarness } from './tree-harness';
+export { MuiTreeSelectHarness } from './tree-select-harness';

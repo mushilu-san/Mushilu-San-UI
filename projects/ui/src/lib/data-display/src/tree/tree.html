@@ -1,0 +1,44 @@
+<ul
+  class="list"
+  role="tree"
+  [attr.aria-label]="label()"
+  [attr.aria-multiselectable]="checkboxes() || selectionMode() === 'multiple' || null"
+>
+  @for (item of visible(); track item.node.id) {
+    <li
+      class="item"
+      part="item"
+      role="treeitem"
+      [attr.aria-level]="item.level"
+      [attr.aria-posinset]="item.position"
+      [attr.aria-setsize]="item.size"
+      [attr.aria-expanded]="item.hasChildren ? item.expanded : null"
+      [attr.aria-selected]="checkboxes() ? null : selectedSet().has(item.node.id)"
+      [attr.aria-checked]="checkboxes() ? checkedState(item.node) : null"
+      [attr.aria-disabled]="item.node.disabled || null"
+      [attr.tabindex]="item.node.id === tabId() ? 0 : -1"
+      [style.padding-inline-start]="'calc(var(--mui-space-5) * ' + (item.level - 1) + ')'"
+      (click)="select(item.node)"
+      (keydown)="onKeydown($event, item)"
+    >
+      <!-- Pointer shortcut only; keyboard users expand with the arrow keys. -->
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+      <span
+        class="toggle"
+        part="toggle"
+        aria-hidden="true"
+        [class.toggle--leaf]="!item.hasChildren"
+        [class.toggle--open]="item.expanded"
+        (click)="$event.stopPropagation(); item.hasChildren && toggleExpanded(item.node)"
+      >
+        {{ item.hasChildren ? '›' : '' }}
+      </span>
+      @if (checkboxes()) {
+        <span class="box" aria-hidden="true">
+          {{ { true: '✓', mixed: '−', false: '' }[checkedState(item.node)] }}
+        </span>
+      }
+      <span part="label">{{ item.node.label }}</span>
+    </li>
+  }
+</ul>
