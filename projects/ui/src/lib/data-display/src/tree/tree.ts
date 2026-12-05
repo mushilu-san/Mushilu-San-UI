@@ -122,9 +122,12 @@ export class Tree {
     }
   }
 
-  protected onKeydown(event: KeyboardEvent, item: FlatNode): void {
+  protected onKeydown(event: KeyboardEvent, id: string): void {
+    // Read current state: a second key can arrive before the template re-renders.
     const visible = this.visible();
-    const index = visible.indexOf(item);
+    const index = visible.findIndex((f) => f.node.id === id);
+    const item = visible[index];
+    if (!item) return;
     const rtl = resolveDirection(this.el.nativeElement) === 'rtl';
     const key =
       rtl && event.key === 'ArrowRight'

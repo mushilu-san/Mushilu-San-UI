@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/angular';
+import { fireEvent, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { renderTemplate } from '../../../../core/testing';
@@ -53,6 +53,14 @@ describe('Tree', () => {
     expect(item('lock')).toHaveFocus();
     await user.keyboard('{Home}{ArrowDown}');
     expect(item('README')).toHaveFocus();
+  });
+
+  it('handles two keys before the view re-renders', async () => {
+    const { item } = await setup();
+    const src = item('src');
+    fireEvent.keyDown(src, { key: 'ArrowRight' });
+    fireEvent.keyDown(src, { key: 'ArrowRight' });
+    expect(src).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('mirrors arrows in RTL', async () => {

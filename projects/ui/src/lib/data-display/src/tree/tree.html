@@ -19,7 +19,7 @@
       [attr.tabindex]="item.node.id === tabId() ? 0 : -1"
       [style.padding-inline-start]="'calc(var(--mui-space-5) * ' + (item.level - 1) + ')'"
       (click)="select(item.node)"
-      (keydown)="onKeydown($event, item)"
+      (keydown)="onKeydown($event, item.node.id)"
     >
       <!-- Pointer shortcut only; keyboard users expand with the arrow keys. -->
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
