@@ -6,3 +6,4 @@ export { MuiScrollAreaHarness } from './scroll-area-harness';
 export { MuiSidebarHarness } from './sidebar-harness';
 export { MuiSpacerHarness } from './spacer-harness';
 export { MuiStackHarness } from './stack-harness';
+export { MuiPageHeaderHarness } from './page-header-harness';

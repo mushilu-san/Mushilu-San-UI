@@ -1,0 +1,128 @@
+:host {
+  display: block;
+  position: relative;
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-sans);
+  font-size: var(--mui-font-size-base);
+}
+
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mui-space-2);
+  min-height: var(--mui-touch-target);
+  padding-inline: var(--mui-space-3);
+  border: 1px solid var(--mui-color-input-border);
+  border-radius: var(--mui-radius-md);
+  background: var(--mui-color-bg);
+}
+
+.control:focus-within {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: var(--mui-focus-ring-offset);
+}
+
+:host([data-disabled]) .control {
+  background: var(--mui-color-surface);
+  color: var(--mui-color-text-disabled);
+}
+
+.chips {
+  display: contents;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding-inline-start: var(--mui-space-3);
+  border-radius: var(--mui-radius-full);
+  background: var(--mui-color-primary-subtle);
+}
+
+.icon-btn {
+  min-width: var(--mui-touch-target);
+  min-height: var(--mui-touch-target);
+  border: none;
+  border-radius: var(--mui-radius-full);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.icon-btn:focus-visible {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: -2px;
+}
+
+.field {
+  flex: 1;
+  min-width: 8ch;
+  min-height: var(--mui-touch-target);
+  border: none;
+  outline: none; /* the .control wrapper draws the focus ring */
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.list,
+.status {
+  position: absolute;
+  inset-inline: 0;
+  z-index: var(--mui-z-sticky);
+  margin: var(--mui-space-1) 0 0;
+  padding: var(--mui-space-1);
+  border: 1px solid var(--mui-color-border);
+  border-radius: var(--mui-radius-md);
+  background: var(--mui-color-surface-raised);
+  box-shadow: var(--mui-shadow-4);
+}
+
+.list {
+  max-height: 16rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.list[hidden] {
+  display: none;
+}
+
+.status {
+  padding: var(--mui-space-3);
+  color: var(--mui-color-text-muted);
+}
+
+.status:empty {
+  display: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--mui-space-2);
+  min-height: var(--mui-touch-target);
+  padding-inline: var(--mui-space-2);
+  border-radius: var(--mui-radius-sm);
+  cursor: pointer;
+}
+
+.option.active,
+.option:hover {
+  background: var(--mui-color-primary-subtle);
+  outline: 2px solid var(--mui-color-focus-ring);
+  outline-offset: -2px;
+}
+
+.option[aria-disabled='true'] {
+  color: var(--mui-color-text-disabled);
+  cursor: default;
+}
+
+.check {
+  width: 1.25em;
+  color: var(--mui-color-primary);
+}

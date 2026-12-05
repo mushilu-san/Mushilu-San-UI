@@ -39,3 +39,17 @@ export { Calendar } from './calendar/calendar';
 export { DatePicker } from './date-picker/date-picker';
 
 export { InputOtp } from './input-otp/input-otp';
+
+export { MultiSelect } from './multi-select/multi-select';
+export type { MultiSelectOption } from './multi-select/multi-select.types';
+
+export { FileUpload } from './file-upload/file-upload';
+export type { FileRejection } from './file-upload/file-upload.types';
+
+export { DateRangePicker } from './date-range-picker/date-range-picker';
+export type { DateRange } from './date-range-picker/date-range-picker.types';
+export { TimePicker } from './time-picker/time-picker';
+
+export { NumberInput } from './number-input/number-input';
+export { Rating } from './rating/rating';
+export { ColorPicker } from './color-picker/color-picker';

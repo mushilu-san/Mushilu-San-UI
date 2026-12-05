@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  position: relative;
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-sans);
+  font-size: var(--mui-font-size-base);
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mui-space-2);
+  width: 100%;
+  min-width: var(--mui-touch-target);
+  min-height: var(--mui-touch-target);
+  padding-inline: var(--mui-space-3);
+  border: 1px solid var(--mui-color-input-border);
+  border-radius: var(--mui-radius-md);
+  background: var(--mui-color-bg);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.trigger:focus-visible {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: var(--mui-focus-ring-offset);
+}
+
+.trigger[aria-disabled='true'] {
+  color: var(--mui-color-text-disabled);
+  cursor: default;
+}
+
+.panel {
+  position: absolute;
+  inset-inline: 0;
+  z-index: var(--mui-z-sticky);
+  max-height: 18rem;
+  overflow-y: auto;
+  margin-top: var(--mui-space-1);
+  padding: var(--mui-space-1);
+  border: 1px solid var(--mui-color-border);
+  border-radius: var(--mui-radius-md);
+  background: var(--mui-color-surface-raised);
+  box-shadow: var(--mui-shadow-4);
+}
+
+.panel[hidden] {
+  display: none;
+}

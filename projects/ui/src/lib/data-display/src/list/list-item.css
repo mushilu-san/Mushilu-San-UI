@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--mui-space-3);
+  min-height: var(--mui-touch-target);
+  padding: var(--mui-space-2) var(--mui-space-4);
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-sans);
+}
+
+:host(:not(:first-child)) {
+  border-top: 1px solid var(--mui-color-border);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.description {
+  color: var(--mui-color-text-muted);
+  font-size: var(--mui-font-size-sm);
+}

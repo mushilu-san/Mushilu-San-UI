@@ -1,0 +1,59 @@
+<!-- A label around the native file input gives click, Enter and Space for free. -->
+<label
+  class="zone"
+  part="dropzone"
+  [class.zone--drag]="dragging()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragging.set(false)"
+  (drop)="onDrop($event)"
+>
+  <input
+    class="native"
+    part="input"
+    type="file"
+    [attr.accept]="accept() || null"
+    [multiple]="multiple()"
+    [disabled]="isDisabled()"
+    [attr.aria-describedby]="hintId"
+    (change)="onPick($event)"
+  />
+  <span>{{ label() }}</span>
+  <span class="hint" [id]="hintId"><ng-content /></span>
+</label>
+<div class="errors" part="errors" role="alert">
+  @for (error of errors(); track $index) {
+    <p>{{ error }}</p>
+  }
+</div>
+@if (items().length) {
+  <ul class="files" part="files" aria-label="Selected files">
+    @for (item of items(); track item.file) {
+      <li class="file" part="file">
+        @if (item.preview) {
+          <img class="preview" [src]="item.preview" alt="" />
+        }
+        <span class="meta">
+          <span class="name" part="name">{{ item.file.name }}</span>
+          <span class="hint">{{ item.size }}</span>
+          @if (progress().get(item.file); as percent) {
+            <progress
+              max="100"
+              [value]="percent"
+              [attr.aria-label]="'Upload progress of ' + item.file.name"
+            ></progress>
+          }
+        </span>
+        <button
+          type="button"
+          class="remove"
+          part="remove"
+          [attr.aria-label]="'Remove ' + item.file.name"
+          [attr.aria-disabled]="isDisabled() || null"
+          (click)="remove(item.file)"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </li>
+    }
+  </ul>
+}

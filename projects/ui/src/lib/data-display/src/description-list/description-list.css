@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-sans);
+}
+
+dl,
+dd {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mui-space-1) var(--mui-space-4);
+  padding-block: var(--mui-space-3);
+  border-bottom: 1px solid var(--mui-color-border);
+}
+
+dt {
+  flex: 0 0 12rem;
+  color: var(--mui-color-text-muted);
+}
+
+dd {
+  flex: 1 1 12rem;
+  overflow-wrap: anywhere;
+}

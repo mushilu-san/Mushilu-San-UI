@@ -16,6 +16,26 @@ export class MuiTableHarness extends ComponentHarness {
   private readonly _cells = this.locatorForAll('[part="td"]');
   private readonly _sortButtons = this.locatorForAll('[part="sort-btn"]');
 
+  private readonly _selectAll = this.locatorFor('[part="select-all"]');
+  private readonly _rowChecks = this.locatorForAll('[part="select-row"]');
+  private readonly _expandButtons = this.locatorForAll('[part="expand-btn"]');
+
+  async toggleSelectAll(): Promise<void> {
+    await (await this._selectAll()).click();
+  }
+
+  async toggleRow(index: number): Promise<void> {
+    const box = (await this._rowChecks())[index];
+    if (!box) throw new Error(`MuiTableHarness: no selectable row ${index}`);
+    await box.click();
+  }
+
+  async toggleDetails(index: number): Promise<void> {
+    const button = (await this._expandButtons())[index];
+    if (!button) throw new Error(`MuiTableHarness: no expandable row ${index}`);
+    await button.click();
+  }
+
   async getColumnHeaders(): Promise<string[]> {
     const headers = await this._headers();
     return Promise.all(headers.map(async (h) => (await h.text()).trim()));

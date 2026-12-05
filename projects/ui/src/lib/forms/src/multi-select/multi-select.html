@@ -1,0 +1,81 @@
+<div class="control" part="control">
+  @if (chips().length) {
+    <ul class="chips" part="chips" [attr.aria-label]="'Selected ' + label()">
+      @for (chip of chips(); track chip.value) {
+        <li class="chip" part="chip">
+          <span>{{ chip.label }}</span>
+          <button
+            type="button"
+            class="icon-btn"
+            part="chip-remove"
+            [attr.aria-label]="'Remove ' + chip.label"
+            [attr.aria-disabled]="isDisabled() || null"
+            (click)="remove(chip.value)"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  <input
+    #field
+    class="field"
+    part="input"
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    [attr.aria-label]="label()"
+    [attr.aria-expanded]="listVisible()"
+    [attr.aria-controls]="uid + '-list'"
+    [attr.aria-activedescendant]="activeId()"
+    [attr.aria-disabled]="isDisabled() || null"
+    [readOnly]="isDisabled()"
+    [placeholder]="chips().length ? '' : placeholder()"
+    (input)="onInput($event)"
+    (click)="openList()"
+    (keydown)="onKeydown($event)"
+  />
+  @if (clearable() && value().length && !isDisabled()) {
+    <button type="button" class="icon-btn" part="clear" aria-label="Clear all" (click)="clear()">
+      <span aria-hidden="true">×</span>
+    </button>
+  }
+</div>
+<ul
+  class="list"
+  part="listbox"
+  role="listbox"
+  aria-multiselectable="true"
+  [id]="uid + '-list'"
+  [attr.aria-label]="label()"
+  [attr.aria-busy]="loading() || null"
+  [hidden]="!listVisible()"
+>
+  @if (!loading()) {
+    @for (row of rows(); track row.value; let i = $index) {
+      <!-- Keys are handled on the combobox input (aria-activedescendant). -->
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+      <li
+        class="option"
+        part="option"
+        role="option"
+        [id]="uid + '-opt-' + i"
+        [attr.aria-selected]="isSelected(row.value)"
+        [attr.aria-disabled]="row.disabled || null"
+        [class.active]="i === activeIndex()"
+        (mousedown)="$event.preventDefault()"
+        (click)="pick(row)"
+      >
+        <span class="check" aria-hidden="true">{{ isSelected(row.value) ? '✓' : '' }}</span>
+        {{ row.label }}
+      </li>
+    }
+  }
+</ul>
+@if (open() && (loading() || !rows().length)) {
+  <div class="status" part="status" role="status">
+    {{ loading() ? 'Loading…' : options().length ? 'No results' : '' }}
+  </div>
+}

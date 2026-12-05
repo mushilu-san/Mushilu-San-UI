@@ -1,0 +1,14 @@
+:host {
+  display: inline-block;
+  min-width: 1.75em;
+  padding: 0 var(--mui-space-2);
+  border: 1px solid var(--mui-color-border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--mui-radius-sm);
+  background: var(--mui-color-surface);
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-mono);
+  font-size: var(--mui-font-size-sm);
+  line-height: 1.6;
+  text-align: center;
+}

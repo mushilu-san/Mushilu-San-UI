@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  padding-block: var(--mui-space-4);
+  border-bottom: 1px solid var(--mui-color-border);
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-sans);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mui-space-3);
+}
+
+.text {
+  min-width: 0;
+}
+
+.title {
+  font-weight: var(--mui-font-weight-bold);
+  margin: 0;
+  font-size: var(--mui-font-size-3xl);
+  line-height: var(--mui-line-height-tight);
+}
+
+p {
+  margin: var(--mui-space-1) 0 0;
+  color: var(--mui-color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mui-space-2);
+}
