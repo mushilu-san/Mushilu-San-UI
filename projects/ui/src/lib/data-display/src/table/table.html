@@ -7,7 +7,7 @@
         <label class="mui-table__columns-item">
           <input
             type="checkbox"
-            [checked]="!hiddenColumns().includes(col.key)"
+            [checked]="!hiddenSet().has(col.key)"
             [disabled]="isLastColumn(col.key)"
             (change)="toggleColumn(col.key)"
           />

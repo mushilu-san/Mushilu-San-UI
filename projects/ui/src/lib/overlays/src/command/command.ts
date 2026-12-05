@@ -78,14 +78,24 @@ export class Command {
   /** Emits the `value` and `label` of the item the user runs. */
   readonly itemActivated = output<{ value: string; label: string }>();
 
-  private readonly _items = signal<readonly Signal<boolean>[]>([]);
+  // A mutable set plus a version counter: copying an array per item made mounting N items O(N²).
+  private readonly items = new Set<Signal<boolean>>();
+  private readonly itemsVersion = signal(0);
 
   /** True when at least one registered item is visible for the current search. */
-  readonly hasMatches = computed(() => this._items().some((visible) => visible()));
+  readonly hasMatches = computed(() => {
+    this.itemsVersion();
+    for (const visible of this.items) if (visible()) return true;
+    return false;
+  });
 
   registerItem(visible: Signal<boolean>): () => void {
-    this._items.update((list) => [...list, visible]);
-    return () => this._items.update((list) => list.filter((v) => v !== visible));
+    this.items.add(visible);
+    this.itemsVersion.update((v) => v + 1);
+    return () => {
+      this.items.delete(visible);
+      this.itemsVersion.update((v) => v + 1);
+    };
   }
 
   moveFocus(direction: 1 | -1, host: HTMLElement): void {
