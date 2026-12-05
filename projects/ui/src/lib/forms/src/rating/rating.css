@@ -1,0 +1,51 @@
+:host {
+  display: inline-flex;
+  min-height: var(--mui-touch-target);
+  min-width: var(--mui-touch-target);
+  border-radius: var(--mui-radius-sm);
+  font-size: var(--mui-font-size-3xl);
+  line-height: var(--mui-touch-target);
+}
+
+:host(:focus-visible) {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: var(--mui-focus-ring-offset);
+}
+
+.star {
+  width: var(--mui-touch-target);
+  text-align: center;
+  cursor: pointer;
+  background: linear-gradient(
+    to right,
+    var(--mui-color-warning) var(--fill),
+    var(--mui-color-input-border) var(--fill)
+  );
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+}
+
+:host(:dir(rtl)) .star {
+  background-image: linear-gradient(
+    to left,
+    var(--mui-color-warning) var(--fill),
+    var(--mui-color-input-border) var(--fill)
+  );
+}
+
+:host([aria-readonly]) .star,
+:host([aria-disabled]) .star {
+  cursor: default;
+}
+
+:host([aria-disabled]) {
+  filter: grayscale(1);
+}
+
+@media (forced-colors: active) {
+  .star {
+    background: none;
+    color: CanvasText;
+  }
+}

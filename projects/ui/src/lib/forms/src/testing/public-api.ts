@@ -16,3 +16,6 @@ export { MuiMultiSelectHarness } from './multi-select-harness';
 export { MuiFileUploadHarness } from './file-upload-harness';
 export { MuiDateRangePickerHarness } from './date-range-picker-harness';
 export { MuiTimePickerHarness } from './time-picker-harness';
+export { MuiNumberInputHarness } from './number-input-harness';
+export { MuiRatingHarness } from './rating-harness';
+export { MuiColorPickerHarness } from './color-picker-harness';

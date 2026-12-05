@@ -49,3 +49,7 @@ export type { FileRejection } from './file-upload/file-upload.types';
 export { DateRangePicker } from './date-range-picker/date-range-picker';
 export type { DateRange } from './date-range-picker/date-range-picker.types';
 export { TimePicker } from './time-picker/time-picker';
+
+export { NumberInput } from './number-input/number-input';
+export { Rating } from './rating/rating';
+export { ColorPicker } from './color-picker/color-picker';

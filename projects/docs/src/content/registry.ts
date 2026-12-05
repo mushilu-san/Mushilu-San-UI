@@ -519,6 +519,27 @@ export const REGISTRY: readonly RegistryEntry[] = [
     summary: 'Picks an hour and a minute.',
     load: () => import('./components/time-picker/time-picker.docs').then((m) => m.doc),
   },
+  {
+    slug: 'number-input',
+    name: 'Number input',
+    group: 'forms',
+    summary: 'A number field with stepper buttons and limits.',
+    load: () => import('./components/number-input/number-input.docs').then((m) => m.doc),
+  },
+  {
+    slug: 'rating',
+    name: 'Rating',
+    group: 'forms',
+    summary: 'A star score with optional half stars.',
+    load: () => import('./components/rating/rating.docs').then((m) => m.doc),
+  },
+  {
+    slug: 'color-picker',
+    name: 'Color picker',
+    group: 'forms',
+    summary: 'Preset swatches and a hex field.',
+    load: () => import('./components/color-picker/color-picker.docs').then((m) => m.doc),
+  },
 ];
 
 export function findEntry(
