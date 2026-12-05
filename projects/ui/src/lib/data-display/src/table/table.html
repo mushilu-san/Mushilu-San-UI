@@ -1,5 +1,35 @@
-<div class="mui-table__scroll" part="scroll">
-  <table class="mui-table__table" part="table">
+@if (columnToggle()) {
+  <details class="mui-table__columns" part="columns">
+    <summary class="mui-table__columns-trigger">Columns</summary>
+    <fieldset class="mui-table__columns-list">
+      <legend class="mui-table__sr-only">Visible columns</legend>
+      @for (col of columns(); track col.key) {
+        <label class="mui-table__columns-item">
+          <input
+            type="checkbox"
+            [checked]="!hiddenColumns().includes(col.key)"
+            [disabled]="isLastColumn(col.key)"
+            (change)="toggleColumn(col.key)"
+          />
+          {{ col.label }}
+        </label>
+      }
+    </fieldset>
+  </details>
+}
+<div
+  class="mui-table__scroll"
+  part="scroll"
+  [style.max-height.px]="virtualRowHeight() > 0 ? viewportHeight() : null"
+  [class.mui-table__scroll--virtual]="virtualRowHeight() > 0"
+  (scroll)="onScroll($event)"
+>
+  <table
+    class="mui-table__table"
+    part="table"
+    [attr.aria-busy]="loading() || null"
+    [attr.aria-rowcount]="virtualRowHeight() > 0 ? sortedRows().length + 1 : null"
+  >
     @if (caption()) {
       <caption class="mui-table__caption" part="caption" [id]="captionId">
         {{
@@ -7,9 +37,33 @@
         }}
       </caption>
     }
-    <thead class="mui-table__thead" part="thead" [class.mui-table__thead--sticky]="stickyHeader()">
+    <thead
+      class="mui-table__thead"
+      part="thead"
+      [class.mui-table__thead--sticky]="stickyHeader() || virtualRowHeight() > 0"
+    >
       <tr>
-        @for (col of columns(); track col.key) {
+        @if (detail()) {
+          <th class="mui-table__th mui-table__control" part="control-header" scope="col">
+            <span class="mui-table__sr-only">Details</span>
+          </th>
+        }
+        @if (selectable()) {
+          <th class="mui-table__th mui-table__control" part="select-header" scope="col">
+            <label class="mui-table__hit">
+              <input
+                type="checkbox"
+                part="select-all"
+                aria-label="Select all rows"
+                [checked]="allSelected()"
+                [indeterminate]="someSelected()"
+                [disabled]="loading() || rows().length === 0"
+                (change)="toggleAll()"
+              />
+            </label>
+          </th>
+        }
+        @for (col of visibleColumns(); track col.key) {
           <th class="mui-table__th" part="th" scope="col" [attr.aria-sort]="ariaSortAttr(col.key)">
             @if (col.sortable) {
               <button type="button" class="mui-table__sort-btn" part="sort-btn" (click)="sort(col)">
@@ -41,12 +95,78 @@
       </tr>
     </thead>
     <tbody class="mui-table__tbody" part="tbody">
-      @for (row of rows(); track $index) {
-        <tr class="mui-table__tr" part="tr">
-          @for (col of columns(); track col.key) {
-            <td class="mui-table__td" part="td">{{ cellValue(row, col.key) }}</td>
-          }
+      @if (loading()) {
+        <tr>
+          <td class="mui-table__td mui-table__state" part="loading" [attr.colspan]="columnCount()">
+            <span role="status">Loading…</span>
+          </td>
         </tr>
+      } @else if (sortedRows().length === 0) {
+        <tr>
+          <td class="mui-table__td mui-table__state" part="empty" [attr.colspan]="columnCount()">
+            {{ emptyMessage() }}
+          </td>
+        </tr>
+      } @else {
+        @if (window().before > 0) {
+          <tr aria-hidden="true" [style.height.px]="window().before">
+            <td [attr.colspan]="columnCount()"></td>
+          </tr>
+        }
+        @for (row of renderedRows(); track $index) {
+          <tr
+            class="mui-table__tr"
+            part="tr"
+            [style.height.px]="virtualRowHeight() || null"
+            [attr.aria-rowindex]="virtualRowHeight() > 0 ? window().start + $index + 2 : null"
+            [attr.data-selected]="selectable() && isSelected(row) ? '' : null"
+          >
+            @if (detail()) {
+              <td class="mui-table__td mui-table__control" part="control-cell">
+                <button
+                  type="button"
+                  class="mui-table__hit mui-table__expand"
+                  part="expand-btn"
+                  [attr.aria-expanded]="isExpanded(row)"
+                  [attr.aria-label]="'Toggle details, row ' + (window().start + $index + 1)"
+                  (click)="toggleExpanded(row)"
+                >
+                  <span aria-hidden="true">{{ isExpanded(row) ? '−' : '+' }}</span>
+                </button>
+              </td>
+            }
+            @if (selectable()) {
+              <td class="mui-table__td mui-table__control" part="select-cell">
+                <label class="mui-table__hit">
+                  <input
+                    type="checkbox"
+                    part="select-row"
+                    [attr.aria-label]="'Select row ' + (window().start + $index + 1)"
+                    [checked]="isSelected(row)"
+                    (change)="toggleRow(row)"
+                  />
+                </label>
+              </td>
+            }
+            @for (col of visibleColumns(); track col.key) {
+              <td class="mui-table__td" part="td">{{ cellValue(row, col.key) }}</td>
+            }
+          </tr>
+          @if (detail(); as d) {
+            @if (isExpanded(row)) {
+              <tr part="detail-row">
+                <td class="mui-table__td" part="detail" [attr.colspan]="columnCount()">
+                  <ng-container *ngTemplateOutlet="d.template; context: { $implicit: row }" />
+                </td>
+              </tr>
+            }
+          }
+        }
+        @if (window().after > 0) {
+          <tr aria-hidden="true" [style.height.px]="window().after">
+            <td [attr.colspan]="columnCount()"></td>
+          </tr>
+        }
       }
     </tbody>
   </table>

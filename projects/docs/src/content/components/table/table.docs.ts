@@ -5,11 +5,12 @@ export const doc: ComponentDoc = {
   name: 'Table',
   group: 'data-display',
   selector: 'mui-table',
-  apiClasses: ['Table'],
+  apiClasses: ['Table', 'TableDetail'],
   summary: 'A data table with column headers, optional sorting and a sticky header.',
   description: [
     'Table renders a native `<table>` from `columns` and `rows`. Columns marked `sortable` get a sort button in the header, and `sortChange` emits the new `key` and direction.',
     'Each header cell has `scope="col"`, and the sorted column carries `aria-sort`. Set `caption` to name the table for screen readers.',
+    'Add `selectable` for checkboxes, an `ng-template muiTableDetail` for expandable rows, `columnToggle` for a column menu and `clientSort` to sort in the browser. Set `virtualRowHeight` for long lists of equal-height rows.',
   ],
   whenToUse: [
     'Records with the same fields that users compare or sort.',
@@ -51,7 +52,8 @@ export const doc: ComponentDoc = {
     ],
     keyboard: [
       { keys: 'Tab / Shift+Tab', action: 'Moves focus between sort buttons.' },
-      { keys: 'Enter / Space', action: 'Sorts by the focused column.' },
+      { keys: 'Enter / Space', action: 'Sorts the column or toggles row details.' },
+      { keys: 'Space', action: 'Toggles a selection checkbox.' },
     ],
     notes: [
       'Keep the header row meaningful when read out, and avoid merged cells, which screen readers handle poorly.',

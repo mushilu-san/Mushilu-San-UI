@@ -81,6 +81,36 @@ export const StickyHeader: Story = {
   }),
 };
 
+export const Selectable: Story = {
+  args: { columns: COLUMNS, rows: ROWS, caption: 'Team', selectable: true, columnToggle: true },
+};
+
+export const ClientSort: Story = {
+  args: { columns: COLUMNS, rows: ROWS, caption: 'Team', clientSort: true },
+};
+
+export const Loading: Story = {
+  args: { columns: COLUMNS, rows: [], loading: true },
+};
+
+export const Empty: Story = {
+  args: { columns: COLUMNS, rows: [], emptyMessage: 'No members yet' },
+};
+
+export const Virtual: Story = {
+  args: {
+    columns: COLUMNS,
+    rows: Array.from({ length: 1000 }, (_, i) => ({
+      name: `User ${i}`,
+      email: `user${i}@example.com`,
+      role: 'User',
+      joined: '2024-01-01',
+    })),
+    caption: 'One thousand rows',
+    virtualRowHeight: 48,
+  },
+};
+
 export const Accessibility: Story = {
   parameters: { a11y: { disable: false } },
   args: {
