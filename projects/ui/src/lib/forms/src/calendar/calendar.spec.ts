@@ -302,3 +302,35 @@ describe('Calendar', () => {
     expect(selected.getSeconds()).toBe(0);
   });
 });
+
+describe('Calendar month-end navigation', () => {
+  it('PageUp from Mar 31 lands on Feb, not Mar 3 (day is clamped)', async () => {
+    const user = userEvent.setup();
+    await renderComponent(Calendar, { inputs: { value: new Date(2027, 2, 31) } });
+    document.querySelector<HTMLElement>('.cal-day[tabindex="0"]')?.focus();
+    await user.keyboard('{PageUp}');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('February 2027');
+    expect(document.activeElement).toHaveAttribute(
+      'aria-label',
+      expect.stringContaining('February 28'),
+    );
+  });
+
+  it('PageDown from Jan 31 lands on Feb 28, not Mar 3', async () => {
+    const user = userEvent.setup();
+    await renderComponent(Calendar, { inputs: { value: new Date(2027, 0, 31) } });
+    document.querySelector<HTMLElement>('.cal-day[tabindex="0"]')?.focus();
+    await user.keyboard('{PageDown}');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('February 2027');
+  });
+
+  it('keeps exactly one tab stop after paging months with the header buttons', async () => {
+    const user = userEvent.setup();
+    await renderComponent(Calendar, { inputs: { value: new Date(2027, 2, 15) } });
+    const next = screen.getByRole('button', { name: /next month/i });
+    await user.click(next);
+    await user.click(next);
+    await user.click(next);
+    expect(document.querySelectorAll('.cal-day[tabindex="0"]').length).toBe(1);
+  });
+});

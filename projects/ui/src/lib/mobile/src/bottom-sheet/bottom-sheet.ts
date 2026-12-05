@@ -90,6 +90,14 @@ export class BottomSheet {
     }
   }
 
+  /**
+   * Chrome only honours `cancel.preventDefault()` once per user activation, so a second Escape
+   * can still close the dialog. Cancelling the keydown itself blocks it reliably.
+   */
+  protected onEscapeKey(event: Event): void {
+    if (!this.closeOnEscape()) event.preventDefault();
+  }
+
   close(): void {
     this.open.set(false);
   }

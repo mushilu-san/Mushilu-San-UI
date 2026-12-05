@@ -7,6 +7,7 @@
   [attr.aria-labelledby]="heading() ? headingId : null"
   (close)="onNativeClose()"
   (cancel)="onCancel($event)"
+  (keydown.escape)="onEscapeKey($event)"
   (click)="onBackdropClick($event)"
 >
   <div class="mui-bottom-sheet__surface" part="surface">

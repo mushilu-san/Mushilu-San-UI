@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   HostListener,
+  OnInit,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -30,16 +32,22 @@ import { TABS_CONTEXT } from './tabs';
     '[attr.part]': '"tab"',
   },
 })
-export class Tab {
+export class Tab implements OnInit {
   /** Value that identifies this tab and its panel. */
   value = input.required<string>();
   /** Disables this tab. It is skipped by the arrow keys. */
   disabled = input(false, { transform: booleanAttribute });
 
   protected ctx = inject(TABS_CONTEXT);
+  private readonly destroyRef = inject(DestroyRef);
   protected isActive = computed(() => this.ctx.activeTab() === this.value());
   protected tabId = computed(() => `mui-${this.ctx.uid}-tab-${this.value()}`);
   protected panelId = computed(() => `mui-${this.ctx.uid}-tabpanel-${this.value()}`);
+
+  ngOnInit(): void {
+    const unregister = this.ctx.registerTab?.(this.value(), this.disabled);
+    if (unregister) this.destroyRef.onDestroy(unregister);
+  }
 
   @HostListener('click')
   onClick(): void {

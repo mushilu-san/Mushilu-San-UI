@@ -48,8 +48,14 @@ export class Menubar implements MenubarContext {
     );
     if (!triggers.length) return;
 
+    const openId = this._openId();
+    const openTrigger = openId
+      ? triggers.find(
+          (t) => t.closest<HTMLElement>('[data-menubar-menu]')?.dataset['menubarMenuId'] === openId,
+        )
+      : undefined;
+
     if (event.key === 'Escape') {
-      const openId = this._openId();
       const active = this.doc.activeElement;
       const activeIdx = active instanceof HTMLElement ? triggers.indexOf(active) : -1;
       this._openId.set(null);
@@ -57,18 +63,17 @@ export class Menubar implements MenubarContext {
       // menu item inside the content (reached via roving focus), not the trigger
       // itself, and that content unmounts once isOpen() flips false. Falling back to
       // "was a trigger already focused" covers the case where no menu was open.
-      const openTrigger = openId
-        ? triggers.find(
-            (t) =>
-              t.closest<HTMLElement>('[data-menubar-menu]')?.dataset['menubarMenuId'] === openId,
-          )
-        : undefined;
       (openTrigger ?? (activeIdx >= 0 ? triggers[activeIdx] : undefined))?.focus();
       return;
     }
 
     const wasOpen = this._openId() !== null;
-    const moved = handleRovingFocus(event, triggers, this.doc.activeElement, {
+    // With focus on an item inside an open menu, the "current" trigger is the one owning that
+    // menu; otherwise ArrowLeft/Right would restart from the first/last trigger.
+    const active = this.doc.activeElement;
+    const current =
+      active instanceof HTMLElement && triggers.includes(active) ? active : (openTrigger ?? active);
+    const moved = handleRovingFocus(event, triggers, current, {
       orientation: 'horizontal',
       rtl: resolveDirection(this.el.nativeElement) === 'rtl',
     });

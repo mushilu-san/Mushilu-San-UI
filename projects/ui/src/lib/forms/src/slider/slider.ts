@@ -151,7 +151,8 @@ export class Slider implements ControlValueAccessor, OnDestroy {
     const dirRatio = resolveDirection(this.host.nativeElement) === 'rtl' ? 1 - raw0 : raw0;
     const ratio = Math.max(0, Math.min(1, dirRatio));
     const raw = this.min() + ratio * (this.max() - this.min());
-    const snapped = Math.round(raw / this.step()) * this.step();
+    const step = this.step() > 0 ? this.step() : 1;
+    const snapped = this.min() + Math.round((raw - this.min()) / step) * step;
     this.commit(Math.max(this.min(), Math.min(this.max(), snapped)));
   }
 

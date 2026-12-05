@@ -110,11 +110,11 @@ export class DropdownMenu {
 
   /** Called by DropdownItem on selection. */
   onItemSelected(): void {
-    if (this.closeOnSelect()) {
-      this.close();
-      // H-E-c091ef: the focused item is removed on close; hand focus back to the trigger.
-      this._triggerEl?.focus();
-    }
+    if (!this.closeOnSelect()) return;
+    const wasOpen = this.open();
+    this.close();
+    // The focused item is removed with the panel, so hand focus back to the trigger.
+    if (wasOpen) this._triggerEl?.focus();
   }
 
   /** Arrow-key / Home / End / Escape / Tab navigation across items. */

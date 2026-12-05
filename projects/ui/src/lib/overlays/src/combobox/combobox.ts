@@ -11,6 +11,7 @@ import {
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
+  computed,
   inject,
   input,
   model,
@@ -24,6 +25,10 @@ export interface ComboboxContext {
   readonly open: Signal<boolean>;
   readonly search: Signal<string>;
   readonly selectedLabel: Signal<string>;
+  /** The chosen value. Optional for custom contexts; items fall back to `selectedLabel`. */
+  readonly value?: Signal<string>;
+  /** Items report their visible text so the trigger can show it. Returns an unregister fn. */
+  registerLabel?(value: string, label: Signal<string>): () => void;
   setSearch(value: string): void;
   selectItem(value: string, label: string): void;
   close(): void;
@@ -55,6 +60,8 @@ export const COMBOBOX_CONTEXT = new InjectionToken<ComboboxContext>('COMBOBOX_CO
         open: self.open,
         search: self.search,
         selectedLabel: self.selectedLabel,
+        value: self.value,
+        registerLabel: (v: string, label: Signal<string>) => self.registerLabel(v, label),
         setSearch: (v: string) => self.search.set(v),
         selectItem: (v: string, label: string) => self.onSelect(v, label),
         close: () => self.open.set(false),
@@ -82,7 +89,18 @@ export class Combobox {
 
   protected readonly open = signal(false);
   protected readonly search = signal('');
-  protected readonly selectedLabel = signal('');
+
+  /** Visible text reported by each item, keyed by item value. */
+  private readonly labels = signal<ReadonlyMap<string, Signal<string>>>(new Map());
+  /** Label of the last item chosen by the user; used until that item reports its own text. */
+  private readonly chosenLabel = signal('');
+
+  /** Text shown in the trigger: the chosen item's text, derived from `value` so external writes work. */
+  protected readonly selectedLabel = computed(() => {
+    const v = this.value();
+    if (!v) return '';
+    return this.labels().get(v)?.() || this.chosenLabel() || v;
+  });
 
   private readonly injector = inject(Injector);
   private readonly el = inject(ElementRef);
@@ -123,9 +141,19 @@ export class Combobox {
     }
   }
 
+  protected registerLabel(val: string, label: Signal<string>): () => void {
+    this.labels.update((m) => new Map(m).set(val, label));
+    return () =>
+      this.labels.update((m) => {
+        const next = new Map(m);
+        if (next.get(val) === label) next.delete(val);
+        return next;
+      });
+  }
+
   protected onSelect(val: string, label: string): void {
     this.value.set(val);
-    this.selectedLabel.set(label);
+    this.chosenLabel.set(label);
     this.open.set(false);
     this.search.set('');
     this.closed.emit();
@@ -134,11 +162,27 @@ export class Combobox {
   @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: MouseEvent): void {
     const target = event.target;
-    if (!(target instanceof Element)) return;
-    if (this.open() && !target.closest('mui-combobox')) {
+    if (!(target instanceof Node)) return;
+    if (this.open() && !(this.el.nativeElement as HTMLElement).contains(target)) {
       this.open.set(false);
       this.closed.emit();
     }
+  }
+
+  /** ArrowDown/ArrowUp move focus between the search field and the visible, enabled options. */
+  protected onPanelKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const host = this.el.nativeElement as HTMLElement;
+    const search = this.searchInputRef()?.nativeElement;
+    const options = Array.from(
+      host.querySelectorAll<HTMLElement>('.mui-combobox-item__btn:not([aria-disabled="true"])'),
+    ).filter((b) => b.closest<HTMLElement>('mui-combobox-item')?.style.display !== 'none');
+    const stops = search ? [search, ...options] : options;
+    if (!stops.length) return;
+    event.preventDefault();
+    const idx = stops.indexOf(this.doc.activeElement as HTMLElement);
+    const next = event.key === 'ArrowDown' ? idx + 1 : idx - 1;
+    stops[Math.max(0, Math.min(stops.length - 1, next))]?.focus();
   }
 
   protected onEscape(event: Event): void {

@@ -44,7 +44,7 @@ describe('DropdownTrigger', () => {
     expect(screen.getByRole('button')).toHaveAttribute('part', 'trigger');
   });
 
-  it('calls ctx.toggle() and stops click propagation to ancestors', async () => {
+  it('calls ctx.toggle() and lets the click bubble so other overlays can close', async () => {
     const user = userEvent.setup();
     const ctx = makeCtx();
     const onOuterClick = vi.fn();
@@ -58,6 +58,6 @@ describe('DropdownTrigger', () => {
     );
     await user.click(screen.getByRole('button'));
     expect(ctx.toggle).toHaveBeenCalledOnce();
-    expect(onOuterClick).not.toHaveBeenCalled();
+    expect(onOuterClick).toHaveBeenCalledOnce();
   });
 });

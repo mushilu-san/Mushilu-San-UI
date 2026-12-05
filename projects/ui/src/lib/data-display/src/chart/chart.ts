@@ -72,14 +72,23 @@ export class Chart implements AfterViewInit, OnDestroy {
         this.chartInstance = new ctor(this.canvasRef().nativeElement, {
           type,
           data,
-          options: opts as ChartOptions,
+          options: this.buildOptions(opts),
         });
       } else {
         this.chartInstance.data = data;
-        Object.assign(this.chartInstance.options as object, opts);
+        // Replace (not merge) so options removed by the consumer stop applying.
+        this.chartInstance.options = this.buildOptions(opts);
         this.chartInstance.update();
       }
     });
+  }
+
+  /** Consumer options on top of the reduced-motion defaults. */
+  private buildOptions(opts: PortableChartOptions): ChartOptions {
+    const baseOptions: ChartOptions = prefersReducedMotion
+      ? { animation: false, animations: {} }
+      : {};
+    return { ...baseOptions, ...opts } as ChartOptions;
   }
 
   async ngAfterViewInit(): Promise<void> {
@@ -87,15 +96,11 @@ export class Chart implements AfterViewInit, OnDestroy {
     if (this.destroyed) return;
     this.chartCtor = ctor;
 
-    const baseOptions: ChartOptions = prefersReducedMotion
-      ? { animation: false, animations: {} }
-      : {};
-
     // Read the inputs now: they may have changed while chart.js was loading.
     this.chartInstance = new ctor(this.canvasRef().nativeElement, {
       type: this.type(),
       data: this.data(),
-      options: { ...baseOptions, ...this.options() } as ChartOptions,
+      options: this.buildOptions(this.options()),
     });
   }
 

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/angular';
+import { fireEvent, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { renderComponent, renderTemplate } from '../../../../core/testing';
@@ -78,5 +78,18 @@ describe('Sheet', () => {
   it('sets data-size attribute', async () => {
     await renderComponent(Sheet, { inputs: { open: true, size: 'lg' } });
     expect(document.querySelector('dialog')).toHaveAttribute('data-size', 'lg');
+  });
+});
+
+describe('Sheet Escape suppression', () => {
+  it('stays open and cancels the keydown when closeOnEscape is false', async () => {
+    const { fixture } = await renderTemplate(
+      '<mui-sheet [open]="true" [closeOnEscape]="false">Body</mui-sheet>',
+      { imports: [Sheet] },
+    );
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    const notCancelled = fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(notCancelled).toBe(false);
+    expect(dialog.hasAttribute('open')).toBe(true);
   });
 });
