@@ -78,7 +78,9 @@ export class HoverCard implements OnDestroy {
   scheduleOpen(): void {
     this.clearClose();
     if (this.open()) return;
+    this.clearOpen();
     this.openTimer = setTimeout(() => {
+      this.openTimer = null;
       this.open.set(true);
       this.opened.emit();
     }, this.openDelay());
@@ -96,7 +98,11 @@ export class HoverCard implements OnDestroy {
 
   scheduleClose(): void {
     this.clearOpen();
+    this.clearClose();
+    // Nothing to close (the pointer left before the open delay elapsed): no timer, no `closed`.
+    if (!this.open()) return;
     this.closeTimer = setTimeout(() => {
+      this.closeTimer = null;
       this.open.set(false);
       this.closed.emit();
     }, this.closeDelay());

@@ -86,6 +86,13 @@ export class Pagination {
       return Array.from({ length: total }, (_, i) => i + 1);
     }
 
+    if (!this.showFirstLast()) {
+      // Only a window of pages around the current one, no first/last buttons or ellipses.
+      const size = Math.min(total, siblings * 2 + 1);
+      const first = Math.max(1, Math.min(current - siblings, total - size + 1));
+      return Array.from({ length: size }, (_, i) => first + i);
+    }
+
     const left = Math.max(2, current - siblings);
     const right = Math.min(total - 1, current + siblings);
     const showLeftEllipsis = left > 2;

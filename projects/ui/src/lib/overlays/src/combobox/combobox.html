@@ -7,7 +7,7 @@
   [attr.aria-haspopup]="'listbox'"
   [attr.aria-disabled]="disabled() || null"
   [attr.data-placeholder]="!value()"
-  (click)="toggle(); $event.stopPropagation()"
+  (click)="toggle()"
 >
   <span class="mui-combobox__value">
     {{ selectedLabel() || placeholder() }}
@@ -29,8 +29,7 @@
     class="mui-combobox__panel"
     part="panel"
     tabindex="-1"
-    (click)="$event.stopPropagation()"
-    (keydown)="$event.stopPropagation()"
+    (keydown)="onPanelKeydown($event); $event.stopPropagation()"
   >
     <!-- search input -->
     <div class="mui-combobox__search-wrapper" part="search-wrapper">
@@ -57,8 +56,6 @@
         autocomplete="off"
         aria-autocomplete="list"
         aria-label="Search options"
-        (keydown.arrowDown)="$event.preventDefault()"
-        (keydown.arrowUp)="$event.preventDefault()"
         (keydown.escape)="open.set(false)"
       />
     </div>

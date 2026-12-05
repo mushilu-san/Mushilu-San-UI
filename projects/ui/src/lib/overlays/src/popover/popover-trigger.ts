@@ -21,11 +21,10 @@ export class PopoverTrigger {
   private readonly ctx = inject(POPOVER_CONTEXT);
   protected readonly isOpen = computed(() => this.ctx.open());
 
-  @HostListener('click', ['$event'])
-  protected onClick(event: MouseEvent): void {
-    // Stop propagation so the document:click handler in Popover
-    // does not immediately close the panel that was just opened.
-    event.stopPropagation();
+  @HostListener('click')
+  protected onClick(): void {
+    // The trigger sits inside <mui-popover>, so the popover's own document:click handler
+    // ignores this click. Not stopping propagation lets other overlays see it and close.
     this.ctx.toggle();
   }
 }

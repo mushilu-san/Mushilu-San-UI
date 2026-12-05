@@ -200,7 +200,7 @@ describe('Command', () => {
 });
 
 describe('CommandEmpty', () => {
-  it('is visible with display:contents by default', async () => {
+  it('is hidden until a search matches nothing', async () => {
     await renderTemplate(
       `<mui-command>
         <mui-command-list>
@@ -210,7 +210,7 @@ describe('CommandEmpty', () => {
       { imports: IMPORTS },
     );
     const emptyHost = document.querySelector('mui-command-empty') as HTMLElement;
-    expect(emptyHost.style.display).toBe('contents');
+    expect(emptyHost.style.display).toBe('none');
   });
 
   it('announces the empty state politely (no role inside the listbox, #726)', async () => {

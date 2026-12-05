@@ -9,8 +9,8 @@
   [attr.aria-modal]="'true'"
   (close)="onNativeClose()"
   (cancel)="onCancel($event)"
+  (keydown.escape)="onEscapeKey($event)"
   (click)="onBackdropClick($event)"
-  (keydown.escape)="close()"
 >
   <div class="mui-sheet__surface" part="surface">
     <div class="mui-sheet__header" part="header">

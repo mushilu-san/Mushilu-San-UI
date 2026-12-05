@@ -54,7 +54,9 @@ export const CONTEXT_MENU_CONTEXT = new InjectionToken<ContextMenuContext>('CONT
         open: self.open,
         openAt: (x: number, y: number) => self.openAt(x, y),
         close: () => self.close(),
-        onItemSelected: () => self.close(),
+        onItemSelected: () => {
+          if (self.closeOnSelect()) self.close();
+        },
       }),
       deps: [ContextMenu],
     },

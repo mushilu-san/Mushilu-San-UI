@@ -25,6 +25,15 @@ function norm(d: Date): Date {
   return n;
 }
 
+/** Add whole months, clamping the day (Mar 31 + -1 month = Feb 28/29, not Mar 3). */
+function addMonths(d: Date, months: number): Date {
+  const day = d.getDate();
+  const result = new Date(d.getFullYear(), d.getMonth() + months, 1);
+  const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
+  result.setDate(Math.min(day, lastDay));
+  return result;
+}
+
 interface CalDay {
   date: Date;
   time: number;
@@ -193,8 +202,7 @@ export class Calendar implements ControlValueAccessor {
       m = 11;
       y--;
     }
-    this.viewMonth.set(m);
-    this.viewYear.set(y);
+    this.setView(y, m);
   }
 
   protected nextMonth(): void {
@@ -204,8 +212,15 @@ export class Calendar implements ControlValueAccessor {
       m = 0;
       y++;
     }
-    this.viewMonth.set(m);
-    this.viewYear.set(y);
+    this.setView(y, m);
+  }
+
+  /** Show a month and keep the roving tab stop on a day inside it (same day-of-month, clamped). */
+  private setView(year: number, month: number): void {
+    this.viewMonth.set(month);
+    this.viewYear.set(year);
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    this.focusedDate.set(new Date(year, month, Math.min(this.focusedDate().getDate(), lastDay)));
   }
 
   /* ── Day interaction ────────────────────────────────────── */
@@ -240,10 +255,10 @@ export class Calendar implements ControlValueAccessor {
         next.setDate(next.getDate() + (6 - next.getDay()));
         break;
       case 'PageUp':
-        next.setMonth(next.getMonth() - 1);
+        next = addMonths(next, -1);
         break;
       case 'PageDown':
-        next.setMonth(next.getMonth() + 1);
+        next = addMonths(next, 1);
         break;
       case 'Enter':
       case ' ':

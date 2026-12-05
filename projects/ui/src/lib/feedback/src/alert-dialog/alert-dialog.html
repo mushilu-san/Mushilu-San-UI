@@ -8,6 +8,7 @@
   [attr.aria-modal]="'true'"
   (close)="onNativeClose()"
   (cancel)="onCancel($event)"
+  (keydown.escape)="$event.preventDefault()"
 >
   <div class="mui-alert-dialog__surface" part="surface">
     <div class="mui-alert-dialog__header" part="header">

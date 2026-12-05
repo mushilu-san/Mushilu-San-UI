@@ -1,11 +1,16 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  OnInit,
+  ElementRef,
   ViewEncapsulation,
+  afterNextRender,
   booleanAttribute,
   computed,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import { COMBOBOX_CONTEXT } from './combobox';
 
@@ -50,24 +55,40 @@ import { COMBOBOX_CONTEXT } from './combobox';
     '[attr.part]': '"item-root"',
   },
 })
-export class ComboboxItem {
+export class ComboboxItem implements OnInit {
   /** Value this option represents. Written to the combobox's `value` model when chosen. */
   value = input.required<string>();
   /** Disables this option. It cannot be chosen. */
   disabled = input(false, { transform: booleanAttribute });
 
   protected readonly ctx = inject(COMBOBOX_CONTEXT);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly isSelected = computed(() => this.ctx.selectedLabel() === this.value());
+  /** The item's visible text, read from the projected content once rendered. */
+  private readonly text = signal('');
+  protected readonly label = computed(() => this.text() || this.value());
+
+  protected readonly isSelected = computed(() =>
+    this.ctx.value ? this.ctx.value() === this.value() : this.ctx.selectedLabel() === this.value(),
+  );
   protected readonly isHidden = computed(() => {
     const q = this.ctx.search().toLowerCase().trim();
     if (!q) return false;
-    return !this.value().toLowerCase().includes(q);
+    return !(this.value().toLowerCase().includes(q) || this.label().toLowerCase().includes(q));
   });
+
+  constructor() {
+    afterNextRender(() => this.text.set((this.host.nativeElement.textContent ?? '').trim()));
+  }
+
+  ngOnInit(): void {
+    const unregister = this.ctx.registerLabel?.(this.value(), this.label);
+    if (unregister) this.destroyRef.onDestroy(unregister);
+  }
 
   protected onSelect(): void {
     if (this.disabled()) return;
-    // Get label from the element's text content at runtime
-    this.ctx.selectItem(this.value(), this.value());
+    this.ctx.selectItem(this.value(), this.label());
   }
 }
