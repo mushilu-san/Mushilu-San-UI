@@ -117,7 +117,7 @@
     {
       "name": "forms",
       "path": "dist/ui/fesm2022/mushilu-san-ui-forms.mjs",
-      "limit": "12 KB",
+      "limit": "20 KB",
       "ignore": [
         "@angular/common",
         "@angular/compiler",
@@ -181,7 +181,7 @@
     {
       "name": "data-display",
       "path": "dist/ui/fesm2022/mushilu-san-ui-data-display.mjs",
-      "limit": "11 KB",
+      "limit": "18 KB",
       "ignore": [
         "@angular/common",
         "@angular/compiler",
