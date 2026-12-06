@@ -370,7 +370,10 @@ describe('Carousel item registry', () => {
       `<mui-carousel><mui-carousel-content>
         @for (n of slides; track n) { <mui-carousel-item>{{ n }}</mui-carousel-item> }
       </mui-carousel-content></mui-carousel>`,
-      { imports: IMPORTS, componentProperties: { slides: Array.from({ length: 300 }, (_, i) => i) } },
+      {
+        imports: IMPORTS,
+        componentProperties: { slides: Array.from({ length: 300 }, (_, i) => i) },
+      },
     );
     const labels = () =>
       Array.from(document.querySelectorAll('mui-carousel-item')).map((e) =>

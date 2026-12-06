@@ -35,7 +35,10 @@ describe('TreeSelect', () => {
     const control = new FormControl<string[]>(['nut', 'fig']);
     await renderTemplate(
       `<mui-tree-select label="Food" [nodes]="nodes" [formControl]="control" />`,
-      { imports: [TreeSelect, ReactiveFormsModule], componentProperties: { nodes: NODES, control } },
+      {
+        imports: [TreeSelect, ReactiveFormsModule],
+        componentProperties: { nodes: NODES, control },
+      },
     );
     expect(screen.getByRole('button', { name: /Food/ })).toHaveTextContent('Fig, Nut');
   });

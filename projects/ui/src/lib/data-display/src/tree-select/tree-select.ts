@@ -57,12 +57,12 @@ function flatten(nodes: readonly TreeNode[]): TreeNode[] {
     <div class="panel" part="panel" [id]="panelId" [hidden]="!open()">
       @if (rendered()) {
         <mui-tree
-        [nodes]="nodes()"
-        [label]="label()"
-        [checkboxes]="checkboxes()"
-        [selected]="value()"
-        [(expanded)]="expanded"
-        (selectedChange)="onSelected($event)"
+          [nodes]="nodes()"
+          [label]="label()"
+          [checkboxes]="checkboxes()"
+          [selected]="value()"
+          [(expanded)]="expanded"
+          (selectedChange)="onSelected($event)"
         />
       }
     </div>
