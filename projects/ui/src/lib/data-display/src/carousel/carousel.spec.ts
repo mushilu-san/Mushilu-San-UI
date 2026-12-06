@@ -380,7 +380,8 @@ describe('Carousel item registry', () => {
         e.getAttribute('aria-label'),
       );
     expect(labels()[299]).toBe('Slide 300 of 300');
-    fixture.componentInstance.slides = fixture.componentInstance.slides.slice(1);
+    const host = fixture.componentInstance as { slides: number[] };
+    host.slides = host.slides.slice(1);
     fixture.detectChanges();
     await fixture.whenStable();
     expect(labels()[0]).toBe('Slide 1 of 299');
