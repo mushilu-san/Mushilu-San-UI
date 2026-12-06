@@ -53,8 +53,16 @@ export class Carousel implements CarouselContext {
   label = input('Carousel');
 
   /** Live items in registration order; an item's slide index is its position here. */
-  private readonly _items = signal<readonly object[]>([]);
-  private readonly _count = computed(() => this._items().length);
+  private _itemList: object[] = [];
+  private readonly _itemSet = new Set<object>();
+  /** Bumped on every register/unregister; the list itself is mutated in place to avoid O(n²) copying. */
+  private readonly _version = signal(0);
+  /** Item → slide index, rebuilt once per change instead of an O(n) indexOf per slide. */
+  private readonly _indexMap = computed(() => {
+    this._version();
+    return new Map(this._itemList.map((item, i) => [item, i] as const));
+  });
+  private readonly _count = computed(() => this._indexMap().size);
   readonly count = this._count;
 
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -80,17 +88,23 @@ export class Carousel implements CarouselContext {
 
   /** Called by CarouselItem on ngOnInit. */
   registerItem(item: object): void {
-    this._items.update((items) => (items.includes(item) ? items : [...items, item]));
+    if (this._itemSet.has(item)) return;
+    this._itemSet.add(item);
+    this._itemList.push(item);
+    this._version.update((v) => v + 1);
   }
 
   /** Called by CarouselItem on ngOnDestroy; later items shift down so indices stay contiguous. */
   unregisterItem(item: object): void {
-    this._items.update((items) => items.filter((i) => i !== item));
+    if (!this._itemSet.delete(item)) return;
+    const i = this._itemList.indexOf(item);
+    this._itemList.splice(i, 1);
+    this._version.update((v) => v + 1);
   }
 
   /** Current slide index of a registered item, or -1. */
   indexOf(item: object): number {
-    return this._items().indexOf(item);
+    return this._indexMap().get(item) ?? -1;
   }
 
   /** ArrowRight = next in LTR, prev in RTL (H-A-e64f76). */
