@@ -36,7 +36,7 @@ const ALIGN_MAP: Record<GridAlign, string> = {
   },
 })
 export class Grid {
-  /** Number of equal-width columns (uses `repeat(n, minmax(0, 1fr))`). */
+  /** Number of equal-width columns (uses `repeat(n, minmax(0, 1fr))`). Fixed at every width; use `minColumnWidth` for responsive layouts. */
   columns = input(1, { transform: numberAttribute });
 
   /** Responsive auto-fit: minimum column width (any CSS length, e.g. `16rem`). Overrides `columns`. */
