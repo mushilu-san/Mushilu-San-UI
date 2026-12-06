@@ -84,8 +84,9 @@ export class FileUpload implements ControlValueAccessor {
 
   protected readonly items = computed(() => {
     const files = this.value();
+    const current = new Set(files);
     for (const [file, url] of this.urls) {
-      if (!files.includes(file)) {
+      if (!current.has(file)) {
         URL.revokeObjectURL(url);
         this.urls.delete(file);
       }
