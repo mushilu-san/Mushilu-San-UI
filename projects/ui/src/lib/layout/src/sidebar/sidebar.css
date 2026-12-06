@@ -22,3 +22,36 @@
     transition: none;
   }
 }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Narrow screens: a rail stays in flow; opening it overlays the page. */
+@media (max-width: 47.98rem) {
+  :host([data-responsive]) {
+    width: var(--_sidebar-collapsed-width);
+  }
+
+  :host([data-mobile-open]) .panel {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--_sidebar-width);
+    max-width: calc(100vw - var(--_sidebar-collapsed-width));
+    overflow-y: auto;
+    z-index: var(--mui-z-modal);
+    background-color: var(--mui-color-surface);
+    box-shadow: var(--mui-shadow-3);
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--mui-z-modal);
+    background: rgb(0 0 0 / 50%);
+  }
+}

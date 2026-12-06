@@ -78,7 +78,7 @@ export const ResponsiveCards: Story = {
   render: () => ({
     props: {},
     template: `
-      <mui-grid [columns]="3" [gap]="4" style="width:480px;">
+      <mui-grid minColumnWidth="10rem" [gap]="4" style="width:min(480px, 90vw);">
         ${['Dashboard', 'Reports', 'Settings', 'Team', 'Billing', 'Support']
           .map(
             (t) => `

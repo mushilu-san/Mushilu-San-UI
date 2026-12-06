@@ -9,6 +9,7 @@ export const doc: ComponentDoc = {
   summary: 'Lays out children in a fixed number of equal columns, with gaps between them.',
   description: [
     'Grid places its children in `columns` equal tracks. `gap` sets both gaps in spacing steps, and `columnGap` or `rowGap` override one axis. `align` and `justify` set how items sit inside their cells.',
+    '`columns` stays fixed at every width. For a responsive grid set `minColumnWidth` (for example `16rem`): columns are added or dropped to fit.',
     'Use a grid for cards and tiles of the same size. Use a Stack when items flow in one direction.',
   ],
   whenToUse: [
@@ -25,7 +26,7 @@ export const doc: ComponentDoc = {
   ],
   guidelines: {
     do: [
-      'Use fewer columns on narrow screens, such as 1 or 2, so each item keeps a readable width.',
+      'Set `minColumnWidth` so columns reflow on narrow screens and each item keeps a readable width.',
     ],
     dont: ['Do not use a grid to fake a table. Use a Table.'],
   },
