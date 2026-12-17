@@ -4,6 +4,7 @@
 }
 
 .mui-sg__scroll {
+  position: relative; /* contains the absolutely positioned screen-reader text, so it cannot widen the page */
   overflow: auto;
   border: 1px solid var(--mui-color-border);
   border-radius: var(--mui-radius-md);
