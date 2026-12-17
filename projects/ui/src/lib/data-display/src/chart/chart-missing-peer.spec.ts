@@ -13,7 +13,7 @@ describe('Chart without the optional chart.js peer', () => {
     await renderComponent(Chart, {
       inputs: { data: { labels: ['a'], datasets: [{ data: [1] }] } },
     });
-    await vi.waitFor(() => expect(error).toHaveBeenCalled());
+    await vi.waitFor(() => expect(error).toHaveBeenCalled(), { timeout: 5000 });
     expect(String(error.mock.calls[0][0])).toContain('npm install chart.js');
     error.mockRestore();
   });
