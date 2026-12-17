@@ -68,7 +68,7 @@
     "@ngx-playwright/test": "^0.7.0",
     "@nx/angular": "^24.0.2",
     "@nx/workspace": "^24.0.2",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.0",
     "@schematics/angular": "^22.3.0",
     "@size-limit/preset-small-lib": "^14.3.0",
     "@storybook/addon-a11y": "^10.6.7",
