@@ -62,6 +62,9 @@ export interface TableLabels {
   filtersLabel: string;
   checked: string;
   unchecked: string;
+  /** Name of the row-actions column header (screen readers only). */
+  actions: string;
+  addRow: string;
 }
 
 export const DEFAULT_TABLE_LABELS: TableLabels = {
@@ -83,4 +86,6 @@ export const DEFAULT_TABLE_LABELS: TableLabels = {
   filtersLabel: 'Active filters',
   checked: 'Yes',
   unchecked: 'No',
+  actions: 'Actions',
+  addRow: 'Add row',
 };

@@ -1,4 +1,4 @@
-@if (searchable() || chips().length) {
+@if (searchable() || chips().length || addable()) {
   <div class="mui-table__toolbar" part="toolbar">
     @if (searchable()) {
       <input
@@ -32,6 +32,11 @@
           </button>
         </li>
       </ul>
+    }
+    @if (addable()) {
+      <button type="button" class="mui-table__add" part="add-row" (click)="rowAdd.emit()">
+        {{ t().addRow }}
+      </button>
     }
   </div>
 }
@@ -144,6 +149,11 @@
             }
           </th>
         }
+        @if (rowActions()) {
+          <th class="mui-table__th mui-table__actions" part="actions-header" scope="col">
+            <span class="mui-table__sr-only">{{ t().actions }}</span>
+          </th>
+        }
       </tr>
       @if (hasFilterRow()) {
         <tr class="mui-table__filter-row" part="filter-row">
@@ -189,6 +199,9 @@
                 }
               }
             </td>
+          }
+          @if (rowActions()) {
+            <td class="mui-table__actions"></td>
           }
         </tr>
       }
@@ -325,6 +338,16 @@
                 } @else {
                   {{ optionLabel(col, row) }}
                 }
+              </td>
+            }
+            @if (rowActions(); as ra) {
+              <td class="mui-table__td mui-table__actions" part="actions-cell">
+                <ng-container
+                  *ngTemplateOutlet="
+                    ra.template;
+                    context: { $implicit: row, index: window().start + $index }
+                  "
+                />
               </td>
             }
           </tr>

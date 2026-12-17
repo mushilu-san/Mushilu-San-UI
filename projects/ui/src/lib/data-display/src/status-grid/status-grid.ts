@@ -35,7 +35,7 @@ let gridUid = 0;
   styleUrl: './status-grid.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
-  host: { '[attr.part]': '"root"' },
+  host: { '[attr.part]': '"root"', '[attr.data-compact]': 'compact() || null' },
 })
 export class StatusGrid {
   /** One row per person. */
@@ -52,6 +52,11 @@ export class StatusGrid {
   showCounts = input(true, { transform: booleanAttribute });
   /** Disables editing (cells become read-only text). */
   readonly = input(false, { transform: booleanAttribute });
+  /**
+   * Compact layout for narrow containers: tighter headers and totals, and one icon-sized
+   * whole-column control per column. Cells keep the full touch-target size.
+   */
+  compact = input(false, { transform: booleanAttribute });
   /** Text overrides (translation). */
   labels = input<Partial<StatusGridLabels>>({});
 

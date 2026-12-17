@@ -18,6 +18,7 @@ export const LIGHT_THEME: Readonly<Record<string, string>> = {
   '--mui-color-danger-hover': '#b91c1c',
   '--mui-color-danger-subtle': '#fef2f2',
   '--mui-color-danger-text': '#ffffff',
+  '--mui-color-danger-subtle-text': '#b91c1c',
   '--mui-color-success': '#16a34a',
   '--mui-color-success-subtle': '#f0fdf4',
   '--mui-color-success-text': '#15803d',

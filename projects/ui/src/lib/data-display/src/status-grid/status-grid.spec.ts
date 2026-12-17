@@ -170,4 +170,16 @@ describe('StatusGrid', () => {
     }
     expect(first).toHaveFocus();
   });
+
+  it('compact mode sets data-compact and shortens the whole-column control', async () => {
+    await render({ compact: true });
+    expect(document.querySelector('[data-compact]')).not.toBeNull();
+    const pick = screen.getByRole('combobox', { name: 'Set whole column: 8/2' });
+    expect(pick.querySelector('option')).toHaveTextContent('…');
+  });
+
+  it('is not compact by default', async () => {
+    await render();
+    expect(document.querySelector('[data-compact]')).toBeNull();
+  });
 });

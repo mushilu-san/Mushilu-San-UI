@@ -59,6 +59,15 @@ export class TableCell {
   readonly template = inject<TemplateRef<{ $implicit: Row; value: unknown }>>(TemplateRef);
 }
 
+/**
+ * Row actions (edit, remove, …) shown in a trailing column:
+ * `<ng-template muiTableRowActions let-row let-index="index">…</ng-template>` inside `mui-table`.
+ */
+@Directive({ selector: 'ng-template[muiTableRowActions]', standalone: true })
+export class TableRowActions {
+  readonly template = inject<TemplateRef<{ $implicit: Row; index: number }>>(TemplateRef);
+}
+
 @Component({
   selector: 'mui-table',
   standalone: true,
@@ -121,6 +130,8 @@ export class Table {
   page = model(1);
   /** Total rows when you page on the server. Leave unset for browser paging. */
   totalRows = input<number | undefined>(undefined);
+  /** Shows an add-row button in the toolbar. Handle `rowAdd` and pass the new row back in `rows`. */
+  addable = input(false, { transform: booleanAttribute });
   /** Text overrides (for translation). Missing keys keep the English default. */
   labels = input<Partial<TableLabels>>({});
 
@@ -128,6 +139,8 @@ export class Table {
   readonly cellChange = output<TableCellChange>();
   /** Emitted whenever the user clicks a sortable column header. */
   readonly sortChange = output<SortState>();
+  /** Emitted when the user presses the add-row button (shown when `addable` is set). */
+  readonly rowAdd = output<void>();
 
   protected readonly captionId = `mui-table-caption-${tableUid++}`;
 
@@ -159,6 +172,7 @@ export class Table {
   }
 
   protected readonly detail = contentChild(TableDetail);
+  protected readonly rowActions = contentChild(TableRowActions);
   private readonly cellTemplates = contentChildren(TableCell);
   protected readonly t = computed<TableLabels>(() => ({
     ...DEFAULT_TABLE_LABELS,
@@ -348,7 +362,11 @@ export class Table {
   );
 
   protected readonly columnCount = computed(
-    () => this.visibleColumns().length + (this.selectable() ? 1 : 0) + (this.detail() ? 1 : 0),
+    () =>
+      this.visibleColumns().length +
+      (this.selectable() ? 1 : 0) +
+      (this.detail() ? 1 : 0) +
+      (this.rowActions() ? 1 : 0),
   );
 
   protected readonly sortedRows = computed<readonly Row[]>(() => {
