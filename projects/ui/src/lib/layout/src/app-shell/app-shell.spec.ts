@@ -55,7 +55,7 @@ describe('AppShell', () => {
   it('marks the current entry with aria-current and updates it on pick, emitting navigate', async () => {
     const nav = vi.fn();
     await shell('', { nav });
-    const [side] = screen.getAllByRole('navigation');
+    const [side] = screen.getAllByRole('navigation', { hidden: true });
     expect(within(side!).getByRole('button', { name: 'חיילים' })).toHaveAttribute('aria-current', 'page');
     const link = within(side!).getByRole('link', { name: 'נוכחות' });
     link.addEventListener('click', (e) => e.preventDefault());
