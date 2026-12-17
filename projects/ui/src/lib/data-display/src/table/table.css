@@ -329,3 +329,26 @@
   padding: var(--mui-space-1) var(--mui-space-2);
   border-bottom: 1px solid var(--mui-color-border);
 }
+
+.mui-table__actions {
+  white-space: nowrap;
+  text-align: end;
+  width: 1%;
+}
+
+.mui-table__add {
+  min-height: var(--mui-touch-target);
+  margin-inline-start: auto;
+  padding: 0 var(--mui-space-3);
+  border: 1px solid var(--mui-color-border);
+  border-radius: var(--mui-radius-sm);
+  background-color: var(--mui-color-surface);
+  color: var(--mui-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.mui-table__add:focus-visible {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: var(--mui-focus-ring-offset);
+}

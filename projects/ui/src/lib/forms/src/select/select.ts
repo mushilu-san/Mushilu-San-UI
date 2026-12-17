@@ -16,6 +16,9 @@ import type { SelectSize, SelectVariant } from './select.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
   host: {
+    // `size="sm"` is a static attribute, so it stays on the native <select> and turns it into a
+    // listbox. Binding it to null removes it again; the `size` input still receives the value.
+    '[attr.size]': 'null',
     '[attr.data-size]': 'size()',
     '[attr.data-variant]': 'variant()',
     '[attr.data-invalid]': 'invalid() || null',

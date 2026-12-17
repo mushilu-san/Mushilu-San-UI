@@ -90,7 +90,7 @@ button.mui-sg__cell:focus-visible,
 }
 [data-color='danger'] {
   background-color: var(--mui-color-danger-subtle);
-  color: var(--mui-color-danger-text);
+  color: var(--mui-color-danger-subtle-text);
 }
 [data-color='warning'] {
   background-color: var(--mui-color-warning-subtle);
@@ -147,4 +147,33 @@ button.mui-sg__cell:focus-visible,
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Compact: 7 columns fit in ~1280px without horizontal scroll. Cells keep the touch target. */
+:host([data-compact]) .mui-sg__corner,
+:host([data-compact]) .mui-sg__th,
+:host([data-compact]) .mui-sg__row-head {
+  padding: var(--mui-space-1);
+}
+
+:host([data-compact]) .mui-sg__th {
+  min-width: 0;
+}
+
+:host([data-compact]) .mui-sg__col-set {
+  width: var(--mui-touch-target);
+  max-width: 100%;
+  padding-inline: 0;
+  text-align: center;
+  text-align-last: center;
+}
+
+:host([data-compact]) .mui-sg__totals {
+  white-space: normal;
+  padding: 0 var(--mui-space-1);
+}
+
+:host([data-compact]) .mui-sg__count {
+  padding: 0 var(--mui-space-1);
+  margin-inline-end: 0;
 }

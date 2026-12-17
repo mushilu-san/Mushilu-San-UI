@@ -9,7 +9,7 @@ export type { AccordionContext } from './accordion/accordion.types';
 export { ACCORDION_CONTEXT } from './accordion/accordion.types';
 
 // Table
-export { Table, TableDetail, TableCell } from './table/table';
+export { Table, TableDetail, TableCell, TableRowActions } from './table/table';
 export type {
   TableColumn,
   SortState,

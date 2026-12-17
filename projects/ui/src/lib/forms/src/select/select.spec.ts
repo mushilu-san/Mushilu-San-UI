@@ -28,6 +28,19 @@ describe('Select (muiSelect directive)', () => {
     expect(document.querySelector('select')).toHaveAttribute('data-size', 'lg');
   });
 
+  it('does not forward size="sm" to the native select (stays a combobox)', async () => {
+    await renderTemplate(
+      '<select muiSelect size="sm"><option>A</option><option>B</option></select>',
+      {
+        imports: [Select],
+      },
+    );
+    const el = document.querySelector('select') as HTMLSelectElement;
+    expect(el).toHaveAttribute('data-size', 'sm');
+    expect(el).not.toHaveAttribute('size');
+    expect(el.size).toBe(0);
+  });
+
   it('defaults to outline variant', async () => {
     await renderTemplate('<select muiSelect><option>A</option></select>', { imports: [Select] });
     expect(document.querySelector('select')).toHaveAttribute('data-variant', 'outline');

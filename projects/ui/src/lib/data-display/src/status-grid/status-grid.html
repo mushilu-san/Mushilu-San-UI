@@ -19,9 +19,11 @@
                 [attr.aria-label]="t().setColumn + ': ' + c.label"
                 (change)="onColumnPick($event, c)"
               >
-                <option value="">{{ t().chooseStatus }}</option>
+                <option value="">{{ compact() ? '…' : t().chooseStatus }}</option>
                 @for (s of statuses(); track s.value) {
-                  <option [value]="s.value">{{ s.label }}</option>
+                  <option [value]="s.value">
+                    {{ compact() ? symbol(s) + ' ' + s.label : s.label }}
+                  </option>
                 }
               </select>
             }
