@@ -1,0 +1,182 @@
+import { fireEvent, screen, within } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { renderComponent, renderTemplate } from '../../../../core/testing';
+import { cellText, filterRows, pageCount } from './table-data';
+import { Table, TableCell } from './table';
+import type { TableColumn } from './table.types';
+
+const COLS: TableColumn[] = [
+  { key: 'name', label: 'Name', editable: true, filterable: true },
+  {
+    key: 'status',
+    label: 'Status',
+    type: 'select',
+    editable: true,
+    filterable: true,
+    options: [
+      { value: 'present', label: 'Here' },
+      { value: 'absent', label: 'Away' },
+    ],
+  },
+  { key: 'kit', label: 'Kit', type: 'checkbox', editable: true, filterable: true },
+  { key: 'born', label: 'Born', type: 'date', editable: true },
+];
+const ROWS = [
+  { name: 'Dana', status: 'present', kit: true, born: '1995-03-05' },
+  { name: 'Moshe', status: 'absent', kit: false, born: '2001-02-03' },
+  { name: 'Noa', status: 'present', kit: false, born: '1999-01-01' },
+];
+
+describe('table-data helpers', () => {
+  it('cellText shows the option label', () => {
+    expect(cellText(COLS[1]!, ROWS[0]!)).toBe('Here');
+    expect(cellText(COLS[0]!, ROWS[0]!)).toBe('Dana');
+  });
+  it('filterRows: search across columns, per-column text/select/checkbox filters', () => {
+    expect(filterRows(ROWS, COLS, 'away', {})).toEqual([ROWS[1]]);
+    expect(filterRows(ROWS, COLS, '', { name: 'NO' })).toEqual([ROWS[2]]);
+    expect(filterRows(ROWS, COLS, '', { status: 'present', kit: 'false' })).toEqual([ROWS[2]]);
+    expect(filterRows(ROWS, COLS, '', {})).toBe(ROWS);
+  });
+  it('pageCount is at least 1', () => {
+    expect(pageCount(0, 10)).toBe(1);
+    expect(pageCount(21, 10)).toBe(3);
+    expect(pageCount(21, 0)).toBe(1);
+  });
+});
+
+describe('Table: inline editing', () => {
+  it('click opens a text editor, Enter commits and emits cellChange with the previous value', async () => {
+    const cellChange = vi.fn();
+    await renderComponent(Table, { inputs: { columns: COLS, rows: ROWS }, on: { cellChange } });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Name: Dana' }));
+    const input = screen.getByRole('textbox', { name: 'Edit Name' });
+    expect(input).toHaveFocus();
+    await userEvent.clear(input);
+    await userEvent.type(input, 'Dani{Enter}');
+    expect(cellChange).toHaveBeenCalledWith({ row: ROWS[0], key: 'name', value: 'Dani', previous: 'Dana' });
+    expect(screen.queryByRole('textbox', { name: 'Edit Name' })).toBeNull();
+  });
+
+  it('Escape cancels without emitting; unchanged commit does not emit', async () => {
+    const cellChange = vi.fn();
+    await renderComponent(Table, { inputs: { columns: COLS, rows: ROWS }, on: { cellChange } });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Name: Dana' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Edit Name' }), 'x{Escape}');
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Name: Dana' }));
+    await userEvent.keyboard('{Enter}');
+    expect(cellChange).not.toHaveBeenCalled();
+  });
+
+  it('select editor emits the chosen option value and shows labels, not values', async () => {
+    const cellChange = vi.fn();
+    await renderComponent(Table, { inputs: { columns: COLS, rows: ROWS }, on: { cellChange } });
+    await userEvent.click(screen.getAllByRole('button', { name: 'Edit Status: Here' })[0]!);
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Edit Status' }), 'absent');
+    expect(cellChange).toHaveBeenCalledWith(expect.objectContaining({ key: 'status', value: 'absent', previous: 'present' }));
+  });
+
+  it('checkbox cells toggle directly and emit a boolean', async () => {
+    const cellChange = vi.fn();
+    await renderComponent(Table, { inputs: { columns: COLS, rows: ROWS }, on: { cellChange } });
+    const boxes = screen.getAllByRole('checkbox', { name: 'Kit' });
+    expect(boxes[0]).toBeChecked();
+    await userEvent.click(boxes[1]!);
+    expect(cellChange).toHaveBeenCalledWith(expect.objectContaining({ key: 'kit', value: true, previous: false }));
+  });
+
+  it('date cells use a date input', async () => {
+    const cellChange = vi.fn();
+    await renderComponent(Table, { inputs: { columns: COLS, rows: ROWS }, on: { cellChange } });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Born: 1995-03-05' }));
+    const input = screen.getByLabelText('Edit Born') as HTMLInputElement;
+    expect(input.type).toBe('date');
+    fireEvent.input(input, { target: { value: '1995-03-06' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(cellChange).toHaveBeenCalledWith(expect.objectContaining({ key: 'born', value: '1995-03-06' }));
+  });
+});
+
+describe('Table: cell templates', () => {
+  it('renders a custom template for a column with the row and value', async () => {
+    await renderTemplate(
+      `<mui-table [columns]="cols" [rows]="rows"><ng-template muiTableCell="status" let-row let-value="value"><b data-testid="c">{{ row.name }}={{ value }}</b></ng-template></mui-table>`,
+      { imports: [Table, TableCell], componentProperties: { cols: [{ key: 'name', label: 'Name' }, { key: 'status', label: 'Status' }], rows: ROWS } },
+    );
+    expect(screen.getAllByTestId('c').map((e) => e.textContent)).toEqual(['Dana=present', 'Moshe=absent', 'Noa=present']);
+  });
+});
+
+describe('Table: search, filters, chips, paging, bulk bar', () => {
+  const inputs = { columns: COLS, rows: ROWS, searchable: true, clientFilter: true };
+
+  it('search filters rows and shows a removable chip', async () => {
+    await renderComponent(Table, { inputs });
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search table' }), 'moshe');
+    expect(screen.queryByText('Dana')).toBeNull();
+    expect(screen.getByRole('button', { name: /Edit Name: Moshe/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Remove filter: Search table: moshe/ }));
+    expect(screen.getByRole('button', { name: /Edit Name: Dana/ })).toBeInTheDocument();
+  });
+
+  it('column filters (text and select) combine; Clear all resets', async () => {
+    await renderComponent(Table, { inputs });
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Filter by Name' }), 'o');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Filter by Status' }), 'present');
+    expect(screen.getByRole('button', { name: /Edit Name: Noa/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Edit Name: Moshe/ })).toBeNull();
+    expect(screen.getByRole('list', { name: 'Active filters' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+    expect(screen.getByRole('button', { name: /Edit Name: Moshe/ })).toBeInTheDocument();
+  });
+
+  it('paging: shows page size rows, Next/Previous, status text, and resets to page 1 on filter', async () => {
+    await renderComponent(Table, { inputs: { ...inputs, pageSize: 2 } });
+    expect(screen.getAllByRole('button', { name: /Edit Name/ })).toHaveLength(2);
+    expect(screen.getByRole('status')).toHaveTextContent('Page 1 of 2 · 3 rows');
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(screen.getAllByRole('button', { name: /Edit Name/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search table' }), 'dana');
+    expect(screen.getByRole('status')).toHaveTextContent('Page 1 of 1 · 1 rows');
+  });
+
+  it('server paging: totalRows drives the page count and rows are not sliced', async () => {
+    await renderComponent(Table, { inputs: { columns: COLS, rows: ROWS, pageSize: 3, totalRows: 10 } });
+    expect(screen.getAllByRole('button', { name: /Edit Name/ })).toHaveLength(3);
+    expect(screen.getByRole('status')).toHaveTextContent('Page 1 of 4 · 10 rows');
+  });
+
+  it('bulk bar appears for selected rows with projected actions and a clear button', async () => {
+    const act = vi.fn();
+    await renderTemplate(
+      `<mui-table [columns]="cols" [rows]="rows" selectable [(selection)]="sel"><button muiTableBulk type="button" (click)="act()">Mark present</button></mui-table>`,
+      { imports: [Table], componentProperties: { cols: COLS, rows: ROWS, sel: [], act } },
+    );
+    expect(screen.queryByRole('region', { name: 'selected' })).toBeNull();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
+    const bar = screen.getByRole('region', { name: 'selected' });
+    expect(within(bar).getByText('1 selected')).toBeInTheDocument();
+    await userEvent.click(within(bar).getByRole('button', { name: 'Mark present' }));
+    expect(act).toHaveBeenCalled();
+    await userEvent.click(within(bar).getByRole('button', { name: 'Clear selection' }));
+    expect(screen.queryByRole('region', { name: 'selected' })).toBeNull();
+  });
+
+  it('select-all selects the filtered rows only', async () => {
+    await renderTemplate(
+      `<mui-table [columns]="cols" [rows]="rows" selectable searchable clientFilter [(selection)]="sel" />`,
+      { imports: [Table], componentProperties: { cols: COLS, rows: ROWS, sel: [] } },
+    );
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search table' }), 'noa');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select all rows' }));
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
+  });
+
+  it('labels input translates the built-in text', async () => {
+    await renderComponent(Table, { inputs: { ...inputs, labels: { search: 'חיפוש', clearAll: 'נקה הכל' } } });
+    expect(screen.getByRole('searchbox', { name: 'חיפוש' })).toBeInTheDocument();
+  });
+});

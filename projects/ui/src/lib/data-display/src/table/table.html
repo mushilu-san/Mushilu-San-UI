@@ -1,3 +1,49 @@
+@if (searchable() || chips().length) {
+  <div class="mui-table__toolbar" part="toolbar">
+    @if (searchable()) {
+      <input
+        type="search"
+        class="mui-table__search"
+        part="search"
+        [attr.aria-label]="t().search"
+        [placeholder]="t().searchPlaceholder"
+        [value]="search()"
+        (input)="onSearch($any($event.currentTarget).value)"
+      />
+    }
+    @if (chips().length) {
+      <ul class="mui-table__chips" part="chips" [attr.aria-label]="t().filtersLabel">
+        @for (chip of chips(); track chip.id) {
+          <li class="mui-table__chip" part="chip">
+            <span>{{ chip.label }}</span>
+            <button
+              type="button"
+              class="mui-table__chip-remove"
+              [attr.aria-label]="t().removeFilter + ': ' + chip.label"
+              (click)="removeChip(chip.id)"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </li>
+        }
+        <li>
+          <button type="button" class="mui-table__link-btn" (click)="clearAllFilters()">
+            {{ t().clearAll }}
+          </button>
+        </li>
+      </ul>
+    }
+  </div>
+}
+@if (selectable() && selection().length > 0) {
+  <div class="mui-table__bulk" part="bulk" role="region" aria-live="polite" [attr.aria-label]="t().selected">
+    <span class="mui-table__bulk-count">{{ selection().length }} {{ t().selected }}</span>
+    <span class="mui-table__bulk-actions"><ng-content select="[muiTableBulk]" /></span>
+    <button type="button" class="mui-table__link-btn" (click)="selection.set([])">
+      {{ t().clearSelection }}
+    </button>
+  </div>
+}
 @if (columnToggle()) {
   <details class="mui-table__columns" part="columns">
     <summary class="mui-table__columns-trigger">Columns</summary>
@@ -28,7 +74,7 @@
     class="mui-table__table"
     part="table"
     [attr.aria-busy]="loading() || null"
-    [attr.aria-rowcount]="virtualRowHeight() > 0 ? sortedRows().length + 1 : null"
+    [attr.aria-rowcount]="virtualRowHeight() > 0 ? pagedRows().length + 1 : null"
   >
     @if (caption()) {
       <caption class="mui-table__caption" part="caption" [id]="captionId">
@@ -93,6 +139,47 @@
           </th>
         }
       </tr>
+      @if (hasFilterRow()) {
+        <tr class="mui-table__filter-row" part="filter-row">
+          @if (detail()) {
+            <td class="mui-table__control"></td>
+          }
+          @if (selectable()) {
+            <td class="mui-table__control"></td>
+          }
+          @for (col of visibleColumns(); track col.key) {
+            <td class="mui-table__filter-cell">
+              @if (col.filterable) {
+                @if (col.type === 'select' || col.type === 'checkbox') {
+                  <select
+                    class="mui-table__filter"
+                    [attr.aria-label]="t().filterBy + ' ' + col.label"
+                    (change)="setFilter(col.key, $any($event.currentTarget).value)"
+                  >
+                    <option value="" [selected]="!filters()[col.key]">{{ t().allOption }}</option>
+                    @if (col.type === 'select') {
+                      @for (o of col.options; track o.value) {
+                        <option [value]="o.value" [selected]="filters()[col.key] === o.value">{{ o.label }}</option>
+                      }
+                    } @else {
+                      <option value="true" [selected]="filters()[col.key] === 'true'">{{ t().checked }}</option>
+                      <option value="false" [selected]="filters()[col.key] === 'false'">{{ t().unchecked }}</option>
+                    }
+                  </select>
+                } @else {
+                  <input
+                    type="search"
+                    class="mui-table__filter"
+                    [attr.aria-label]="t().filterBy + ' ' + col.label"
+                    [value]="filters()[col.key] ?? ''"
+                    (input)="setFilter(col.key, $any($event.currentTarget).value)"
+                  />
+                }
+              }
+            </td>
+          }
+        </tr>
+      }
     </thead>
     <tbody class="mui-table__tbody" part="tbody">
       @if (loading()) {
@@ -101,7 +188,7 @@
             <span role="status">Loading…</span>
           </td>
         </tr>
-      } @else if (sortedRows().length === 0) {
+      } @else if (pagedRows().length === 0) {
         <tr>
           <td class="mui-table__td mui-table__state" part="empty" [attr.colspan]="columnCount()">
             {{ emptyMessage() }}
@@ -149,7 +236,66 @@
               </td>
             }
             @for (col of visibleColumns(); track col.key) {
-              <td class="mui-table__td" part="td">{{ cellValue(row, col.key) }}</td>
+              <td class="mui-table__td" part="td">
+                @if (col.type === 'checkbox') {
+                  @if (col.editable) {
+                    <label class="mui-table__hit">
+                      <input
+                        type="checkbox"
+                        [attr.aria-label]="col.label"
+                        [checked]="checkedOf(row, col.key)"
+                        (change)="commit(row, col, $any($event.currentTarget).checked)"
+                      />
+                    </label>
+                  } @else {
+                    <span>{{ checkedOf(row, col.key) ? t().checked : t().unchecked }}</span>
+                  }
+                } @else if (col.editable && isEditing(row, col.key)) {
+                  @if (col.type === 'select') {
+                    <select
+                      #editor
+                      class="mui-table__editor"
+                      [attr.aria-label]="t().edit + ' ' + col.label"
+                      (change)="commit(row, col, $any($event.currentTarget).value)"
+                      (keydown)="onEditorKey($event, row, col)"
+                      (blur)="onEditorBlur($event, row, col)"
+                    >
+                      <option value="" [selected]="!row[col.key]"></option>
+                      @for (o of col.options; track o.value) {
+                        <option [value]="o.value" [selected]="String(row[col.key] ?? '') === o.value">{{ o.label }}</option>
+                      }
+                    </select>
+                  } @else {
+                    <input
+                      #editor
+                      class="mui-table__editor"
+                      [type]="col.type === 'date' ? 'date' : 'text'"
+                      [attr.aria-label]="t().edit + ' ' + col.label"
+                      [value]="row[col.key] ?? ''"
+                      (keydown)="onEditorKey($event, row, col)"
+                      (blur)="onEditorBlur($event, row, col)"
+                    />
+                  }
+                } @else if (col.editable) {
+                  <button
+                    type="button"
+                    class="mui-table__cell-btn"
+                    part="cell-btn"
+                    [attr.aria-label]="t().edit + ' ' + col.label + ': ' + optionLabel(col, row)"
+                    (click)="startEdit(row, col)"
+                  >
+                    @if (cellTemplate(col.key); as tpl) {
+                      <ng-container *ngTemplateOutlet="tpl; context: { $implicit: row, value: row[col.key] }" />
+                    } @else {
+                      {{ optionLabel(col, row) }}
+                    }
+                  </button>
+                } @else if (cellTemplate(col.key); as tpl) {
+                  <ng-container *ngTemplateOutlet="tpl; context: { $implicit: row, value: row[col.key] }" />
+                } @else {
+                  {{ optionLabel(col, row) }}
+                }
+              </td>
             }
           </tr>
           @if (detail(); as d) {
@@ -171,3 +317,16 @@
     </tbody>
   </table>
 </div>
+@if (pageSize() > 0) {
+  <nav class="mui-table__pager" part="pager" [attr.aria-label]="t().page">
+    <span class="mui-table__pager-info" role="status">
+      {{ t().page }} {{ currentPage() }} {{ t().of }} {{ pages() }} · {{ total() }} {{ t().rows }}
+    </span>
+    <button type="button" class="mui-table__pager-btn" [disabled]="currentPage() <= 1" (click)="goTo(currentPage() - 1)">
+      {{ t().previous }}
+    </button>
+    <button type="button" class="mui-table__pager-btn" [disabled]="currentPage() >= pages()" (click)="goTo(currentPage() + 1)">
+      {{ t().next }}
+    </button>
+  </nav>
+}

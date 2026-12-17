@@ -9,8 +9,18 @@ export type { AccordionContext } from './accordion/accordion.types';
 export { ACCORDION_CONTEXT } from './accordion/accordion.types';
 
 // Table
-export { Table, TableDetail } from './table/table';
-export type { TableColumn, SortState, SortDirection } from './table/table.types';
+export { Table, TableDetail, TableCell } from './table/table';
+export type {
+  TableColumn,
+  SortState,
+  SortDirection,
+  TableCellType,
+  TableOption,
+  TableFilters,
+  TableCellChange,
+  TableLabels,
+} from './table/table.types';
+export { DEFAULT_TABLE_LABELS } from './table/table.types';
 
 // Tooltip
 export { Tooltip } from './tooltip/tooltip';

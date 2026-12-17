@@ -1,12 +1,80 @@
-export interface TableColumn {
-  key: string;
-  label: string;
-  sortable?: boolean;
-}
-
 export type SortDirection = 'asc' | 'desc' | null;
 
 export interface SortState {
   key: string;
   direction: SortDirection;
 }
+
+/** How a cell is shown, edited and filtered. `text` is the default. */
+export type TableCellType = 'text' | 'select' | 'checkbox' | 'date';
+
+export interface TableOption {
+  value: string;
+  label: string;
+}
+
+export interface TableColumn {
+  key: string;
+  label: string;
+  sortable?: boolean;
+  /** Cell type. `select` needs `options`. Default `text`. */
+  type?: TableCellType;
+  /** Lets the user edit this column's cells in place; emits `cellChange`. */
+  editable?: boolean;
+  /** Choices for a `select` column (also used for its filter and to show labels). */
+  options?: readonly TableOption[];
+  /** Adds a filter control for this column under the header. */
+  filterable?: boolean;
+}
+
+/** Column key → filter text (or the chosen option value for `select`/`checkbox` columns). */
+export type TableFilters = Record<string, string>;
+
+/** Emitted when the user edits a cell. The table never changes `rows` itself: update your data. */
+export interface TableCellChange {
+  row: Readonly<Record<string, unknown>>;
+  key: string;
+  value: string | boolean;
+  previous: unknown;
+}
+
+/** Text the table shows. Override any of these to translate it. */
+export interface TableLabels {
+  search: string;
+  searchPlaceholder: string;
+  clearAll: string;
+  removeFilter: string;
+  allOption: string;
+  filterBy: string;
+  edit: string;
+  selected: string;
+  clearSelection: string;
+  previous: string;
+  next: string;
+  page: string;
+  of: string;
+  rows: string;
+  filtersLabel: string;
+  checked: string;
+  unchecked: string;
+}
+
+export const DEFAULT_TABLE_LABELS: TableLabels = {
+  search: 'Search table',
+  searchPlaceholder: 'Search…',
+  clearAll: 'Clear all',
+  removeFilter: 'Remove filter',
+  allOption: 'All',
+  filterBy: 'Filter by',
+  edit: 'Edit',
+  selected: 'selected',
+  clearSelection: 'Clear selection',
+  previous: 'Previous page',
+  next: 'Next page',
+  page: 'Page',
+  of: 'of',
+  rows: 'rows',
+  filtersLabel: 'Active filters',
+  checked: 'Yes',
+  unchecked: 'No',
+};
