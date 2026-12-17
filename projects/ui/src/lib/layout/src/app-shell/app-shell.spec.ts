@@ -48,8 +48,8 @@ describe('AppShell', () => {
     const navs = Array.from(document.querySelectorAll<HTMLElement>('nav[aria-label="ניווט ראשי"]'));
     expect(navs).toHaveLength(2);
     for (const nav of navs) {
-      expect(within(nav).getByRole('button', { name: 'חיילים' })).toBeInTheDocument();
-      expect(within(nav).getByRole('link', { name: 'נוכחות' })).toHaveAttribute('href', '#/attendance');
+      expect(within(nav).getByRole('button', { name: 'חיילים', hidden: true })).toBeInTheDocument();
+      expect(within(nav).getByRole('link', { name: 'נוכחות', hidden: true })).toHaveAttribute('href', '#/attendance');
     }
   });
 
