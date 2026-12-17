@@ -53,9 +53,7 @@ describe('AppShell', () => {
     );
     expect(navs).toHaveLength(2);
     for (const nav of navs) {
-      expect(
-        within(nav).getByRole('button', { name: 'Home', hidden: true }),
-      ).toBeInTheDocument();
+      expect(within(nav).getByRole('button', { name: 'Home', hidden: true })).toBeInTheDocument();
       expect(within(nav).getByRole('link', { name: 'Reports', hidden: true })).toHaveAttribute(
         'href',
         '#/reports',
@@ -76,9 +74,7 @@ describe('AppShell', () => {
     await userEvent.click(link);
     expect(nav).toHaveBeenCalledWith(expect.objectContaining({ item: ITEMS[1] }));
     expect(link).toHaveAttribute('aria-current', 'page');
-    expect(within(side!).getByRole('button', { name: 'Home' })).not.toHaveAttribute(
-      'aria-current',
-    );
+    expect(within(side!).getByRole('button', { name: 'Home' })).not.toHaveAttribute('aria-current');
   });
 
   it('skip link moves focus to main', async () => {
