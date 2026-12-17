@@ -228,7 +228,7 @@ export class Table {
   }
 
   protected optionLabel(col: TableColumn, row: Row): string {
-    return cellText(col, row);
+    return cellText(col, row, this.t().checked, this.t().unchecked);
   }
 
   protected checkedOf(row: Row, key: string): boolean {
@@ -286,7 +286,14 @@ export class Table {
   // ---------- paging ----------
   protected readonly filteredRows = computed<readonly Row[]>(() =>
     this.clientFilter()
-      ? filterRows(this.rows(), this.visibleColumns(), this.search(), this.filters())
+      ? filterRows(
+          this.rows(),
+          this.visibleColumns(),
+          this.search(),
+          this.filters(),
+          this.t().checked,
+          this.t().unchecked,
+        )
       : this.rows(),
   );
   protected readonly total = computed(() => this.totalRows() ?? this.filteredRows().length);
@@ -364,7 +371,13 @@ export class Table {
   }
 
   protected toggleAll(): void {
-    this.selection.set(this.allSelected() ? [] : [...this.filteredRows()]);
+    // Only the rows in view change; selected rows hidden by a filter stay selected.
+    const shown = new Set(this.filteredRows());
+    this.selection.set(
+      this.allSelected()
+        ? this.selection().filter((r) => !shown.has(r))
+        : [...this.selection(), ...this.filteredRows().filter((r) => !this.selectedSet().has(r))],
+    );
   }
 
   protected isExpanded(row: Row): boolean {

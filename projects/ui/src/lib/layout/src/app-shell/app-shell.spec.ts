@@ -84,8 +84,8 @@ describe('AppShell', () => {
   it('skip link moves focus to main', async () => {
     await shell();
     const skip = screen.getByRole('link', { name: 'Skip to main content' });
-    skip.addEventListener('click', (e) => e.preventDefault());
     await userEvent.click(skip);
     expect(screen.getByRole('main')).toHaveFocus();
+    expect(location.hash).toBe(''); // the skip link must not change the URL
   });
 });

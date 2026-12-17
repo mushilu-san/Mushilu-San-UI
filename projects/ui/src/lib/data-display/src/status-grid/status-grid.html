@@ -57,6 +57,7 @@
                   [attr.aria-label]="cellLabel(row, c)"
                   [attr.tabindex]="tab(ri, ci)"
                   (click)="onCellClick($event, row, c)"
+                  (focus)="active.set(ri + ':' + ci)"
                   (keydown)="onKey($event, ri, ci, row, c)"
                 >
                   {{ symbol(status(row.id, c.key)) }}
@@ -67,9 +68,11 @@
           @if (showCounts()) {
             <td class="mui-sg__totals" part="row-totals">
               @for (s of statuses(); track s.value) {
-                <span class="mui-sg__count" [attr.data-color]="s.color"
-                  >{{ symbol(s) }} {{ rowCount(row.id, s.value) }}</span
-                >
+                <span class="mui-sg__count" [attr.data-color]="s.color">
+                  <span aria-hidden="true">{{ symbol(s) }}</span>
+                  <span class="mui-sg__sr">{{ s.label }}</span>
+                  {{ rowCount(row.id, s.value) }}
+                </span>
               }
             </td>
           }
@@ -83,9 +86,11 @@
           @for (c of columns(); track c.key) {
             <td class="mui-sg__totals" part="column-totals">
               @for (s of statuses(); track s.value) {
-                <span class="mui-sg__count" [attr.data-color]="s.color"
-                  >{{ symbol(s) }} {{ columnCount(c.key, s.value) }}</span
-                >
+                <span class="mui-sg__count" [attr.data-color]="s.color">
+                  <span aria-hidden="true">{{ symbol(s) }}</span>
+                  <span class="mui-sg__sr">{{ s.label }}</span>
+                  {{ columnCount(c.key, s.value) }}
+                </span>
               }
             </td>
           }
@@ -96,7 +101,7 @@
   </table>
 </div>
 <p class="mui-sg__hint" [id]="uid + '-hint'" part="hint">{{ t().hint }}</p>
-<ul class="mui-sg__legend" part="legend" aria-label="Legend">
+<ul class="mui-sg__legend" part="legend" [attr.aria-label]="t().legend">
   @for (s of statuses(); track s.value; let i = $index) {
     <li class="mui-sg__count" [attr.data-color]="s.color">
       {{ symbol(s) }} {{ s.label }} ({{ i + 1 }})

@@ -3,8 +3,9 @@ import type { TableColumn, TableFilters } from './table.types';
 type Row = Readonly<Record<string, unknown>>;
 
 /** Text of a cell: the option label for a `select` column, else the stringified value. */
-export function cellText(col: TableColumn, row: Row): string {
+export function cellText(col: TableColumn, row: Row, yes = 'Yes', no = 'No'): string {
   const v = row[col.key];
+  if (col.type === 'checkbox') return v ? yes : no;
   if (col.type === 'select') {
     const opt = col.options?.find((o) => o.value === String(v ?? ''));
     return opt?.label ?? String(v ?? '');
@@ -18,18 +19,23 @@ export function filterRows(
   columns: readonly TableColumn[],
   search: string,
   filters: TableFilters,
+  yes = 'Yes',
+  no = 'No',
 ): readonly Row[] {
   const needle = search.trim().toLocaleLowerCase();
   const active = columns.filter((c) => (filters[c.key] ?? '') !== '');
   if (!needle && active.length === 0) return rows;
   return rows.filter((row) => {
-    if (needle && !columns.some((c) => cellText(c, row).toLocaleLowerCase().includes(needle)))
+    if (
+      needle &&
+      !columns.some((c) => cellText(c, row, yes, no).toLocaleLowerCase().includes(needle))
+    )
       return false;
     return active.every((c) => {
       const f = filters[c.key] ?? '';
       if (c.type === 'select') return String(row[c.key] ?? '') === f;
       if (c.type === 'checkbox') return String(Boolean(row[c.key])) === f;
-      return cellText(c, row).toLocaleLowerCase().includes(f.toLocaleLowerCase());
+      return cellText(c, row, yes, no).toLocaleLowerCase().includes(f.toLocaleLowerCase());
     });
   });
 }

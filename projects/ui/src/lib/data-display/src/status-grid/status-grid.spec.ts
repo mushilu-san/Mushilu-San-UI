@@ -74,6 +74,12 @@ describe('StatusGrid', () => {
     await render({}, { cellChange });
     const first = screen.getByRole('button', { name: 'Dana, 8/2: Present' });
     expect(document.querySelectorAll('button.mui-sg__cell[tabindex="0"]')).toHaveLength(1);
+    // modifier+digit is left to the browser
+    await userEvent.click(first);
+    cellChange.mockClear();
+    first.focus();
+    await userEvent.keyboard('{Control>}2{/Control}');
+    expect(cellChange).not.toHaveBeenCalled();
     first.focus();
     await userEvent.keyboard(' ');
     expect(cellChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: 'absent' }));
@@ -85,6 +91,9 @@ describe('StatusGrid', () => {
     expect(screen.getByRole('button', { name: /Moshe, 9\/2/ })).toHaveFocus();
     await userEvent.keyboard('{Home}');
     expect(screen.getByRole('button', { name: /Moshe, 8\/2/ })).toHaveFocus();
+    // roving tabindex follows the focused cell
+    expect(document.querySelectorAll('button.mui-sg__cell[tabindex="0"]')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /Moshe, 8\/2/ })).toHaveAttribute('tabindex', '0');
   });
 
   it('arrow keys follow the reading direction in rtl', async () => {
@@ -115,11 +124,15 @@ describe('StatusGrid', () => {
 
   it('shows per-row and per-column counts', async () => {
     await render();
-    const text = document.body.textContent ?? '';
-    expect(text).toContain('✓ 2'); // column 8/2: two present
+    const text = (document.body.textContent ?? '').replace(/\s+/g, '');
+    expect(text).toContain('Present2'); // column 8/2: two present
     expect(document.querySelectorAll('tbody td.mui-sg__totals')).toHaveLength(2);
-    expect(document.querySelectorAll('tbody td.mui-sg__totals')[0]?.textContent).toContain('✓ 1');
-    expect(document.querySelectorAll('tbody td.mui-sg__totals')[0]?.textContent).toContain('✗ 1');
+    expect(document.querySelectorAll('tbody td.mui-sg__totals')[0]?.textContent).toContain(
+      'Present 1',
+    );
+    expect(document.querySelectorAll('tbody td.mui-sg__totals')[0]?.textContent).toContain(
+      'Absent 1',
+    );
   });
 
   it('showCounts=false hides totals', async () => {

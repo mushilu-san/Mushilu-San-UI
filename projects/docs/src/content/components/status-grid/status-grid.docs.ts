@@ -37,7 +37,7 @@ export const doc: ComponentDoc = {
       },
     ],
     keyboard: [
-      { keys: 'Tab', action: 'Moves into the grid (one tab stop).' },
+      { keys: 'Tab', action: 'Moves into the grid: one cell is the tab stop (the last one focused), plus each column menu.' },
       {
         keys: 'Arrow keys / Home / End',
         action: 'Move between cells; left/right follow the reading direction.',

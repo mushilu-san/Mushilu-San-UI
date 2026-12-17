@@ -1,6 +1,10 @@
-<a class="mui-shell__skip" part="skip" [href]="'#' + mainId" (click)="mainEl.focus()">{{
-  skipLabel()
-}}</a>
+<a
+  class="mui-shell__skip"
+  part="skip"
+  [href]="'#' + mainId"
+  (click)="$event.preventDefault(); mainEl.focus()"
+  >{{ skipLabel() }}</a
+>
 <header class="mui-shell__header" part="header">
   <div class="mui-shell__brand" part="brand"><ng-content select="[muiShellBrand]" /></div>
   @if (heading()) {

@@ -8,6 +8,7 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import {
   DEFAULT_STATUS_GRID_LABELS,
@@ -171,7 +172,13 @@ export class StatusGrid {
         dc = this.columns().length - 1 - ci;
         break;
       default: {
-        if (/^[1-9]$/.test(event.key) && !this.readonly()) {
+        if (
+          /^[1-9]$/.test(event.key) &&
+          !this.readonly() &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.altKey
+        ) {
           const s = this.statuses()[Number(event.key) - 1];
           if (s) {
             event.preventDefault();
@@ -187,8 +194,13 @@ export class StatusGrid {
     this.el.nativeElement.querySelector<HTMLElement>(`[data-cell="${nr}:${nc}"]`)?.focus();
   }
 
-  /** Only one cell is in the tab order (roving tabindex): the first. */
+  /** Roving tabindex: only the last focused cell (first one initially) is a tab stop. */
+  protected readonly active = signal('0:0');
+
   protected tab(ri: number, ci: number): 0 | -1 {
-    return ri === 0 && ci === 0 ? 0 : -1;
+    const [ar = 0, ac = 0] = this.active().split(':').map(Number);
+    const r = Math.min(ar, Math.max(this.rows().length - 1, 0));
+    const c = Math.min(ac, Math.max(this.columns().length - 1, 0));
+    return ri === r && ci === c ? 0 : -1;
   }
 }

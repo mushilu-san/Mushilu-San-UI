@@ -39,6 +39,11 @@ describe('table-data helpers', () => {
     expect(filterRows(ROWS, COLS, '', { status: 'present', kit: 'false' })).toEqual([ROWS[2]]);
     expect(filterRows(ROWS, COLS, '', {})).toBe(ROWS);
   });
+  it('search matches the displayed checkbox text, not true/false', () => {
+    expect(filterRows(ROWS, COLS, 'yes', {})).toEqual([ROWS[0]]);
+    expect(filterRows(ROWS, COLS, 'true', {})).toEqual([]);
+    expect(filterRows(ROWS, COLS, 'כן', {}, 'כן', 'לא')).toEqual([ROWS[0]]);
+  });
   it('pageCount is at least 1', () => {
     expect(pageCount(0, 10)).toBe(1);
     expect(pageCount(21, 10)).toBe(3);
@@ -227,5 +232,20 @@ describe('Table: focus after editing', () => {
     await vi.waitFor(() =>
       expect(screen.getByRole('button', { name: 'Edit Name: Dana' })).toHaveFocus(),
     );
+  });
+});
+
+describe('Table: select-all with a filter', () => {
+  it('unticking select-all keeps selected rows that are hidden by the filter', async () => {
+    const sel = [ROWS[1]!];
+    await renderTemplate(
+      `<mui-table [columns]="cols" [rows]="rows" selectable searchable clientFilter [(selection)]="sel" />`,
+      { imports: [Table], componentProperties: { cols: COLS, rows: ROWS, sel } },
+    );
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search table' }), 'dana');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select all rows' }));
+    expect(screen.getByText('2 selected')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select all rows' }));
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
   });
 });

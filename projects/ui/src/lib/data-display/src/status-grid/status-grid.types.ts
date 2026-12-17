@@ -42,6 +42,7 @@ export interface StatusGridLabels {
   chooseStatus: string;
   total: string;
   hint: string;
+  legend: string;
 }
 
 export const DEFAULT_STATUS_GRID_LABELS: StatusGridLabels = {
@@ -50,5 +51,6 @@ export const DEFAULT_STATUS_GRID_LABELS: StatusGridLabels = {
   setColumn: 'Set whole column',
   chooseStatus: 'Set all…',
   total: 'Total',
+  legend: 'Legend',
   hint: 'Click or press Space to change status. Arrow keys move between cells. Number keys pick a status.',
 };
