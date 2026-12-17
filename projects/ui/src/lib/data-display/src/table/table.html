@@ -36,7 +36,13 @@
   </div>
 }
 @if (selectable() && selection().length > 0) {
-  <div class="mui-table__bulk" part="bulk" role="region" aria-live="polite" [attr.aria-label]="t().selected">
+  <div
+    class="mui-table__bulk"
+    part="bulk"
+    role="region"
+    aria-live="polite"
+    [attr.aria-label]="t().selected"
+  >
     <span class="mui-table__bulk-count">{{ selection().length }} {{ t().selected }}</span>
     <span class="mui-table__bulk-actions"><ng-content select="[muiTableBulk]" /></span>
     <button type="button" class="mui-table__link-btn" (click)="selection.set([])">
@@ -159,11 +165,17 @@
                     <option value="" [selected]="!filters()[col.key]">{{ t().allOption }}</option>
                     @if (col.type === 'select') {
                       @for (o of col.options; track o.value) {
-                        <option [value]="o.value" [selected]="filters()[col.key] === o.value">{{ o.label }}</option>
+                        <option [value]="o.value" [selected]="filters()[col.key] === o.value">
+                          {{ o.label }}
+                        </option>
                       }
                     } @else {
-                      <option value="true" [selected]="filters()[col.key] === 'true'">{{ t().checked }}</option>
-                      <option value="false" [selected]="filters()[col.key] === 'false'">{{ t().unchecked }}</option>
+                      <option value="true" [selected]="filters()[col.key] === 'true'">
+                        {{ t().checked }}
+                      </option>
+                      <option value="false" [selected]="filters()[col.key] === 'false'">
+                        {{ t().unchecked }}
+                      </option>
                     }
                   </select>
                 } @else {
@@ -262,7 +274,12 @@
                     >
                       <option value="" [selected]="!row[col.key]"></option>
                       @for (o of col.options; track o.value) {
-                        <option [value]="o.value" [selected]="String(row[col.key] ?? '') === o.value">{{ o.label }}</option>
+                        <option
+                          [value]="o.value"
+                          [selected]="String(row[col.key] ?? '') === o.value"
+                        >
+                          {{ o.label }}
+                        </option>
                       }
                     </select>
                   } @else {
@@ -282,16 +299,21 @@
                     class="mui-table__cell-btn"
                     part="cell-btn"
                     [attr.aria-label]="t().edit + ' ' + col.label + ': ' + optionLabel(col, row)"
-                    (click)="startEdit(row, col)"
+                    [attr.data-cell]="$index + ':' + col.key"
+                    (click)="startEdit(row, col, $index)"
                   >
                     @if (cellTemplate(col.key); as tpl) {
-                      <ng-container *ngTemplateOutlet="tpl; context: { $implicit: row, value: row[col.key] }" />
+                      <ng-container
+                        *ngTemplateOutlet="tpl; context: { $implicit: row, value: row[col.key] }"
+                      />
                     } @else {
                       {{ optionLabel(col, row) }}
                     }
                   </button>
                 } @else if (cellTemplate(col.key); as tpl) {
-                  <ng-container *ngTemplateOutlet="tpl; context: { $implicit: row, value: row[col.key] }" />
+                  <ng-container
+                    *ngTemplateOutlet="tpl; context: { $implicit: row, value: row[col.key] }"
+                  />
                 } @else {
                   {{ optionLabel(col, row) }}
                 }
@@ -322,10 +344,20 @@
     <span class="mui-table__pager-info" role="status">
       {{ t().page }} {{ currentPage() }} {{ t().of }} {{ pages() }} · {{ total() }} {{ t().rows }}
     </span>
-    <button type="button" class="mui-table__pager-btn" [disabled]="currentPage() <= 1" (click)="goTo(currentPage() - 1)">
+    <button
+      type="button"
+      class="mui-table__pager-btn"
+      [disabled]="currentPage() <= 1"
+      (click)="goTo(currentPage() - 1)"
+    >
       {{ t().previous }}
     </button>
-    <button type="button" class="mui-table__pager-btn" [disabled]="currentPage() >= pages()" (click)="goTo(currentPage() + 1)">
+    <button
+      type="button"
+      class="mui-table__pager-btn"
+      [disabled]="currentPage() >= pages()"
+      (click)="goTo(currentPage() + 1)"
+    >
       {{ t().next }}
     </button>
   </nav>

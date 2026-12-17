@@ -83,11 +83,26 @@ button.mui-sg__cell:focus-visible,
 }
 
 /* Status colours: subtle background + matching text token (pre-vetted contrast pairs). */
-[data-color='success'] { background-color: var(--mui-color-success-subtle); color: var(--mui-color-success-text); }
-[data-color='danger'] { background-color: var(--mui-color-danger-subtle); color: var(--mui-color-danger-text); }
-[data-color='warning'] { background-color: var(--mui-color-warning-subtle); color: var(--mui-color-warning-text); }
-[data-color='primary'] { background-color: var(--mui-color-primary-subtle); color: var(--mui-color-text); }
-[data-color='neutral'] { background-color: var(--mui-color-surface-raised); color: var(--mui-color-text); }
+[data-color='success'] {
+  background-color: var(--mui-color-success-subtle);
+  color: var(--mui-color-success-text);
+}
+[data-color='danger'] {
+  background-color: var(--mui-color-danger-subtle);
+  color: var(--mui-color-danger-text);
+}
+[data-color='warning'] {
+  background-color: var(--mui-color-warning-subtle);
+  color: var(--mui-color-warning-text);
+}
+[data-color='primary'] {
+  background-color: var(--mui-color-primary-subtle);
+  color: var(--mui-color-text);
+}
+[data-color='neutral'] {
+  background-color: var(--mui-color-surface-raised);
+  color: var(--mui-color-text);
+}
 
 .mui-sg__totals {
   padding: var(--mui-space-1) var(--mui-space-2);

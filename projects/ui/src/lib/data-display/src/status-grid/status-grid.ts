@@ -61,7 +61,10 @@ export class StatusGrid {
 
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly uid = `mui-sg-${gridUid++}`;
-  protected readonly t = computed<StatusGridLabels>(() => ({ ...DEFAULT_STATUS_GRID_LABELS, ...this.labels() }));
+  protected readonly t = computed<StatusGridLabels>(() => ({
+    ...DEFAULT_STATUS_GRID_LABELS,
+    ...this.labels(),
+  }));
 
   private readonly byValue = computed(() => new Map(this.statuses().map((s) => [s.value, s])));
 
@@ -119,7 +122,8 @@ export class StatusGrid {
     if (this.readonly() || list.length === 0) return;
     const cur = this.cells()[row.id]?.[col.key];
     const i = list.findIndex((s) => s.value === cur);
-    const next = i < 0 ? (step === 1 ? 0 : list.length - 1) : (i + step + list.length) % list.length;
+    const next =
+      i < 0 ? (step === 1 ? 0 : list.length - 1) : (i + step + list.length) % list.length;
     const target = list[next];
     if (target) this.set(row.id, col.key, target.value);
   }
@@ -136,22 +140,43 @@ export class StatusGrid {
   }
 
   // ---------- keyboard ----------
-  protected onKey(event: KeyboardEvent, ri: number, ci: number, row: StatusGridRow, col: StatusGridColumn): void {
+  protected onKey(
+    event: KeyboardEvent,
+    ri: number,
+    ci: number,
+    row: StatusGridRow,
+    col: StatusGridColumn,
+  ): void {
     const rtl = getComputedStyle(this.el.nativeElement).direction === 'rtl';
     const horizontal = (forward: boolean) => (forward ? (rtl ? -1 : 1) : rtl ? 1 : -1);
     let dr = 0;
     let dc = 0;
     switch (event.key) {
-      case 'ArrowRight': dc = horizontal(true); break;
-      case 'ArrowLeft': dc = horizontal(false); break;
-      case 'ArrowDown': dr = 1; break;
-      case 'ArrowUp': dr = -1; break;
-      case 'Home': dc = -ci; break;
-      case 'End': dc = this.columns().length - 1 - ci; break;
+      case 'ArrowRight':
+        dc = horizontal(true);
+        break;
+      case 'ArrowLeft':
+        dc = horizontal(false);
+        break;
+      case 'ArrowDown':
+        dr = 1;
+        break;
+      case 'ArrowUp':
+        dr = -1;
+        break;
+      case 'Home':
+        dc = -ci;
+        break;
+      case 'End':
+        dc = this.columns().length - 1 - ci;
+        break;
       default: {
         if (/^[1-9]$/.test(event.key) && !this.readonly()) {
           const s = this.statuses()[Number(event.key) - 1];
-          if (s) { event.preventDefault(); this.set(row.id, col.key, s.value); }
+          if (s) {
+            event.preventDefault();
+            this.set(row.id, col.key, s.value);
+          }
         }
         return;
       }

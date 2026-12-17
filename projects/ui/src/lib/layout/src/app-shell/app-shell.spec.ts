@@ -15,7 +15,10 @@ async function shell(extra = '', props: Record<string, unknown> = {}) {
        <span muiShellBrand>Logo</span><button muiShellActions type="button">Sign out</button>
        <p>Page content</p>
      </mui-app-shell>`,
-    { imports: [AppShell], componentProperties: { items: ITEMS, cur: 'roster', nav: vi.fn(), ...props } },
+    {
+      imports: [AppShell],
+      componentProperties: { items: ITEMS, cur: 'roster', nav: vi.fn(), ...props },
+    },
   );
 }
 
@@ -45,11 +48,18 @@ describe('AppShell', () => {
   it('renders two labelled navigation landmarks with the same entries', async () => {
     await shell();
     // The bottom bar is display:none until the narrow media query applies, so query the DOM directly.
-    const navs = Array.from(document.querySelectorAll<HTMLElement>('nav[aria-label="Main navigation"]'));
+    const navs = Array.from(
+      document.querySelectorAll<HTMLElement>('nav[aria-label="Main navigation"]'),
+    );
     expect(navs).toHaveLength(2);
     for (const nav of navs) {
-      expect(within(nav).getByRole('button', { name: 'Soldiers', hidden: true })).toBeInTheDocument();
-      expect(within(nav).getByRole('link', { name: 'Attendance', hidden: true })).toHaveAttribute('href', '#/attendance');
+      expect(
+        within(nav).getByRole('button', { name: 'Soldiers', hidden: true }),
+      ).toBeInTheDocument();
+      expect(within(nav).getByRole('link', { name: 'Attendance', hidden: true })).toHaveAttribute(
+        'href',
+        '#/attendance',
+      );
     }
   });
 
@@ -57,13 +67,18 @@ describe('AppShell', () => {
     const nav = vi.fn();
     await shell('', { nav });
     const [side] = screen.getAllByRole('navigation');
-    expect(within(side!).getByRole('button', { name: 'Soldiers' })).toHaveAttribute('aria-current', 'page');
+    expect(within(side!).getByRole('button', { name: 'Soldiers' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     const link = within(side!).getByRole('link', { name: 'Attendance' });
     link.addEventListener('click', (e) => e.preventDefault());
     await userEvent.click(link);
     expect(nav).toHaveBeenCalledWith(expect.objectContaining({ item: ITEMS[1] }));
     expect(link).toHaveAttribute('aria-current', 'page');
-    expect(within(side!).getByRole('button', { name: 'Soldiers' })).not.toHaveAttribute('aria-current');
+    expect(within(side!).getByRole('button', { name: 'Soldiers' })).not.toHaveAttribute(
+      'aria-current',
+    );
   });
 
   it('skip link moves focus to main', async () => {

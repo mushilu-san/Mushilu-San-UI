@@ -1,5 +1,11 @@
 <div class="mui-sg__scroll" part="scroll">
-  <table class="mui-sg__table" part="table" role="grid" [attr.aria-label]="caption()" [attr.aria-describedby]="uid + '-hint'">
+  <table
+    class="mui-sg__table"
+    part="table"
+    role="grid"
+    [attr.aria-label]="caption()"
+    [attr.aria-describedby]="uid + '-hint'"
+  >
     <thead>
       <tr>
         <th scope="col" class="mui-sg__corner" part="corner">{{ t().rowHeader }}</th>
@@ -33,7 +39,12 @@
           @for (c of columns(); track c.key; let ci = $index) {
             <td class="mui-sg__td" part="cell-td" role="gridcell">
               @if (readonly()) {
-                <span class="mui-sg__cell" [attr.data-color]="status(row.id, c.key)?.color ?? 'none'" [attr.aria-label]="cellLabel(row, c)" role="img">
+                <span
+                  class="mui-sg__cell"
+                  [attr.data-color]="status(row.id, c.key)?.color ?? 'none'"
+                  [attr.aria-label]="cellLabel(row, c)"
+                  role="img"
+                >
                   {{ symbol(status(row.id, c.key)) }}
                 </span>
               } @else {
@@ -56,7 +67,9 @@
           @if (showCounts()) {
             <td class="mui-sg__totals" part="row-totals">
               @for (s of statuses(); track s.value) {
-                <span class="mui-sg__count" [attr.data-color]="s.color">{{ symbol(s) }} {{ rowCount(row.id, s.value) }}</span>
+                <span class="mui-sg__count" [attr.data-color]="s.color"
+                  >{{ symbol(s) }} {{ rowCount(row.id, s.value) }}</span
+                >
               }
             </td>
           }
@@ -70,7 +83,9 @@
           @for (c of columns(); track c.key) {
             <td class="mui-sg__totals" part="column-totals">
               @for (s of statuses(); track s.value) {
-                <span class="mui-sg__count" [attr.data-color]="s.color">{{ symbol(s) }} {{ columnCount(c.key, s.value) }}</span>
+                <span class="mui-sg__count" [attr.data-color]="s.color"
+                  >{{ symbol(s) }} {{ columnCount(c.key, s.value) }}</span
+                >
               }
             </td>
           }
@@ -83,6 +98,8 @@
 <p class="mui-sg__hint" [id]="uid + '-hint'" part="hint">{{ t().hint }}</p>
 <ul class="mui-sg__legend" part="legend" aria-label="Legend">
   @for (s of statuses(); track s.value; let i = $index) {
-    <li class="mui-sg__count" [attr.data-color]="s.color">{{ symbol(s) }} {{ s.label }} ({{ i + 1 }})</li>
+    <li class="mui-sg__count" [attr.data-color]="s.color">
+      {{ symbol(s) }} {{ s.label }} ({{ i + 1 }})
+    </li>
   }
 </ul>

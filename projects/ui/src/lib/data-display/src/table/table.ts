@@ -153,8 +153,12 @@ export class Table {
 
   protected readonly detail = contentChild(TableDetail);
   private readonly cellTemplates = contentChildren(TableCell);
-  protected readonly t = computed<TableLabels>(() => ({ ...DEFAULT_TABLE_LABELS, ...this.labels() }));
+  protected readonly t = computed<TableLabels>(() => ({
+    ...DEFAULT_TABLE_LABELS,
+    ...this.labels(),
+  }));
   private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly editorRef = viewChild<ElementRef<HTMLElement>>('editor');
 
   protected cellTemplate(key: string): TemplateRef<{ $implicit: Row; value: unknown }> | null {
@@ -162,35 +166,55 @@ export class Table {
   }
 
   // ---------- inline editing ----------
-  protected readonly editing = signal<{ row: Row; key: string } | null>(null);
+  protected readonly editing = signal<{ row: Row; key: string; index: number } | null>(null);
 
   protected isEditing(row: Row, key: string): boolean {
     const e = this.editing();
     return !!e && e.row === row && e.key === key;
   }
 
-  protected startEdit(row: Row, col: TableColumn): void {
-    this.editing.set({ row, key: col.key });
+  protected startEdit(row: Row, col: TableColumn, index: number): void {
+    this.editing.set({ row, key: col.key, index });
     afterNextRender(() => this.editorRef()?.nativeElement.focus(), { injector: this.injector });
   }
 
-  /** Ends the edit; emits when the value differs. `restoreFocus` returns focus to the cell button. */
-  protected commit(row: Row, col: TableColumn, value: string | boolean): void {
+  /** Ends the edit and, when the editor had focus (keyboard), returns focus to the cell's button. */
+  private endEdit(restoreFocus: boolean): void {
+    const e = this.editing();
     this.editing.set(null);
+    if (!e || !restoreFocus) return;
+    afterNextRender(
+      () =>
+        this.host.nativeElement
+          .querySelector<HTMLElement>(`[data-cell="${e.index}:${e.key}"]`)
+          ?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  /** Ends the edit; emits when the value differs. */
+  protected commit(
+    row: Row,
+    col: TableColumn,
+    value: string | boolean,
+    restoreFocus = false,
+  ): void {
+    this.endEdit(restoreFocus);
     const previous = row[col.key];
-    const same = typeof value === 'boolean' ? Boolean(previous) === value : String(previous ?? '') === value;
+    const same =
+      typeof value === 'boolean' ? Boolean(previous) === value : String(previous ?? '') === value;
     if (!same) this.cellChange.emit({ row, key: col.key, value, previous });
   }
 
   protected cancelEdit(): void {
-    this.editing.set(null);
+    this.endEdit(true);
   }
 
   protected onEditorKey(event: KeyboardEvent, row: Row, col: TableColumn): void {
     const el = event.currentTarget as HTMLInputElement | HTMLSelectElement;
     if (event.key === 'Enter') {
       event.preventDefault();
-      this.commit(row, col, el.value);
+      this.commit(row, col, el.value, true);
     } else if (event.key === 'Escape') {
       event.preventDefault();
       this.cancelEdit();
@@ -261,7 +285,9 @@ export class Table {
 
   // ---------- paging ----------
   protected readonly filteredRows = computed<readonly Row[]>(() =>
-    this.clientFilter() ? filterRows(this.rows(), this.visibleColumns(), this.search(), this.filters()) : this.rows(),
+    this.clientFilter()
+      ? filterRows(this.rows(), this.visibleColumns(), this.search(), this.filters())
+      : this.rows(),
   );
   protected readonly total = computed(() => this.totalRows() ?? this.filteredRows().length);
   protected readonly pages = computed(() => pageCount(this.total(), this.pageSize()));
@@ -320,7 +346,8 @@ export class Table {
 
   private readonly selectedSet = computed(() => new Set(this.selection()));
   protected readonly allSelected = computed(
-    () => this.filteredRows().length > 0 && this.filteredRows().every((r) => this.selectedSet().has(r)),
+    () =>
+      this.filteredRows().length > 0 && this.filteredRows().every((r) => this.selectedSet().has(r)),
   );
   protected readonly someSelected = computed(
     () => !this.allSelected() && this.filteredRows().some((r) => this.selectedSet().has(r)),

@@ -5,7 +5,9 @@ import { AppShell } from '@mushilu-san/ui/layout';
   selector: 'docs-app-shell-basic-demo',
   imports: [AppShell],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: ['mui-app-shell { min-height: 20rem; display: block; border: 1px solid var(--mui-color-border); }'],
+  styles: [
+    'mui-app-shell { min-height: 20rem; display: block; border: 1px solid var(--mui-color-border); }',
+  ],
   template: `<mui-app-shell [navItems]="items" [(current)]="page" heading="Dashboard">
     <strong muiShellBrand>Acme</strong>
     <button muiShellActions type="button">Sign out</button>

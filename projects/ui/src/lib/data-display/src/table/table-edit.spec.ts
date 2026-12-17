@@ -55,7 +55,12 @@ describe('Table: inline editing', () => {
     expect(input).toHaveFocus();
     await userEvent.clear(input);
     await userEvent.type(input, 'Dani{Enter}');
-    expect(cellChange).toHaveBeenCalledWith({ row: ROWS[0], key: 'name', value: 'Dani', previous: 'Dana' });
+    expect(cellChange).toHaveBeenCalledWith({
+      row: ROWS[0],
+      key: 'name',
+      value: 'Dani',
+      previous: 'Dana',
+    });
     expect(screen.queryByRole('textbox', { name: 'Edit Name' })).toBeNull();
   });
 
@@ -74,7 +79,9 @@ describe('Table: inline editing', () => {
     await renderComponent(Table, { inputs: { columns: COLS, rows: ROWS }, on: { cellChange } });
     await userEvent.click(screen.getAllByRole('button', { name: 'Edit Status: Here' })[0]!);
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Edit Status' }), 'absent');
-    expect(cellChange).toHaveBeenCalledWith(expect.objectContaining({ key: 'status', value: 'absent', previous: 'present' }));
+    expect(cellChange).toHaveBeenCalledWith(
+      expect.objectContaining({ key: 'status', value: 'absent', previous: 'present' }),
+    );
   });
 
   it('checkbox cells toggle directly and emit a boolean', async () => {
@@ -83,7 +90,9 @@ describe('Table: inline editing', () => {
     const boxes = screen.getAllByRole('checkbox', { name: 'Kit' });
     expect(boxes[0]).toBeChecked();
     await userEvent.click(boxes[1]!);
-    expect(cellChange).toHaveBeenCalledWith(expect.objectContaining({ key: 'kit', value: true, previous: false }));
+    expect(cellChange).toHaveBeenCalledWith(
+      expect.objectContaining({ key: 'kit', value: true, previous: false }),
+    );
   });
 
   it('date cells use a date input', async () => {
@@ -94,7 +103,9 @@ describe('Table: inline editing', () => {
     expect(input.type).toBe('date');
     fireEvent.input(input, { target: { value: '1995-03-06' } });
     fireEvent.keyDown(input, { key: 'Enter' });
-    expect(cellChange).toHaveBeenCalledWith(expect.objectContaining({ key: 'born', value: '1995-03-06' }));
+    expect(cellChange).toHaveBeenCalledWith(
+      expect.objectContaining({ key: 'born', value: '1995-03-06' }),
+    );
   });
 });
 
@@ -102,9 +113,22 @@ describe('Table: cell templates', () => {
   it('renders a custom template for a column with the row and value', async () => {
     await renderTemplate(
       `<mui-table [columns]="cols" [rows]="rows"><ng-template muiTableCell="status" let-row let-value="value"><b data-testid="c">{{ row.name }}={{ value }}</b></ng-template></mui-table>`,
-      { imports: [Table, TableCell], componentProperties: { cols: [{ key: 'name', label: 'Name' }, { key: 'status', label: 'Status' }], rows: ROWS } },
+      {
+        imports: [Table, TableCell],
+        componentProperties: {
+          cols: [
+            { key: 'name', label: 'Name' },
+            { key: 'status', label: 'Status' },
+          ],
+          rows: ROWS,
+        },
+      },
     );
-    expect(screen.getAllByTestId('c').map((e) => e.textContent)).toEqual(['Dana=present', 'Moshe=absent', 'Noa=present']);
+    expect(screen.getAllByTestId('c').map((e) => e.textContent)).toEqual([
+      'Dana=present',
+      'Moshe=absent',
+      'Noa=present',
+    ]);
   });
 });
 
@@ -116,14 +140,19 @@ describe('Table: search, filters, chips, paging, bulk bar', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search table' }), 'moshe');
     expect(screen.queryByText('Dana')).toBeNull();
     expect(screen.getByRole('button', { name: /Edit Name: Moshe/ })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Remove filter: Search table: moshe/ }));
+    await userEvent.click(
+      screen.getByRole('button', { name: /Remove filter: Search table: moshe/ }),
+    );
     expect(screen.getByRole('button', { name: /Edit Name: Dana/ })).toBeInTheDocument();
   });
 
   it('column filters (text and select) combine; Clear all resets', async () => {
     await renderComponent(Table, { inputs });
     await userEvent.type(screen.getByRole('searchbox', { name: 'Filter by Name' }), 'o');
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Filter by Status' }), 'present');
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Filter by Status' }),
+      'present',
+    );
     expect(screen.getByRole('button', { name: /Edit Name: Noa/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Edit Name: Moshe/ })).toBeNull();
     expect(screen.getByRole('list', { name: 'Active filters' })).toBeInTheDocument();
@@ -144,7 +173,9 @@ describe('Table: search, filters, chips, paging, bulk bar', () => {
   });
 
   it('server paging: totalRows drives the page count and rows are not sliced', async () => {
-    await renderComponent(Table, { inputs: { columns: COLS, rows: ROWS, pageSize: 3, totalRows: 10 } });
+    await renderComponent(Table, {
+      inputs: { columns: COLS, rows: ROWS, pageSize: 3, totalRows: 10 },
+    });
     expect(screen.getAllByRole('button', { name: /Edit Name/ })).toHaveLength(3);
     expect(screen.getByRole('status')).toHaveTextContent('Page 1 of 4 · 10 rows');
   });
@@ -176,7 +207,25 @@ describe('Table: search, filters, chips, paging, bulk bar', () => {
   });
 
   it('labels input translates the built-in text', async () => {
-    await renderComponent(Table, { inputs: { ...inputs, labels: { search: 'חיפוש', clearAll: 'נקה הכל' } } });
+    await renderComponent(Table, {
+      inputs: { ...inputs, labels: { search: 'חיפוש', clearAll: 'נקה הכל' } },
+    });
     expect(screen.getByRole('searchbox', { name: 'חיפוש' })).toBeInTheDocument();
+  });
+});
+
+describe('Table: focus after editing', () => {
+  it('Enter and Escape return focus to the cell button', async () => {
+    await renderComponent(Table, { inputs: { columns: COLS, rows: ROWS } });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Name: Dana' }));
+    await userEvent.keyboard('{Escape}');
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Edit Name: Dana' })).toHaveFocus(),
+    );
+    await userEvent.keyboard('{Enter}');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Edit Name' }), 'x{Enter}');
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Edit Name: Dana' })).toHaveFocus(),
+    );
   });
 });

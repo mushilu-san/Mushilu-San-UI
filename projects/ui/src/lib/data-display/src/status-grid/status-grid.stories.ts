@@ -27,7 +27,14 @@ const meta: Meta<StatusGrid> = {
   title: 'Data Display/StatusGrid',
   component: StatusGrid,
   tags: ['autodocs'],
-  args: { cellChange: fn(), columnSet: fn(), rows: ROWS, columns: COLUMNS, statuses: STATUSES, cells: CELLS },
+  args: {
+    cellChange: fn(),
+    columnSet: fn(),
+    rows: ROWS,
+    columns: COLUMNS,
+    statuses: STATUSES,
+    cells: CELLS,
+  },
 };
 export default meta;
 type Story = StoryObj<StatusGrid>;

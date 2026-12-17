@@ -1,4 +1,6 @@
-<a class="mui-shell__skip" part="skip" [href]="'#' + mainId" (click)="mainEl.focus()">{{ skipLabel() }}</a>
+<a class="mui-shell__skip" part="skip" [href]="'#' + mainId" (click)="mainEl.focus()">{{
+  skipLabel()
+}}</a>
 <header class="mui-shell__header" part="header">
   <div class="mui-shell__brand" part="brand"><ng-content select="[muiShellBrand]" /></div>
   @if (heading()) {
@@ -11,7 +13,9 @@
     <ul class="mui-shell__list">
       @for (item of navItems(); track item.key) {
         <li>
-          <ng-container *ngTemplateOutlet="entry; context: { $implicit: item, cls: 'mui-shell__link' }" />
+          <ng-container
+            *ngTemplateOutlet="entry; context: { $implicit: item, cls: 'mui-shell__link' }"
+          />
         </li>
       }
     </ul>
@@ -24,7 +28,12 @@
   <ul class="mui-shell__list mui-shell__list--bottom">
     @for (item of navItems(); track item.key) {
       <li>
-        <ng-container *ngTemplateOutlet="entry; context: { $implicit: item, cls: 'mui-shell__link mui-shell__link--bottom' }" />
+        <ng-container
+          *ngTemplateOutlet="
+            entry;
+            context: { $implicit: item, cls: 'mui-shell__link mui-shell__link--bottom' }
+          "
+        />
       </li>
     }
   </ul>

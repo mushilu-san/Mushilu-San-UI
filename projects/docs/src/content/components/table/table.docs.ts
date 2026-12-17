@@ -60,7 +60,10 @@ export const doc: ComponentDoc = {
       { keys: 'Tab / Shift+Tab', action: 'Moves focus between sort buttons.' },
       { keys: 'Enter / Space', action: 'Sorts the column or toggles row details.' },
       { keys: 'Space', action: 'Toggles a selection checkbox.' },
-      { keys: 'Enter / Space on an editable cell', action: 'Starts editing. Enter saves, Escape cancels.' },
+      {
+        keys: 'Enter / Space on an editable cell',
+        action: 'Starts editing. Enter saves, Escape cancels.',
+      },
     ],
     notes: [
       'Keep the header row meaningful when read out, and avoid merged cells, which screen readers handle poorly.',

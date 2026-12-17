@@ -402,7 +402,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     slug: 'app-shell',
     name: 'App shell',
     group: 'layout',
-    summary: 'The page frame: skip link, header, side navigation, bottom navigation on narrow screens and main content.',
+    summary:
+      'The page frame: skip link, header, side navigation, bottom navigation on narrow screens and main content.',
     load: () => import('./components/app-shell/app-shell.docs').then((m) => m.doc),
   },
   {

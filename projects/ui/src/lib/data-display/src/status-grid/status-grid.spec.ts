@@ -10,12 +10,24 @@ const STATUSES: StatusGridStatus[] = [
   { value: 'absent', label: 'Absent', color: 'danger', symbol: '✗' },
   { value: 'unknown', label: 'Unknown', color: 'neutral', symbol: '?' },
 ];
-const ROWS = [{ id: 'a', label: 'Dana' }, { id: 'b', label: 'Moshe' }];
-const DATES = [{ key: '2027-02-08', label: '8/2' }, { key: '2027-02-09', label: '9/2' }];
-const CELLS = { a: { '2027-02-08': 'present', '2027-02-09': 'absent' }, b: { '2027-02-08': 'present' } };
+const ROWS = [
+  { id: 'a', label: 'Dana' },
+  { id: 'b', label: 'Moshe' },
+];
+const DATES = [
+  { key: '2027-02-08', label: '8/2' },
+  { key: '2027-02-09', label: '9/2' },
+];
+const CELLS = {
+  a: { '2027-02-08': 'present', '2027-02-09': 'absent' },
+  b: { '2027-02-08': 'present' },
+};
 
 const render = (extra: Record<string, unknown> = {}, on: Record<string, unknown> = {}) =>
-  renderComponent(StatusGrid, { inputs: { rows: ROWS, columns: DATES, statuses: STATUSES, cells: CELLS, ...extra }, on });
+  renderComponent(StatusGrid, {
+    inputs: { rows: ROWS, columns: DATES, statuses: STATUSES, cells: CELLS, ...extra },
+    on,
+  });
 
 describe('StatusGrid', () => {
   it('is a labelled grid with a row header per person and a column header per date', async () => {
@@ -35,11 +47,26 @@ describe('StatusGrid', () => {
     const cellChange = vi.fn();
     await render({}, { cellChange });
     await userEvent.click(screen.getByRole('button', { name: 'Dana, 8/2: Present' }));
-    expect(cellChange).toHaveBeenLastCalledWith({ rowId: 'a', column: '2027-02-08', value: 'absent', previous: 'present' });
+    expect(cellChange).toHaveBeenLastCalledWith({
+      rowId: 'a',
+      column: '2027-02-08',
+      value: 'absent',
+      previous: 'present',
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Dana, 9/2: Absent' }), { shiftKey: true });
-    expect(cellChange).toHaveBeenLastCalledWith({ rowId: 'a', column: '2027-02-09', value: 'present', previous: 'absent' });
+    expect(cellChange).toHaveBeenLastCalledWith({
+      rowId: 'a',
+      column: '2027-02-09',
+      value: 'present',
+      previous: 'absent',
+    });
     await userEvent.click(screen.getByRole('button', { name: 'Moshe, 9/2: Not set' }));
-    expect(cellChange).toHaveBeenLastCalledWith({ rowId: 'b', column: '2027-02-09', value: 'present', previous: null });
+    expect(cellChange).toHaveBeenLastCalledWith({
+      rowId: 'b',
+      column: '2027-02-09',
+      value: 'present',
+      previous: null,
+    });
   });
 
   it('Space cycles, number keys pick a status, arrows move focus, one cell in the tab order', async () => {
@@ -78,7 +105,9 @@ describe('StatusGrid', () => {
   it('column select emits columnSet and resets', async () => {
     const columnSet = vi.fn();
     await render({}, { columnSet });
-    const sel = screen.getByRole('combobox', { name: 'Set whole column: 9/2' }) as HTMLSelectElement;
+    const sel = screen.getByRole('combobox', {
+      name: 'Set whole column: 9/2',
+    }) as HTMLSelectElement;
     await userEvent.selectOptions(sel, 'present');
     expect(columnSet).toHaveBeenCalledWith({ column: '2027-02-09', value: 'present' });
     expect(sel.value).toBe('');

@@ -16,9 +16,7 @@ export const doc: ComponentDoc = {
     'Marking the same set of statuses across many rows and dates.',
     'Quick bulk updates where a whole column gets one status.',
   ],
-  whenNotToUse: [
-    { text: 'Free-form data per cell. Use an editable Table.', alternative: 'table' },
-  ],
+  whenNotToUse: [{ text: 'Free-form data per cell. Use an editable Table.', alternative: 'table' }],
   demos: [
     {
       id: 'status-grid-basic',
@@ -32,16 +30,29 @@ export const doc: ComponentDoc = {
   },
   a11y: {
     roles: [
-      { element: 'host table', role: 'grid', notes: 'Named by `caption`. Cells are buttons named "row, column: status".' },
+      {
+        element: 'host table',
+        role: 'grid',
+        notes: 'Named by `caption`. Cells are buttons named "row, column: status".',
+      },
     ],
     keyboard: [
       { keys: 'Tab', action: 'Moves into the grid (one tab stop).' },
-      { keys: 'Arrow keys / Home / End', action: 'Move between cells; left/right follow the reading direction.' },
+      {
+        keys: 'Arrow keys / Home / End',
+        action: 'Move between cells; left/right follow the reading direction.',
+      },
       { keys: 'Space / Enter', action: 'Next status (Shift: previous).' },
       { keys: '1-9', action: 'Sets the status with that position in the list.' },
     ],
     notes: ['The column menu is a native select.'],
   },
-  tokens: ['--mui-color-success-subtle', '--mui-color-danger-subtle', '--mui-color-warning-subtle', '--mui-color-border', '--mui-color-focus-ring'],
+  tokens: [
+    '--mui-color-success-subtle',
+    '--mui-color-danger-subtle',
+    '--mui-color-warning-subtle',
+    '--mui-color-border',
+    '--mui-color-focus-ring',
+  ],
   related: ['table', 'badge'],
 };

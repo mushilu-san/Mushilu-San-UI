@@ -23,7 +23,8 @@ export function filterRows(
   const active = columns.filter((c) => (filters[c.key] ?? '') !== '');
   if (!needle && active.length === 0) return rows;
   return rows.filter((row) => {
-    if (needle && !columns.some((c) => cellText(c, row).toLocaleLowerCase().includes(needle))) return false;
+    if (needle && !columns.some((c) => cellText(c, row).toLocaleLowerCase().includes(needle)))
+      return false;
     return active.every((c) => {
       const f = filters[c.key] ?? '';
       if (c.type === 'select') return String(row[c.key] ?? '') === f;

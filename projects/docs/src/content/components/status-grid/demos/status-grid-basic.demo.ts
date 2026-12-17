@@ -38,6 +38,8 @@ export class StatusGridBasicDemo {
   }
 
   protected setColumn(e: StatusGridColumnSet): void {
-    this.cells.update((c) => Object.fromEntries(this.rows.map((r) => [r.id, { ...c[r.id], [e.column]: e.value }])));
+    this.cells.update((c) =>
+      Object.fromEntries(this.rows.map((r) => [r.id, { ...c[r.id], [e.column]: e.value }])),
+    );
   }
 }
