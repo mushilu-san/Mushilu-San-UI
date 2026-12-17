@@ -16,10 +16,21 @@ type PortableChartOptions = Record<string, unknown>;
 // #877: chart.js is loaded on first use, so importing `data-display` never pulls it into a bundle.
 let chartJsLoad: Promise<typeof ChartJs> | undefined;
 function loadChartJs(): Promise<typeof ChartJs> {
-  chartJsLoad ??= import('chart.js').then((m) => {
-    m.Chart.register(...m.registerables);
-    return m.Chart;
-  });
+  // The .catch must sit directly on import(): it makes bundlers treat a missing optional peer as a run-time error instead of
+  // failing the whole build, so apps that never use <mui-chart> need not install chart.js.
+  chartJsLoad ??= import('chart.js')
+    .catch((cause: unknown) => {
+      chartJsLoad = undefined; // allow a retry once the peer is installed
+      const reason = cause instanceof Error ? cause.message : String(cause);
+      throw new Error(
+        `mui-chart could not load "chart.js" (${reason}). It is an optional peer dependency: npm install chart.js`,
+        { cause },
+      );
+    })
+    .then((m) => {
+      m.Chart.register(...m.registerables);
+      return m.Chart;
+    });
   return chartJsLoad;
 }
 
@@ -92,7 +103,13 @@ export class Chart implements AfterViewInit, OnDestroy {
   }
 
   async ngAfterViewInit(): Promise<void> {
-    const ctor = await loadChartJs();
+    let ctor: typeof ChartJs;
+    try {
+      ctor = await loadChartJs();
+    } catch (e) {
+      console.error(e); // missing optional peer: report it, leave the rest of the app running
+      return;
+    }
     if (this.destroyed) return;
     this.chartCtor = ctor;
 

@@ -131,3 +131,51 @@ export const MobilePreview: Story = {
     caption: 'Team',
   },
 };
+
+const EDIT_COLUMNS: TableColumn[] = [
+  { key: 'name', label: 'Name', editable: true, filterable: true, sortable: true },
+  {
+    key: 'status',
+    label: 'Status',
+    type: 'select',
+    editable: true,
+    filterable: true,
+    options: [
+      { value: 'active', label: 'Active' },
+      { value: 'paused', label: 'Paused' },
+    ],
+  },
+  {
+    key: 'channel',
+    label: 'Contact channel',
+    type: 'combobox',
+    editable: true,
+    options: [
+      { value: 'Phone', label: 'Phone' },
+      { value: 'Email', label: 'Email' },
+    ],
+  },
+  { key: 'paid', label: 'Paid', type: 'checkbox', editable: true, filterable: true },
+  { key: 'since', label: 'Since', type: 'date', editable: true },
+];
+const EDIT_ROWS = [
+  { name: 'Alice Chen', status: 'active', channel: 'Phone', paid: true, since: '2023-01-10' },
+  { name: 'Bob Martinez', status: 'paused', channel: 'Pager', paid: false, since: '2023-03-22' },
+  { name: 'Carol Smith', status: 'active', channel: 'Email', paid: false, since: '2022-11-05' },
+  { name: 'Dan Park', status: 'active', paid: true, since: '2024-02-18' },
+];
+
+/** Inline editing, column filters, search, chips, paging and a bulk bar. Edits emit `cellChange`; update `rows` yourself. */
+export const EditableWithToolbar: Story = {
+  args: {
+    columns: EDIT_COLUMNS,
+    rows: EDIT_ROWS,
+    caption: 'Members',
+    searchable: true,
+    clientFilter: true,
+    clientSort: true,
+    selectable: true,
+    pageSize: 3,
+    cellChange: fn(),
+  },
+};

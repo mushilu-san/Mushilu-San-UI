@@ -9,8 +9,18 @@ export type { AccordionContext } from './accordion/accordion.types';
 export { ACCORDION_CONTEXT } from './accordion/accordion.types';
 
 // Table
-export { Table, TableDetail } from './table/table';
-export type { TableColumn, SortState, SortDirection } from './table/table.types';
+export { Table, TableDetail, TableCell, TableRowActions } from './table/table';
+export type {
+  TableColumn,
+  SortState,
+  SortDirection,
+  TableCellType,
+  TableOption,
+  TableFilters,
+  TableCellChange,
+  TableLabels,
+} from './table/table.types';
+export { DEFAULT_TABLE_LABELS } from './table/table.types';
 
 // Tooltip
 export { Tooltip } from './tooltip/tooltip';
@@ -62,3 +72,17 @@ export { ListItem } from './list/list-item';
 // DescriptionList
 export { DescriptionList } from './description-list/description-list';
 export type { DescriptionItem } from './description-list/description-list';
+
+// StatusGrid
+export { StatusGrid } from './status-grid/status-grid';
+export { DEFAULT_STATUS_GRID_LABELS } from './status-grid/status-grid.types';
+export type {
+  StatusGridColor,
+  StatusGridStatus,
+  StatusGridRow,
+  StatusGridColumn,
+  StatusGridCells,
+  StatusGridCellChange,
+  StatusGridColumnSet,
+  StatusGridLabels,
+} from './status-grid/status-grid.types';

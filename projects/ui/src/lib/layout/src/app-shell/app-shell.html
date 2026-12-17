@@ -1,0 +1,65 @@
+<a
+  class="mui-shell__skip"
+  part="skip"
+  [href]="'#' + mainId"
+  (click)="$event.preventDefault(); mainEl.focus()"
+  >{{ skipLabel() }}</a
+>
+<header class="mui-shell__header" part="header">
+  <div class="mui-shell__brand" part="brand"><ng-content select="[muiShellBrand]" /></div>
+  @if (heading()) {
+    <span class="mui-shell__heading" part="heading">{{ heading() }}</span>
+  }
+  <div class="mui-shell__actions" part="actions"><ng-content select="[muiShellActions]" /></div>
+</header>
+<div class="mui-shell__body">
+  <nav class="mui-shell__side" part="side-nav" [attr.aria-label]="navLabel()">
+    <ul class="mui-shell__list">
+      @for (item of navItems(); track item.key) {
+        <li>
+          <ng-container
+            *ngTemplateOutlet="entry; context: { $implicit: item, cls: 'mui-shell__link' }"
+          />
+        </li>
+      }
+    </ul>
+  </nav>
+  <main class="mui-shell__main" part="main" tabindex="-1" #mainEl [id]="mainId">
+    <ng-content />
+  </main>
+</div>
+<nav class="mui-shell__bottom" part="bottom-nav" [attr.aria-label]="navLabel()">
+  <ul class="mui-shell__list mui-shell__list--bottom">
+    @for (item of navItems(); track item.key) {
+      <li>
+        <ng-container
+          *ngTemplateOutlet="
+            entry;
+            context: { $implicit: item, cls: 'mui-shell__link mui-shell__link--bottom' }
+          "
+        />
+      </li>
+    }
+  </ul>
+</nav>
+
+<ng-template #entry let-item let-cls="cls">
+  @if (item.href) {
+    <a
+      [class]="cls"
+      [attr.href]="item.href"
+      [attr.aria-current]="current() === item.key ? 'page' : null"
+      (click)="pick(item, $event)"
+      >{{ item.label }}</a
+    >
+  } @else {
+    <button
+      type="button"
+      [class]="cls"
+      [attr.aria-current]="current() === item.key ? 'page' : null"
+      (click)="pick(item, $event)"
+    >
+      {{ item.label }}
+    </button>
+  }
+</ng-template>

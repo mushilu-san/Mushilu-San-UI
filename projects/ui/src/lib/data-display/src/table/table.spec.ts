@@ -3,7 +3,7 @@ import { fireEvent, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { renderComponent, renderTemplate } from '../../../../core/testing';
-import { Table, TableDetail } from './table';
+import { Table, TableDetail, TableRowActions } from './table';
 import type { TableColumn } from './table.types';
 
 const COLUMNS: TableColumn[] = [
@@ -125,7 +125,7 @@ describe('Table', () => {
 describe('Table features', () => {
   const render = (attrs: string, extra: Record<string, unknown> = {}, content = '') =>
     renderTemplate(`<mui-table [columns]="cols" [rows]="rows" ${attrs}>${content}</mui-table>`, {
-      imports: [Table, TableDetail],
+      imports: [Table, TableDetail, TableRowActions],
       componentProperties: { cols: COLUMNS, rows: ROWS, ...extra },
     });
   const firstCells = () =>
@@ -156,6 +156,30 @@ describe('Table features', () => {
     expect(screen.getByText('Detail Alice')).toBeInTheDocument();
     await userEvent.click(btn);
     expect(screen.queryByText('Detail Alice')).toBeNull();
+  });
+
+  it('renders a row-actions template in a trailing column with the row as context', async () => {
+    const remove = vi.fn();
+    await render(
+      '',
+      { remove },
+      '<ng-template muiTableRowActions let-row let-i="index"><button type="button" (click)="remove(row.name, i)">Remove {{ row.name }}</button></ng-template>',
+    );
+    expect(screen.getByRole('columnheader', { name: 'Actions' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Bob' }));
+    expect(remove).toHaveBeenCalledWith('Bob', 1);
+  });
+
+  it('shows an add-row button in the toolbar that emits rowAdd', async () => {
+    const add = vi.fn();
+    await render('addable (rowAdd)="add()"', { add });
+    await userEvent.click(screen.getByRole('button', { name: 'Add row' }));
+    expect(add).toHaveBeenCalledTimes(1);
+  });
+
+  it('has no add-row button unless addable', async () => {
+    await render('');
+    expect(screen.queryByRole('button', { name: 'Add row' })).toBeNull();
   });
 
   it('hides columns from the menu and keeps the last one', async () => {

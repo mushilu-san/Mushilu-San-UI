@@ -1,0 +1,174 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+  background-color: var(--mui-color-surface);
+  color: var(--mui-color-text);
+}
+
+.mui-shell__skip {
+  position: absolute;
+  inset-inline-start: var(--mui-space-2);
+  top: var(--mui-space-2);
+  z-index: var(--mui-z-sticky);
+  padding: var(--mui-space-3) var(--mui-space-4);
+  border-radius: var(--mui-radius-sm);
+  background-color: var(--mui-color-surface);
+  color: var(--mui-color-text);
+  border: 1px solid var(--mui-color-border);
+  transform: translateY(-300%);
+}
+
+.mui-shell__skip:focus-visible {
+  transform: none;
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: var(--mui-focus-ring-offset);
+}
+
+.mui-shell__header {
+  position: sticky;
+  top: 0;
+  z-index: var(--mui-z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--mui-space-4);
+  min-height: 56px;
+  padding-inline: var(--mui-space-4);
+  border-bottom: 1px solid var(--mui-color-border);
+  background-color: var(--mui-color-surface);
+}
+
+.mui-shell__heading {
+  font-size: var(--mui-font-size-base);
+  font-weight: var(--mui-font-weight-medium);
+}
+
+.mui-shell__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--mui-space-2);
+  margin-inline-start: auto;
+}
+
+.mui-shell__body {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 0;
+}
+
+.mui-shell__side {
+  padding: var(--mui-space-3);
+  border-inline-end: 1px solid var(--mui-color-border);
+  background-color: var(--mui-color-surface-raised);
+}
+
+.mui-shell__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mui-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mui-shell__link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: var(--mui-touch-target);
+  min-height: var(--mui-touch-target);
+  padding: 0 var(--mui-space-3);
+  border: none;
+  border-inline-start: 3px solid transparent;
+  border-radius: var(--mui-radius-md);
+  background: transparent;
+  color: var(--mui-color-text);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.mui-shell__link:hover {
+  background-color: var(--mui-color-primary-subtle);
+}
+
+.mui-shell__link[aria-current='page'] {
+  background-color: var(--mui-color-primary-subtle);
+  font-weight: var(--mui-font-weight-medium);
+  border-inline-start-color: var(--mui-color-primary);
+}
+
+.mui-shell__link:focus-visible {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: calc(var(--mui-focus-ring-offset) * -1);
+}
+
+.mui-shell__main {
+  min-width: 0;
+  padding: var(--mui-space-4);
+}
+
+.mui-shell__main:focus-visible {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: calc(var(--mui-focus-ring-offset) * -1);
+}
+
+.mui-shell__bottom {
+  display: none;
+}
+
+/* Narrow screens: the side navigation becomes a bottom bar. */
+@media (max-width: 47.99rem) {
+  .mui-shell__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mui-shell__side {
+    display: none;
+  }
+
+  .mui-shell__main {
+    padding-block-end: calc(var(--mui-touch-target) + var(--mui-space-6));
+  }
+
+  .mui-shell__bottom {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--mui-z-sticky);
+    display: block;
+    border-top: 1px solid var(--mui-color-border);
+    background-color: var(--mui-color-surface);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .mui-shell__list--bottom {
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .mui-shell__list--bottom > li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .mui-shell__link--bottom {
+    justify-content: center;
+    padding: 0 var(--mui-space-1);
+    border-radius: 0;
+    text-align: center;
+    font-size: var(--mui-font-size-sm);
+  }
+
+  .mui-shell__link--bottom {
+    border-inline-start: none;
+    border-block-start: 3px solid transparent;
+  }
+
+  .mui-shell__link--bottom[aria-current='page'] {
+    border-block-start-color: var(--mui-color-primary);
+  }
+}

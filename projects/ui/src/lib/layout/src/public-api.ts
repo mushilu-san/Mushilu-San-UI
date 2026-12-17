@@ -23,3 +23,6 @@ export { SidebarSection } from './sidebar/sidebar-section';
 export { SidebarItem } from './sidebar/sidebar-item';
 export { SidebarTrigger } from './sidebar/sidebar-trigger';
 export { PageHeader } from './page-header/page-header';
+
+export { AppShell } from './app-shell/app-shell';
+export type { ShellNavItem, ShellDirection, ShellNavigate } from './app-shell/app-shell.types';
