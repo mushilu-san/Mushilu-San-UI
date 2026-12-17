@@ -283,9 +283,12 @@ describe('combobox cells (free text with suggestions)', () => {
     const input = screen.getByRole('combobox', { name: 'Edit Channel' });
     await userEvent.clear(input);
     await userEvent.type(input, 'carrier pigeon{Enter}');
-    expect(cellChange).toHaveBeenCalledWith(
-      expect.objectContaining({ key: 'channel', value: 'carrier pigeon', previous: 'phone' }),
+    await vi.waitFor(() =>
+      expect(cellChange).toHaveBeenCalledWith(
+        expect.objectContaining({ key: 'channel', value: 'carrier pigeon', previous: 'phone' }),
+      ),
     );
+    expect(cellChange).toHaveBeenCalledTimes(1);
   });
 
   it('Escape cancels without emitting and returns focus to the cell', async () => {

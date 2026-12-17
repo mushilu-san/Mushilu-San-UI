@@ -220,7 +220,14 @@ export class Table {
     const el = event.currentTarget as HTMLInputElement | HTMLSelectElement;
     if (event.key === 'Enter') {
       event.preventDefault();
-      this.commit(row, col, el.value, true);
+      if (col.type === 'combobox') {
+        // A browser may apply a highlighted suggestion only after keydown: read the value one tick later.
+        setTimeout(() => {
+          if (this.isEditing(row, col.key)) this.commit(row, col, el.value, true);
+        });
+      } else {
+        this.commit(row, col, el.value, true);
+      }
     } else if (event.key === 'Escape') {
       event.preventDefault();
       this.cancelEdit();
