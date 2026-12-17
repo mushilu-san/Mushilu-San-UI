@@ -44,7 +44,8 @@ describe('AppShell', () => {
 
   it('renders two labelled navigation landmarks with the same entries', async () => {
     await shell();
-    const navs = screen.getAllByRole('navigation', { name: 'ניווט ראשי', hidden: true });
+    // The bottom bar is display:none until the narrow media query applies, so query the DOM directly.
+    const navs = Array.from(document.querySelectorAll<HTMLElement>('nav[aria-label="ניווט ראשי"]'));
     expect(navs).toHaveLength(2);
     for (const nav of navs) {
       expect(within(nav).getByRole('button', { name: 'חיילים' })).toBeInTheDocument();
@@ -55,7 +56,7 @@ describe('AppShell', () => {
   it('marks the current entry with aria-current and updates it on pick, emitting navigate', async () => {
     const nav = vi.fn();
     await shell('', { nav });
-    const [side] = screen.getAllByRole('navigation', { hidden: true });
+    const [side] = screen.getAllByRole('navigation');
     expect(within(side!).getByRole('button', { name: 'חיילים' })).toHaveAttribute('aria-current', 'page');
     const link = within(side!).getByRole('link', { name: 'נוכחות' });
     link.addEventListener('click', (e) => e.preventDefault());
