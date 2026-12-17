@@ -36,3 +36,9 @@
     transition: none;
   }
 }
+
+@media (max-width: 47.98rem) {
+  :host {
+    white-space: normal;
+  }
+}

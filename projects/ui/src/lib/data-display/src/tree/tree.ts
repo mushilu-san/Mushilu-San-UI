@@ -31,6 +31,8 @@ function leafIds(node: TreeNode): string[] {
   return node.children.flatMap(leafIds);
 }
 
+type CheckedState = 'true' | 'false' | 'mixed';
+
 /** Tree — expandable hierarchy with single, multiple or checkbox selection. */
 @Component({
   selector: 'mui-tree',
@@ -91,11 +93,35 @@ export class Tree {
 
   protected readonly selectedSet = computed(() => new Set(this.selected()));
 
-  protected checkedState(node: TreeNode): 'true' | 'false' | 'mixed' {
-    const ids = leafIds(node);
-    const count = ids.filter((id) => this.selectedSet().has(id)).length;
-    if (count === 0) return 'false';
-    return count === ids.length ? 'true' : 'mixed';
+  /** Checked state of every node, built in one pass over the tree (O(n), not O(n × depth)). */
+  private readonly checkedStates = computed(() => {
+    const states = new Map<string, CheckedState>();
+    if (!this.checkboxes()) return states;
+    const selected = this.selectedSet();
+    const walk = (node: TreeNode): { total: number; checked: number } => {
+      let total = 0;
+      let checked = 0;
+      if (!node.children?.length) {
+        if (!node.disabled) {
+          total = 1;
+          checked = selected.has(node.id) ? 1 : 0;
+        }
+      } else {
+        for (const child of node.children) {
+          const sub = walk(child);
+          total += sub.total;
+          checked += sub.checked;
+        }
+      }
+      states.set(node.id, checked === 0 ? 'false' : checked === total ? 'true' : 'mixed');
+      return { total, checked };
+    };
+    for (const node of this.nodes()) walk(node);
+    return states;
+  });
+
+  protected checkedState(node: TreeNode): CheckedState {
+    return this.checkedStates().get(node.id) ?? 'false';
   }
 
   protected toggleExpanded(node: TreeNode): void {
@@ -111,9 +137,10 @@ export class Tree {
     const current = this.selected();
     if (this.checkboxes()) {
       const ids = leafIds(node);
+      const idSet = new Set(ids);
       this.selected.set(
         this.checkedState(node) === 'true'
-          ? current.filter((id) => !ids.includes(id))
+          ? current.filter((id) => !idSet.has(id))
           : [...new Set([...current, ...ids])],
       );
     } else if (this.selectionMode() === 'multiple') {

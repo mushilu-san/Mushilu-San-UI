@@ -3,3 +3,9 @@
   display: inline-flex;
   align-items: center;
 }
+
+@media (max-width: 47.98rem) {
+  :host {
+    position: static;
+  }
+}

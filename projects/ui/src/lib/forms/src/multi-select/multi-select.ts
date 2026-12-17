@@ -84,15 +84,25 @@ export class MultiSelect implements ControlValueAccessor {
     const options = this.options();
     const rows: Row[] =
       this.filter() && q ? options.filter((o) => o.label.toLowerCase().includes(q)) : [...options];
-    const exists = options.some((o) => o.label.toLowerCase() === q) || this.value().includes(typed);
+    // Only scan for an exact match when a create row could be shown.
+    const exists =
+      this.creatable() &&
+      !!typed &&
+      (this.selectedSet().has(typed) || options.some((o) => o.label.toLowerCase() === q));
     if (this.creatable() && typed && !exists) {
       rows.push({ value: typed, label: `Add "${typed}"`, create: true });
     }
     return rows;
   });
 
+  private readonly selectedSet = computed(() => new Set(this.value()));
+
   protected readonly chips = computed(() => {
-    for (const o of this.options()) this.known.set(o.value, o.label);
+    const selected = this.selectedSet();
+    // Remember labels of picked options only, not of every option.
+    if (selected.size) {
+      for (const o of this.options()) if (selected.has(o.value)) this.known.set(o.value, o.label);
+    }
     return this.value().map((v) => ({ value: v, label: this.known.get(v) ?? v }));
   });
 
@@ -107,7 +117,7 @@ export class MultiSelect implements ControlValueAccessor {
   );
 
   protected isSelected(value: string): boolean {
-    return this.value().includes(value);
+    return this.selectedSet().has(value);
   }
 
   protected openList(): void {

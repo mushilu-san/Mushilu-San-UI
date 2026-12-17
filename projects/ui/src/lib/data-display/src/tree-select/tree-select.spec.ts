@@ -24,6 +24,25 @@ async function setup(attrs = '') {
 }
 
 describe('TreeSelect', () => {
+  it('P-TS-lazy: does not build the tree until first opened', async () => {
+    const { trigger, user } = await setup();
+    expect(screen.queryByRole('tree')).toBeNull();
+    await user.click(trigger);
+    expect(screen.getByRole('tree')).toBeInTheDocument();
+  });
+
+  it('P-TS-flatten: shows labels of nested selections in document order', async () => {
+    const control = new FormControl<string[]>(['nut', 'fig']);
+    await renderTemplate(
+      `<mui-tree-select label="Food" [nodes]="nodes" [formControl]="control" />`,
+      {
+        imports: [TreeSelect, ReactiveFormsModule],
+        componentProperties: { nodes: NODES, control },
+      },
+    );
+    expect(screen.getByRole('button', { name: /Food/ })).toHaveTextContent('Fig, Nut');
+  });
+
   it('opens, focuses the tree, picks and returns focus', async () => {
     const { control, trigger, user } = await setup();
     await user.click(trigger);

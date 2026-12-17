@@ -5,7 +5,7 @@ export const doc: ComponentDoc = {
   name: 'Table',
   group: 'data-display',
   selector: 'mui-table',
-  apiClasses: ['Table', 'TableDetail', 'TableCell'],
+  apiClasses: ['Table', 'TableDetail', 'TableCell', 'TableRowActions'],
   summary: 'A data table with column headers, optional sorting and a sticky header.',
   description: [
     'Table renders a native `<table>` from `columns` and `rows`. Columns marked `sortable` get a sort button in the header, and `sortChange` emits the new `key` and direction.',

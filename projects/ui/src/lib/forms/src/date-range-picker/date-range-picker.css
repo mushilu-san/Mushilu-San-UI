@@ -16,3 +16,9 @@
   font-size: var(--mui-font-size-sm);
   color: var(--mui-color-text-muted);
 }
+
+@media (max-width: 47.98rem) {
+  :host {
+    flex-direction: column;
+  }
+}

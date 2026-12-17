@@ -91,7 +91,9 @@ export class Combobox {
   protected readonly search = signal('');
 
   /** Visible text reported by each item, keyed by item value. */
-  private readonly labels = signal<ReadonlyMap<string, Signal<string>>>(new Map());
+  // Mutable map + version counter: copying the map per item made mounting N items O(N²).
+  private readonly labels = new Map<string, Signal<string>>();
+  private readonly labelsVersion = signal(0);
   /** Label of the last item chosen by the user; used until that item reports its own text. */
   private readonly chosenLabel = signal('');
 
@@ -99,7 +101,8 @@ export class Combobox {
   protected readonly selectedLabel = computed(() => {
     const v = this.value();
     if (!v) return '';
-    return this.labels().get(v)?.() || this.chosenLabel() || v;
+    this.labelsVersion();
+    return this.labels.get(v)?.() || this.chosenLabel() || v;
   });
 
   private readonly injector = inject(Injector);
@@ -142,13 +145,14 @@ export class Combobox {
   }
 
   protected registerLabel(val: string, label: Signal<string>): () => void {
-    this.labels.update((m) => new Map(m).set(val, label));
-    return () =>
-      this.labels.update((m) => {
-        const next = new Map(m);
-        if (next.get(val) === label) next.delete(val);
-        return next;
-      });
+    this.labels.set(val, label);
+    this.labelsVersion.update((v) => v + 1);
+    return () => {
+      if (this.labels.get(val) === label) {
+        this.labels.delete(val);
+        this.labelsVersion.update((v) => v + 1);
+      }
+    };
   }
 
   protected onSelect(val: string, label: string): void {

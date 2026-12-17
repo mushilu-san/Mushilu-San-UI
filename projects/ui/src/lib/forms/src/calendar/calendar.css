@@ -1,5 +1,6 @@
 :host {
   display: inline-block;
+  max-width: 100%;
 }
 
 /* ── Container ──────────────────────────────────────────── */
@@ -12,7 +13,10 @@
   border: 1px solid var(--mui-color-border);
   border-radius: var(--mui-radius-lg);
   font-family: var(--mui-font-sans);
-  min-width: 308px; /* 7 × 44px */
+  box-sizing: border-box;
+  /* 7 × (44px day + 2px cell padding); shrinks when the screen is narrower. */
+  width: calc(322px + 2 * var(--mui-space-3) + 2px);
+  max-width: 100%;
 }
 
 /* ── Header ─────────────────────────────────────────────── */
@@ -91,7 +95,7 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-width: 44px;
+  min-width: 0;
   min-height: 44px;
   padding: 0;
   background: none;

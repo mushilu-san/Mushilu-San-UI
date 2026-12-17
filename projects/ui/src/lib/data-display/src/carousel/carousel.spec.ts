@@ -364,4 +364,27 @@ describe('Carousel item registry', () => {
     expect(labels).toEqual(['Slide 1 of 3', 'Slide 2 of 3', 'Slide 3 of 3']);
     expect(getItems().filter((el) => el.hasAttribute('data-active'))).toHaveLength(1);
   });
+
+  it('P-CA-index: labels many slides contiguously and re-indexes after removal', async () => {
+    const { fixture } = await renderTemplate(
+      `<mui-carousel><mui-carousel-content>
+        @for (n of slides; track n) { <mui-carousel-item>{{ n }}</mui-carousel-item> }
+      </mui-carousel-content></mui-carousel>`,
+      {
+        imports: IMPORTS,
+        componentProperties: { slides: Array.from({ length: 300 }, (_, i) => i) },
+      },
+    );
+    const labels = () =>
+      Array.from(document.querySelectorAll('mui-carousel-item')).map((e) =>
+        e.getAttribute('aria-label'),
+      );
+    expect(labels()[299]).toBe('Slide 300 of 300');
+    const host = fixture.componentInstance as { slides: number[] };
+    host.slides = host.slides.slice(1);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(labels()[0]).toBe('Slide 1 of 299');
+    expect(labels()[298]).toBe('Slide 299 of 299');
+  });
 });

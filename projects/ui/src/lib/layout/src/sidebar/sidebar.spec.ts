@@ -1,5 +1,5 @@
 import { screen, fireEvent } from '@testing-library/angular';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderTemplate } from '../../../../core/testing';
 import { Sidebar } from './sidebar';
 import { SidebarSection } from './sidebar-section';
@@ -153,5 +153,59 @@ describe('Sidebar', () => {
   it('trigger has type=button', async () => {
     await renderTemplate(BASIC, { imports: IMPORTS });
     expect(getTrigger()).toHaveAttribute('type', 'button');
+  });
+});
+
+describe('Sidebar on narrow screens', () => {
+  const original = window.matchMedia;
+  beforeEach(() => {
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    });
+  });
+  afterEach(() => {
+    window.matchMedia = original;
+  });
+
+  async function open() {
+    const view = await renderTemplate(BASIC, { imports: IMPORTS });
+    fireEvent.click(getTrigger());
+    view.fixture.detectChanges();
+    return view;
+  }
+
+  it('starts closed and the trigger opens the overlay', async () => {
+    const view = await renderTemplate(BASIC, { imports: IMPORTS });
+    expect(getSidebar()).not.toHaveAttribute('data-mobile-open');
+    expect(getTrigger()).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(getTrigger());
+    view.fixture.detectChanges();
+    expect(getSidebar()).toHaveAttribute('data-mobile-open');
+    expect(getTrigger()).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('closes on Escape and returns focus to the trigger', async () => {
+    const view = await open();
+    screen.getByRole('link', { name: 'Home' }).focus();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    view.fixture.detectChanges();
+    expect(getSidebar()).not.toHaveAttribute('data-mobile-open');
+    expect(document.activeElement).toBe(getTrigger());
+  });
+
+  it('closes on backdrop click', async () => {
+    const view = await open();
+    fireEvent.click(document.querySelector('.backdrop') as HTMLElement);
+    view.fixture.detectChanges();
+    expect(getSidebar()).not.toHaveAttribute('data-mobile-open');
+  });
+
+  it('closes when an item link is chosen', async () => {
+    const view = await open();
+    fireEvent.click(screen.getByRole('link', { name: 'Home' }));
+    view.fixture.detectChanges();
+    expect(getSidebar()).not.toHaveAttribute('data-mobile-open');
   });
 });

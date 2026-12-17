@@ -53,7 +53,7 @@
   [attr.aria-busy]="loading() || null"
   [hidden]="!listVisible()"
 >
-  @if (!loading()) {
+  @if (open() && !loading()) {
     @for (row of rows(); track row.value; let i = $index) {
       <!-- Keys are handled on the combobox input (aria-activedescendant). -->
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->

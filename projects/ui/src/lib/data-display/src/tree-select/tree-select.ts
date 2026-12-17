@@ -21,8 +21,16 @@ import type { TreeNode } from '../tree/tree.types';
 
 let nextId = 0;
 
+/** Depth-first flatten without per-level array spreading (linear in node count). */
 function flatten(nodes: readonly TreeNode[]): TreeNode[] {
-  return nodes.flatMap((n) => [n, ...flatten(n.children ?? [])]);
+  const out: TreeNode[] = [];
+  const stack: TreeNode[] = [...nodes].reverse();
+  for (let n = stack.pop(); n; n = stack.pop()) {
+    out.push(n);
+    const kids = n.children;
+    if (kids) for (let i = kids.length - 1; i >= 0; i--) stack.push(kids[i] as TreeNode);
+  }
+  return out;
 }
 
 /** TreeSelect — a dropdown field whose choices are a tree. */
@@ -47,14 +55,16 @@ function flatten(nodes: readonly TreeNode[]): TreeNode[] {
       <span aria-hidden="true">▾</span>
     </button>
     <div class="panel" part="panel" [id]="panelId" [hidden]="!open()">
-      <mui-tree
-        [nodes]="nodes()"
-        [label]="label()"
-        [checkboxes]="checkboxes()"
-        [selected]="value()"
-        [(expanded)]="expanded"
-        (selectedChange)="onSelected($event)"
-      />
+      @if (rendered()) {
+        <mui-tree
+          [nodes]="nodes()"
+          [label]="label()"
+          [checkboxes]="checkboxes()"
+          [selected]="value()"
+          [(expanded)]="expanded"
+          (selectedChange)="onSelected($event)"
+        />
+      }
     </div>
   `,
   styleUrl: './tree-select.css',
@@ -89,7 +99,9 @@ export class TreeSelect implements ControlValueAccessor {
   protected readonly open = signal(false);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-  private readonly tree = viewChild.required(Tree);
+  /** The tree is built on first open (not while closed), then kept so expansion/focus state survives. */
+  protected readonly rendered = signal(false);
+  private readonly tree = viewChild(Tree);
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
   private readonly _cva = useCva<string[]>(this.disabled);
   protected readonly isDisabled = this._cva.isDisabled;
@@ -105,7 +117,10 @@ export class TreeSelect implements ControlValueAccessor {
   protected toggle(): void {
     if (this.isDisabled()) return;
     this.open.update((o) => !o);
-    if (this.open()) afterNextRender(() => this.tree().focus(), { injector: this.injector });
+    if (this.open()) {
+      this.rendered.set(true);
+      afterNextRender(() => this.tree()?.focus(), { injector: this.injector });
+    }
   }
 
   protected onSelected(ids: string[]): void {
