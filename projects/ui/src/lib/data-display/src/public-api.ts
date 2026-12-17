@@ -72,3 +72,17 @@ export { ListItem } from './list/list-item';
 // DescriptionList
 export { DescriptionList } from './description-list/description-list';
 export type { DescriptionItem } from './description-list/description-list';
+
+// StatusGrid
+export { StatusGrid } from './status-grid/status-grid';
+export { DEFAULT_STATUS_GRID_LABELS } from './status-grid/status-grid.types';
+export type {
+  StatusGridColor,
+  StatusGridStatus,
+  StatusGridRow,
+  StatusGridColumn,
+  StatusGridCells,
+  StatusGridCellChange,
+  StatusGridColumnSet,
+  StatusGridLabels,
+} from './status-grid/status-grid.types';

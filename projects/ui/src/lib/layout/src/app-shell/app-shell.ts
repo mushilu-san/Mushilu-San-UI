@@ -13,8 +13,8 @@ let shellUid = 0;
 
 /**
  * Application frame: skip link, header (brand slot, title, actions slot), a side navigation on wide
- * screens and a bottom navigation on narrow ones, and the main content. Hebrew and right-to-left by
- * default (`dir="rtl"`, `lang="he-IL"`); set `dir`/`lang` for other locales.
+ * screens and a bottom navigation on narrow ones, and the main content. Direction and language are
+ * inherited from the page unless you set `dir` / `lang` (use `dir="rtl"` for right-to-left locales).
  *
  * Slots: `[muiShellBrand]`, `[muiShellActions]`, and the default slot for the page.
  */
@@ -37,16 +37,16 @@ export class AppShell {
   navItems = input<readonly ShellNavItem[]>([]);
   /** Key of the current page. Two-way bindable with `[(current)]`. */
   current = model('');
-  /** Text direction. Default `rtl`. */
-  dir = input<ShellDirection>('rtl');
-  /** Language of the shell. Default `he-IL`. */
-  lang = input('he-IL');
+  /** Text direction. Unset: inherited from the page. */
+  dir = input<ShellDirection | null>(null);
+  /** Language of the shell (BCP 47 tag, for example `he-IL`). Unset: inherited. */
+  lang = input<string | null>(null);
   /** Page or app title in the header. */
   heading = input('');
   /** Accessible name of the navigation landmarks. */
-  navLabel = input('ניווט ראשי');
+  navLabel = input('Main navigation');
   /** Text of the skip link. */
-  skipLabel = input('דלג לתוכן הראשי');
+  skipLabel = input('Skip to main content');
 
   /** Emitted when the user picks a navigation entry (link or button). */
   readonly navigate = output<ShellNavigate>();

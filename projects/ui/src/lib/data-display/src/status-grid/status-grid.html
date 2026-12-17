@@ -1,0 +1,88 @@
+<div class="mui-sg__scroll" part="scroll">
+  <table class="mui-sg__table" part="table" role="grid" [attr.aria-label]="caption()" [attr.aria-describedby]="uid + '-hint'">
+    <thead>
+      <tr>
+        <th scope="col" class="mui-sg__corner" part="corner">{{ t().rowHeader }}</th>
+        @for (c of columns(); track c.key) {
+          <th scope="col" class="mui-sg__th" part="column-header">
+            <span class="mui-sg__column-label">{{ c.label }}</span>
+            @if (!readonly()) {
+              <select
+                class="mui-sg__col-set"
+                part="column-set"
+                [attr.aria-label]="t().setColumn + ': ' + c.label"
+                (change)="onColumnPick($event, c)"
+              >
+                <option value="">{{ t().chooseStatus }}</option>
+                @for (s of statuses(); track s.value) {
+                  <option [value]="s.value">{{ s.label }}</option>
+                }
+              </select>
+            }
+          </th>
+        }
+        @if (showCounts()) {
+          <th scope="col" class="mui-sg__th" part="row-totals-header">{{ t().total }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.id; let ri = $index) {
+        <tr>
+          <th scope="row" class="mui-sg__row-head" part="row-header">{{ row.label }}</th>
+          @for (c of columns(); track c.key; let ci = $index) {
+            <td class="mui-sg__td" part="cell-td" role="gridcell">
+              @if (readonly()) {
+                <span class="mui-sg__cell" [attr.data-color]="status(row.id, c.key)?.color ?? 'none'" [attr.aria-label]="cellLabel(row, c)" role="img">
+                  {{ symbol(status(row.id, c.key)) }}
+                </span>
+              } @else {
+                <button
+                  type="button"
+                  class="mui-sg__cell"
+                  part="cell"
+                  [attr.data-cell]="ri + ':' + ci"
+                  [attr.data-color]="status(row.id, c.key)?.color ?? 'none'"
+                  [attr.aria-label]="cellLabel(row, c)"
+                  [attr.tabindex]="tab(ri, ci)"
+                  (click)="onCellClick($event, row, c)"
+                  (keydown)="onKey($event, ri, ci, row, c)"
+                >
+                  {{ symbol(status(row.id, c.key)) }}
+                </button>
+              }
+            </td>
+          }
+          @if (showCounts()) {
+            <td class="mui-sg__totals" part="row-totals">
+              @for (s of statuses(); track s.value) {
+                <span class="mui-sg__count" [attr.data-color]="s.color">{{ symbol(s) }} {{ rowCount(row.id, s.value) }}</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+    @if (showCounts()) {
+      <tfoot>
+        <tr>
+          <th scope="row" class="mui-sg__row-head" part="footer-header">{{ t().total }}</th>
+          @for (c of columns(); track c.key) {
+            <td class="mui-sg__totals" part="column-totals">
+              @for (s of statuses(); track s.value) {
+                <span class="mui-sg__count" [attr.data-color]="s.color">{{ symbol(s) }} {{ columnCount(c.key, s.value) }}</span>
+              }
+            </td>
+          }
+          <td></td>
+        </tr>
+      </tfoot>
+    }
+  </table>
+</div>
+<p class="mui-sg__hint" [id]="uid + '-hint'" part="hint">{{ t().hint }}</p>
+<ul class="mui-sg__legend" part="legend" aria-label="Legend">
+  @for (s of statuses(); track s.value; let i = $index) {
+    <li class="mui-sg__count" [attr.data-color]="s.color">{{ symbol(s) }} {{ s.label }} ({{ i + 1 }})</li>
+  }
+</ul>
