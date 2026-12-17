@@ -10,6 +10,7 @@ import {
   booleanAttribute,
   computed,
   contentChild,
+  effect,
   contentChildren,
   inject,
   input,
@@ -192,7 +193,7 @@ export class Table {
     afterNextRender(
       () =>
         this.host.nativeElement
-          .querySelector<HTMLElement>(`[data-cell="${e.index}:${e.key}"]`)
+          .querySelector<HTMLElement>(`[data-cell="${CSS.escape(`${e.index}:${e.key}`)}"]`)
           ?.focus(),
       { injector: this.injector },
     );
@@ -220,7 +221,9 @@ export class Table {
     const el = event.currentTarget as HTMLInputElement | HTMLSelectElement;
     if (event.key === 'Enter') {
       event.preventDefault();
-      if (col.type === 'combobox') {
+      if (col.type === 'select') {
+        this.endEdit(true); // the change event already committed any new choice; Enter on an untouched select keeps the value
+      } else if (col.type === 'combobox') {
         // A browser may apply a highlighted suggestion only after keydown: read the value one tick later.
         setTimeout(() => {
           if (this.isEditing(row, col.key)) this.commit(row, col, el.value, true);
@@ -237,6 +240,10 @@ export class Table {
   protected onEditorBlur(event: Event, row: Row, col: TableColumn): void {
     // Escape already cleared the edit; skip the blur that follows the element being removed.
     if (!this.isEditing(row, col.key)) return;
+    if (col.type === 'select') {
+      this.endEdit(false); // leaving a select untouched must not clear a value that has no matching option
+      return;
+    }
     this.commit(row, col, (event.currentTarget as HTMLInputElement | HTMLSelectElement).value);
   }
 
@@ -299,10 +306,18 @@ export class Table {
   // ---------- paging ----------
   protected readonly filteredRows = computed<readonly Row[]>(() =>
     this.clientFilter()
-      ? filterRows(
-          this.rows(),
-          this.visibleColumns(),
-          this.search(),
+      ? // Search looks at the shown columns; column filters keep working when their column is hidden.
+        filterRows(
+          filterRows(
+            this.rows(),
+            this.visibleColumns(),
+            this.search(),
+            {},
+            this.t().checked,
+            this.t().unchecked,
+          ),
+          this.columns(),
+          '',
           this.filters(),
           this.t().checked,
           this.t().unchecked,
@@ -313,7 +328,15 @@ export class Table {
   protected readonly pages = computed(() => pageCount(this.total(), this.pageSize()));
   protected readonly currentPage = computed(() => Math.min(Math.max(1, this.page()), this.pages()));
 
+  /** Keep `page` (two-way bound) in step with what is shown after rows shrink or filters change. */
+  private readonly clampPage = effect(() => {
+    const shown = this.currentPage();
+    if (this.pageSize() > 0 && this.totalRows() === undefined && this.page() !== shown)
+      this.page.set(shown);
+  });
+
   protected goTo(p: number): void {
+    if (p === this.currentPage()) return;
     this.page.set(Math.min(Math.max(1, p), this.pages()));
   }
 
@@ -365,12 +388,16 @@ export class Table {
   );
 
   private readonly selectedSet = computed(() => new Set(this.selection()));
+  /** Rows the header checkbox acts on: the current page when paging, else every filtered row. */
+  protected readonly selectScope = computed<readonly Row[]>(() =>
+    this.pageSize() > 0 ? this.pagedRows() : this.filteredRows(),
+  );
   protected readonly allSelected = computed(
     () =>
-      this.filteredRows().length > 0 && this.filteredRows().every((r) => this.selectedSet().has(r)),
+      this.selectScope().length > 0 && this.selectScope().every((r) => this.selectedSet().has(r)),
   );
   protected readonly someSelected = computed(
-    () => !this.allSelected() && this.filteredRows().some((r) => this.selectedSet().has(r)),
+    () => !this.allSelected() && this.selectScope().some((r) => this.selectedSet().has(r)),
   );
 
   protected isSelected(row: Row): boolean {
@@ -385,11 +412,11 @@ export class Table {
 
   protected toggleAll(): void {
     // Only the rows in view change; selected rows hidden by a filter stay selected.
-    const shown = new Set(this.filteredRows());
+    const shown = new Set(this.selectScope());
     this.selection.set(
       this.allSelected()
         ? this.selection().filter((r) => !shown.has(r))
-        : [...this.selection(), ...this.filteredRows().filter((r) => !this.selectedSet().has(r))],
+        : [...this.selection(), ...this.selectScope().filter((r) => !this.selectedSet().has(r))],
     );
   }
 

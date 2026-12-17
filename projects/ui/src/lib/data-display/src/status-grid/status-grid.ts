@@ -148,6 +148,8 @@ export class StatusGrid {
     row: StatusGridRow,
     col: StatusGridColumn,
   ): void {
+    // Leave browser and OS shortcuts alone (Alt+Left = back, Ctrl+Home, Cmd+arrows...).
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     const rtl = getComputedStyle(this.el.nativeElement).direction === 'rtl';
     const horizontal = (forward: boolean) => (forward ? (rtl ? -1 : 1) : rtl ? 1 : -1);
     let dr = 0;

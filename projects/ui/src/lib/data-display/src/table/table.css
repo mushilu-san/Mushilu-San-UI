@@ -306,7 +306,8 @@
   border-radius: var(--mui-radius-sm);
 }
 
-.mui-table__pager-btn[disabled] {
+.mui-table__pager-btn[disabled],
+.mui-table__pager-btn[aria-disabled='true'] {
   cursor: not-allowed;
   color: var(--mui-color-text-muted);
 }

@@ -169,10 +169,16 @@ describe('Table: search, filters, chips, paging, bulk bar', () => {
     await renderComponent(Table, { inputs: { ...inputs, pageSize: 2 } });
     expect(screen.getAllByRole('button', { name: /Edit Name/ })).toHaveLength(2);
     expect(screen.getByRole('status')).toHaveTextContent('Page 1 of 2 · 3 rows');
-    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous page' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
     expect(screen.getAllByRole('button', { name: /Edit Name/ })).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next page' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search table' }), 'dana');
     expect(screen.getByRole('status')).toHaveTextContent('Page 1 of 1 · 1 rows');
   });
@@ -191,14 +197,14 @@ describe('Table: search, filters, chips, paging, bulk bar', () => {
       `<mui-table [columns]="cols" [rows]="rows" selectable [(selection)]="sel"><button muiTableBulk type="button" (click)="act()">Mark present</button></mui-table>`,
       { imports: [Table], componentProperties: { cols: COLS, rows: ROWS, sel: [], act } },
     );
-    expect(screen.queryByRole('region', { name: 'selected' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Bulk actions' })).toBeNull();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
-    const bar = screen.getByRole('region', { name: 'selected' });
+    const bar = screen.getByRole('region', { name: 'Bulk actions' });
     expect(within(bar).getByText('1 selected')).toBeInTheDocument();
     await userEvent.click(within(bar).getByRole('button', { name: 'Mark present' }));
     expect(act).toHaveBeenCalled();
     await userEvent.click(within(bar).getByRole('button', { name: 'Clear selection' }));
-    expect(screen.queryByRole('region', { name: 'selected' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Bulk actions' })).toBeNull();
   });
 
   it('select-all selects the filtered rows only', async () => {
@@ -316,5 +322,102 @@ describe('combobox cells (free text with suggestions)', () => {
   it('search and filter treat it as text', () => {
     expect(filterRows(CB_ROWS, CB, 'pho', {})).toEqual(CB_ROWS);
     expect(filterRows(CB_ROWS, CB, '', { channel: 'zzz' })).toEqual([]);
+  });
+});
+
+describe('Table: review fixes', () => {
+  const inputs = { columns: COLS, rows: ROWS };
+
+  it('pager buttons stay focusable at the ends (aria-disabled, not disabled) and ignore clicks', async () => {
+    await renderComponent(Table, { inputs: { ...inputs, pageSize: 2 } });
+    const prev = screen.getByRole('button', { name: 'Previous page' });
+    expect(prev).not.toBeDisabled();
+    prev.focus();
+    await userEvent.click(prev);
+    expect(screen.getByRole('status')).toHaveTextContent('Page 1 of 2');
+    expect(prev).toHaveFocus();
+  });
+
+  it('select-all with paging acts on the visible page only', async () => {
+    await renderTemplate(
+      `<mui-table [columns]="cols" [rows]="rows" selectable [pageSize]="2" [(selection)]="sel" />`,
+      { imports: [Table], componentProperties: { cols: COLS, rows: ROWS, sel: [] } },
+    );
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select all rows' }));
+    expect(screen.getByText('2 selected')).toBeInTheDocument(); // 3 rows, page size 2
+  });
+
+  it('a select editor left untouched keeps a value that has no matching option', async () => {
+    const cellChange = vi.fn();
+    const cols: TableColumn[] = [
+      {
+        key: 'qty',
+        label: 'Qty',
+        type: 'select',
+        editable: true,
+        options: [
+          { value: '0', label: 'Zero' },
+          { value: '1', label: 'One' },
+        ],
+      },
+      {
+        key: 'legacy',
+        label: 'Legacy',
+        type: 'select',
+        editable: true,
+        options: [{ value: 'a', label: 'A' }],
+      },
+    ];
+    await renderComponent(Table, {
+      inputs: { columns: cols, rows: [{ qty: 0, legacy: 'x' }] },
+      on: { cellChange },
+    });
+    await userEvent.click(screen.getByRole('button', { name: /Edit Qty/ }));
+    expect(screen.getByRole('combobox', { name: 'Edit Qty' })).toHaveValue('0');
+    await userEvent.tab();
+    await userEvent.click(screen.getByRole('button', { name: /Edit Legacy/ }));
+    await userEvent.keyboard('{Enter}');
+    await userEvent.click(screen.getByRole('button', { name: /Edit Legacy/ }));
+    await userEvent.tab();
+    expect(cellChange).not.toHaveBeenCalled();
+  });
+
+  it('a column filter keeps filtering when its column is hidden from the column menu', async () => {
+    await renderTemplate(
+      `<mui-table [columns]="cols" [rows]="rows" clientFilter [filters]="{ status: 'absent' }" />`,
+      {
+        imports: [Table],
+        componentProperties: {
+          cols: COLS.map((c) => (c.key === 'status' ? { ...c, hidden: true } : c)),
+          rows: ROWS,
+        },
+      },
+    );
+    expect(screen.getAllByRole('button', { name: /Edit Name/ })).toHaveLength(1);
+  });
+
+  it('page follows the shown page when rows shrink (two-way binding stays honest)', async () => {
+    const many = Array.from({ length: 6 }, (_, i) => ({
+      name: `N${i}`,
+      status: 'present',
+      kit: false,
+      born: '2000-01-01',
+    }));
+    const view = await renderComponent(Table, {
+      inputs: { columns: COLS, rows: many, pageSize: 2, page: 3 },
+    });
+    view.fixture.componentRef.setInput('rows', many.slice(0, 2));
+    view.fixture.detectChanges();
+    const table = view.fixture.componentInstance as Table;
+    await vi.waitFor(() => expect(table.page()).toBe(1));
+    expect(screen.getByRole('status')).toHaveTextContent('Page 1 of 1');
+  });
+
+  it('a column key with quotes still restores focus after an edit', async () => {
+    const cols: TableColumn[] = [{ key: 'a"b', label: 'Odd', editable: true }];
+    await renderComponent(Table, { inputs: { columns: cols, rows: [{ 'a"b': 'v' }] } });
+    await userEvent.click(screen.getByRole('button', { name: /Edit Odd/ }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Edit Odd' }), 'x{Enter}');
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: /Edit Odd/ })).toHaveFocus());
   });
 });

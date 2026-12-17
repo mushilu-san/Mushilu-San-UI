@@ -41,7 +41,7 @@
     part="bulk"
     role="region"
     aria-live="polite"
-    [attr.aria-label]="t().selected"
+    [attr.aria-label]="t().bulkActions"
   >
     <span class="mui-table__bulk-count">{{ selection().length }} {{ t().selected }}</span>
     <span class="mui-table__bulk-actions"><ng-content select="[muiTableBulk]" /></span>
@@ -272,7 +272,7 @@
                       (keydown)="onEditorKey($event, row, col)"
                       (blur)="onEditorBlur($event, row, col)"
                     >
-                      <option value="" [selected]="!row[col.key]"></option>
+                      <option value="" [selected]="(row[col.key] ?? '') === ''"></option>
                       @for (o of col.options; track o.value) {
                         <option
                           [value]="o.value"
@@ -355,7 +355,7 @@
     <button
       type="button"
       class="mui-table__pager-btn"
-      [disabled]="currentPage() <= 1"
+      [attr.aria-disabled]="currentPage() <= 1 ? 'true' : null"
       (click)="goTo(currentPage() - 1)"
     >
       {{ t().previous }}
@@ -363,7 +363,7 @@
     <button
       type="button"
       class="mui-table__pager-btn"
-      [disabled]="currentPage() >= pages()"
+      [attr.aria-disabled]="currentPage() >= pages() ? 'true' : null"
       (click)="goTo(currentPage() + 1)"
     >
       {{ t().next }}

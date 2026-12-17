@@ -5,8 +5,8 @@ import { renderTemplate } from '../../../../core/testing';
 import { AppShell } from './app-shell';
 
 const ITEMS = [
-  { key: 'roster', label: 'Soldiers' },
-  { key: 'attendance', label: 'Attendance', href: '#/attendance' },
+  { key: 'home', label: 'Home' },
+  { key: 'reports', label: 'Reports', href: '#/reports' },
 ];
 
 async function shell(extra = '', props: Record<string, unknown> = {}) {
@@ -17,7 +17,7 @@ async function shell(extra = '', props: Record<string, unknown> = {}) {
      </mui-app-shell>`,
     {
       imports: [AppShell],
-      componentProperties: { items: ITEMS, cur: 'roster', nav: vi.fn(), ...props },
+      componentProperties: { items: ITEMS, cur: 'home', nav: vi.fn(), ...props },
     },
   );
 }
@@ -54,11 +54,11 @@ describe('AppShell', () => {
     expect(navs).toHaveLength(2);
     for (const nav of navs) {
       expect(
-        within(nav).getByRole('button', { name: 'Soldiers', hidden: true }),
+        within(nav).getByRole('button', { name: 'Home', hidden: true }),
       ).toBeInTheDocument();
-      expect(within(nav).getByRole('link', { name: 'Attendance', hidden: true })).toHaveAttribute(
+      expect(within(nav).getByRole('link', { name: 'Reports', hidden: true })).toHaveAttribute(
         'href',
-        '#/attendance',
+        '#/reports',
       );
     }
   });
@@ -67,16 +67,16 @@ describe('AppShell', () => {
     const nav = vi.fn();
     await shell('', { nav });
     const [side] = screen.getAllByRole('navigation');
-    expect(within(side!).getByRole('button', { name: 'Soldiers' })).toHaveAttribute(
+    expect(within(side!).getByRole('button', { name: 'Home' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    const link = within(side!).getByRole('link', { name: 'Attendance' });
+    const link = within(side!).getByRole('link', { name: 'Reports' });
     link.addEventListener('click', (e) => e.preventDefault());
     await userEvent.click(link);
     expect(nav).toHaveBeenCalledWith(expect.objectContaining({ item: ITEMS[1] }));
     expect(link).toHaveAttribute('aria-current', 'page');
-    expect(within(side!).getByRole('button', { name: 'Soldiers' })).not.toHaveAttribute(
+    expect(within(side!).getByRole('button', { name: 'Home' })).not.toHaveAttribute(
       'aria-current',
     );
   });

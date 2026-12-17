@@ -51,6 +51,8 @@ export interface TableLabels {
   filterBy: string;
   edit: string;
   selected: string;
+  /** Name of the bar that appears when rows are selected. */
+  bulkActions: string;
   clearSelection: string;
   previous: string;
   next: string;
@@ -71,6 +73,7 @@ export const DEFAULT_TABLE_LABELS: TableLabels = {
   filterBy: 'Filter by',
   edit: 'Edit',
   selected: 'selected',
+  bulkActions: 'Bulk actions',
   clearSelection: 'Clear selection',
   previous: 'Previous page',
   next: 'Next page',

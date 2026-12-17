@@ -21,8 +21,9 @@ function loadChartJs(): Promise<typeof ChartJs> {
   chartJsLoad ??= import('chart.js')
     .catch((cause: unknown) => {
       chartJsLoad = undefined; // allow a retry once the peer is installed
+      const reason = cause instanceof Error ? cause.message : String(cause);
       throw new Error(
-        'mui-chart needs the optional peer dependency "chart.js": npm install chart.js',
+        `mui-chart could not load "chart.js" (${reason}). It is an optional peer dependency: npm install chart.js`,
         { cause },
       );
     })

@@ -156,4 +156,18 @@ describe('StatusGrid', () => {
     await render({ labels: { notSet: 'לא הוגדר', total: 'סה״כ' } });
     expect(screen.getByRole('button', { name: 'Moshe, 9/2: לא הוגדר' })).toBeInTheDocument();
   });
+
+  it('leaves Alt/Ctrl/Meta + arrows, Home and End to the browser', async () => {
+    await render();
+    const first = screen.getByRole('button', { name: 'Dana, 8/2: Present' });
+    first.focus();
+    for (const init of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }]) {
+      for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'Home', 'End']) {
+        const ev = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+        first.dispatchEvent(ev);
+        expect(ev.defaultPrevented, `${key} ${Object.keys(init)[0]}`).toBe(false);
+      }
+    }
+    expect(first).toHaveFocus();
+  });
 });
