@@ -392,6 +392,20 @@ export const REGISTRY: readonly RegistryEntry[] = [
     load: () => import('./components/table/table.docs').then((m) => m.doc),
   },
   {
+    slug: 'status-grid',
+    name: 'Status grid',
+    group: 'data-display',
+    summary: 'A rows-by-columns matrix of colour-coded statuses that users cycle through.',
+    load: () => import('./components/status-grid/status-grid.docs').then((m) => m.doc),
+  },
+  {
+    slug: 'app-shell',
+    name: 'App shell',
+    group: 'layout',
+    summary: 'The page frame: skip link, header, side navigation, bottom navigation on narrow screens and main content.',
+    load: () => import('./components/app-shell/app-shell.docs').then((m) => m.doc),
+  },
+  {
     slug: 'tooltip',
     name: 'Tooltip',
     group: 'data-display',
