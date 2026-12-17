@@ -129,6 +129,11 @@ export class Table {
   readonly sortChange = output<SortState>();
 
   protected readonly captionId = `mui-table-caption-${tableUid++}`;
+
+  /** Id of the suggestion list of a `combobox` column. */
+  protected listId(col: TableColumn): string {
+    return `${this.captionId}-list-${col.key}`;
+  }
   protected readonly sortState = signal<SortState>({ key: '', direction: null });
 
   protected sort(col: TableColumn): void {

@@ -145,13 +145,23 @@ const EDIT_COLUMNS: TableColumn[] = [
       { value: 'paused', label: 'Paused' },
     ],
   },
+  {
+    key: 'channel',
+    label: 'Contact channel',
+    type: 'combobox',
+    editable: true,
+    options: [
+      { value: 'Phone', label: 'Phone' },
+      { value: 'Email', label: 'Email' },
+    ],
+  },
   { key: 'paid', label: 'Paid', type: 'checkbox', editable: true, filterable: true },
   { key: 'since', label: 'Since', type: 'date', editable: true },
 ];
 const EDIT_ROWS = [
-  { name: 'Alice Chen', status: 'active', paid: true, since: '2023-01-10' },
-  { name: 'Bob Martinez', status: 'paused', paid: false, since: '2023-03-22' },
-  { name: 'Carol Smith', status: 'active', paid: false, since: '2022-11-05' },
+  { name: 'Alice Chen', status: 'active', channel: 'Phone', paid: true, since: '2023-01-10' },
+  { name: 'Bob Martinez', status: 'paused', channel: 'Pager', paid: false, since: '2023-03-22' },
+  { name: 'Carol Smith', status: 'active', channel: 'Email', paid: false, since: '2022-11-05' },
   { name: 'Dan Park', status: 'active', paid: true, since: '2024-02-18' },
 ];
 

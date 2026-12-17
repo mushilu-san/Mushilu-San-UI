@@ -6,7 +6,7 @@ export interface SortState {
 }
 
 /** How a cell is shown, edited and filtered. `text` is the default. */
-export type TableCellType = 'text' | 'select' | 'checkbox' | 'date';
+export type TableCellType = 'text' | 'select' | 'checkbox' | 'date' | 'combobox';
 
 export interface TableOption {
   value: string;
@@ -17,11 +17,14 @@ export interface TableColumn {
   key: string;
   label: string;
   sortable?: boolean;
-  /** Cell type. `select` needs `options`. Default `text`. */
+  /**
+   * Cell type. `select` needs `options` and only allows them. `combobox` is free text that suggests
+   * `options` while typing (any value may be entered). Default `text`.
+   */
   type?: TableCellType;
   /** Lets the user edit this column's cells in place; emits `cellChange`. */
   editable?: boolean;
-  /** Choices for a `select` column (also used for its filter and to show labels). */
+  /** Choices for a `select` column (also its filter and labels), or suggestions for a `combobox` column. */
   options?: readonly TableOption[];
   /** Adds a filter control for this column under the header. */
   filterable?: boolean;

@@ -249,3 +249,58 @@ describe('Table: select-all with a filter', () => {
     expect(screen.getByText('1 selected')).toBeInTheDocument();
   });
 });
+
+describe('combobox cells (free text with suggestions)', () => {
+  const CB: TableColumn[] = [
+    {
+      key: 'channel',
+      label: 'Channel',
+      type: 'combobox',
+      editable: true,
+      options: [
+        { value: 'phone', label: 'Phone' },
+        { value: 'sms', label: 'SMS' },
+      ],
+    },
+  ];
+  const CB_ROWS = [{ channel: 'phone' }];
+
+  it('offers the options as suggestions and shows the raw value, not a label', async () => {
+    await renderComponent(Table, { inputs: { columns: CB, rows: CB_ROWS } });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Channel: phone' }));
+    const input = screen.getByRole('combobox', { name: 'Edit Channel' });
+    const list = document.getElementById(input.getAttribute('list')!);
+    expect(list?.tagName).toBe('DATALIST');
+    expect(
+      Array.from(list!.querySelectorAll('option')).map((o) => o.getAttribute('value')),
+    ).toEqual(['phone', 'sms']);
+  });
+
+  it('accepts a value that is not in the list and emits it', async () => {
+    const cellChange = vi.fn();
+    await renderComponent(Table, { inputs: { columns: CB, rows: CB_ROWS }, on: { cellChange } });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Channel: phone' }));
+    const input = screen.getByRole('combobox', { name: 'Edit Channel' });
+    await userEvent.clear(input);
+    await userEvent.type(input, 'carrier pigeon{Enter}');
+    expect(cellChange).toHaveBeenCalledWith(
+      expect.objectContaining({ key: 'channel', value: 'carrier pigeon', previous: 'phone' }),
+    );
+  });
+
+  it('Escape cancels without emitting and returns focus to the cell', async () => {
+    const cellChange = vi.fn();
+    await renderComponent(Table, { inputs: { columns: CB, rows: CB_ROWS }, on: { cellChange } });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Channel: phone' }));
+    await userEvent.type(screen.getByRole('combobox', { name: 'Edit Channel' }), 'x{Escape}');
+    expect(cellChange).not.toHaveBeenCalled();
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Edit Channel: phone' })).toHaveFocus(),
+    );
+  });
+
+  it('search and filter treat it as text', () => {
+    expect(filterRows(CB_ROWS, CB, 'pho', {})).toEqual(CB_ROWS);
+    expect(filterRows(CB_ROWS, CB, '', { channel: 'zzz' })).toEqual([]);
+  });
+});

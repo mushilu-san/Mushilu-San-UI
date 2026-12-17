@@ -287,11 +287,19 @@
                       #editor
                       class="mui-table__editor"
                       [type]="col.type === 'date' ? 'date' : 'text'"
+                      [attr.list]="col.type === 'combobox' ? listId(col) : null"
                       [attr.aria-label]="t().edit + ' ' + col.label"
                       [value]="row[col.key] ?? ''"
                       (keydown)="onEditorKey($event, row, col)"
                       (blur)="onEditorBlur($event, row, col)"
                     />
+                    @if (col.type === 'combobox') {
+                      <datalist [id]="listId(col)">
+                        @for (o of col.options; track o.value) {
+                          <option [value]="o.value">{{ o.label }}</option>
+                        }
+                      </datalist>
+                    }
                   }
                 } @else if (col.editable) {
                   <button

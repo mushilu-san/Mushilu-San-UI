@@ -10,7 +10,7 @@ export const doc: ComponentDoc = {
   description: [
     'Table renders a native `<table>` from `columns` and `rows`. Columns marked `sortable` get a sort button in the header, and `sortChange` emits the new `key` and direction.',
     'Each header cell has `scope="col"`, and the sorted column carries `aria-sort`. Set `caption` to name the table for screen readers.',
-    'Mark a column `editable` (with `type` `text`, `select`, `checkbox` or `date`) to edit cells in place: `cellChange` emits the row, key, new value and previous value, and you pass updated `rows` back. `filterable` adds a filter under the header; `searchable` adds a search box, and active filters show as removable chips. `pageSize` pages the rows in the browser. Show custom cell content with `ng-template muiTableCell="key"`, and translate built-in text with `labels`.',
+    'Mark a column `editable` (with `type` `text`, `select`, `combobox`, `checkbox` or `date`; `combobox` is free text that suggests the column's `options` while typing, `select` allows only them) to edit cells in place: `cellChange` emits the row, key, new value and previous value, and you pass updated `rows` back. `filterable` adds a filter under the header; `searchable` adds a search box, and active filters show as removable chips. `pageSize` pages the rows in the browser. Show custom cell content with `ng-template muiTableCell="key"`, and translate built-in text with `labels`.',
     'Add `selectable` for checkboxes (a bulk bar with your `muiTableBulk` actions appears for selected rows), an `ng-template muiTableDetail` for expandable rows, `columnToggle` for a column menu and `clientSort` to sort in the browser. Set `virtualRowHeight` for long lists of equal-height rows.',
   ],
   whenToUse: [
