@@ -132,7 +132,8 @@ export class Table {
 
   /** Id of the suggestion list of a `combobox` column. */
   protected listId(col: TableColumn): string {
-    return `${this.captionId}-list-${col.key}`;
+    // The index keeps ids unique and valid whatever characters the key holds.
+    return `${this.captionId}-list-${this.columns().indexOf(col)}`;
   }
   protected readonly sortState = signal<SortState>({ key: '', direction: null });
 

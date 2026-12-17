@@ -299,6 +299,17 @@ describe('combobox cells (free text with suggestions)', () => {
     );
   });
 
+  it('a column key with spaces or dots still gets a working suggestion list', async () => {
+    const odd: TableColumn[] = [{ ...CB[0]!, key: 'contact channel.v2' }];
+    await renderComponent(Table, {
+      inputs: { columns: odd, rows: [{ 'contact channel.v2': 'sms' }] },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Channel: sms' }));
+    const id = screen.getByRole('combobox', { name: 'Edit Channel' }).getAttribute('list')!;
+    expect(id).toMatch(/^[\w-]+$/);
+    expect(document.getElementById(id)).not.toBeNull();
+  });
+
   it('search and filter treat it as text', () => {
     expect(filterRows(CB_ROWS, CB, 'pho', {})).toEqual(CB_ROWS);
     expect(filterRows(CB_ROWS, CB, '', { channel: 'zzz' })).toEqual([]);

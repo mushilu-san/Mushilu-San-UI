@@ -296,7 +296,7 @@
                     @if (col.type === 'combobox') {
                       <datalist [id]="listId(col)">
                         @for (o of col.options; track o.value) {
-                          <option [value]="o.value">{{ o.label }}</option>
+                          <option [value]="o.value"></option>
                         }
                       </datalist>
                     }
