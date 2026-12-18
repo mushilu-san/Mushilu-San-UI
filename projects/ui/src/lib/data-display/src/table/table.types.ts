@@ -26,8 +26,12 @@ export interface TableColumn {
   editable?: boolean;
   /** Choices for a `select` column (also its filter and labels), or suggestions for a `combobox` column. */
   options?: readonly TableOption[];
-  /** Adds a filter control for this column under the header. */
+  /** Adds a filter control for this column (under the header, or in the filter panel with `filterMode="popover"`). */
   filterable?: boolean;
+  /** Column width, any CSS length (for example `8rem`). The remaining columns share the rest. */
+  width?: string;
+  /** Horizontal alignment of the header and cells. Default `start`. */
+  align?: 'start' | 'center';
 }
 
 /** Column key → filter text (or the chosen option value for `select`/`checkbox` columns). */
@@ -65,6 +69,8 @@ export interface TableLabels {
   /** Name of the row-actions column header (screen readers only). */
   actions: string;
   addRow: string;
+  /** Name of the button that opens the filter panel (`filterMode="popover"`). */
+  filters: string;
 }
 
 export const DEFAULT_TABLE_LABELS: TableLabels = {
@@ -88,4 +94,5 @@ export const DEFAULT_TABLE_LABELS: TableLabels = {
   unchecked: 'No',
   actions: 'Actions',
   addRow: 'Add row',
+  filters: 'Filters',
 };

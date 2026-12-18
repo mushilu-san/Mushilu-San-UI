@@ -83,6 +83,8 @@ export class TableRowActions {
     // Prefer aria-labelledby (visible caption) when present; fall back to label.
     '[attr.aria-labelledby]': 'caption() ? captionId : null',
     '[attr.aria-label]': 'caption() ? null : "Data table"',
+    '(document:click)': 'onDocClick($event)',
+    '(keydown.escape)': 'closeFilterPanel(true)',
   },
 })
 export class Table {
@@ -120,9 +122,19 @@ export class Table {
   /** Shows a search box above the table. Two-way bindable with `[(search)]`. */
   searchable = input(false, { transform: booleanAttribute });
   search = model('');
+  /**
+   * Keys of the columns the search looks at (even hidden ones). Default: every shown column.
+   * Use it when only some columns, for example a name, should match.
+   */
+  searchColumns = input<readonly string[] | undefined>(undefined);
   /** Column filters (filterable columns). Two-way bindable with `[(filters)]`. */
   filters = model<TableFilters>({});
   /** Applies `search` and `filters` in the browser. Leave off to filter on the server. */
+  /**
+   * Where column filters live. `row` (default): a filter row under the header.
+   * `popover`: a filter button in the toolbar opens a panel with the same controls (no extra row).
+   */
+  filterMode = input<'row' | 'popover'>('row');
   clientFilter = input(false, { transform: booleanAttribute });
   /** Rows per page. 0 shows all rows. Pages are computed in the browser. */
   pageSize = input(0, { transform: numberAttribute });
@@ -315,7 +327,49 @@ export class Table {
     this.page.set(1);
   }
 
-  protected readonly hasFilterRow = computed(() => this.visibleColumns().some((c) => c.filterable));
+  protected readonly hasFilterRow = computed(
+    () => this.filterMode() === 'row' && this.visibleColumns().some((c) => c.filterable),
+  );
+
+  // ---------- filter panel (filterMode="popover") ----------
+  protected readonly filterableColumns = computed(() => this.columns().filter((c) => c.filterable));
+  protected readonly showFilterButton = computed(
+    () => this.filterMode() === 'popover' && this.filterableColumns().length > 0,
+  );
+  protected readonly activeFilterCount = computed(
+    () => this.filterableColumns().filter((c) => (this.filters()[c.key] ?? '') !== '').length,
+  );
+  protected readonly filterPanel = signal(false);
+  protected readonly filterPanelId = `${this.captionId}-filters`;
+  private readonly filterBtn = viewChild<ElementRef<HTMLElement>>('filterBtn');
+  private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  protected toggleFilterPanel(): void {
+    this.filterPanel.update((v) => !v);
+  }
+
+  /** Escape closes the panel and returns focus to the button that opened it. */
+  protected closeFilterPanel(returnFocus: boolean): void {
+    if (!this.filterPanel()) return;
+    this.filterPanel.set(false);
+    if (returnFocus) this.filterBtn()?.nativeElement.focus();
+  }
+
+  protected onDocClick(e: Event): void {
+    if (!this.filterPanel()) return;
+    const el = e.target instanceof Element ? e.target : null;
+    if (
+      !el ||
+      !this.hostEl.nativeElement.contains(el) ||
+      !el.closest('.mui-table__filter-panel, .mui-table__filter-btn')
+    )
+      this.filterPanel.set(false);
+  }
+
+  private readonly searchCols = computed(() => {
+    const keys = this.searchColumns();
+    return keys ? this.columns().filter((c) => keys.includes(c.key)) : this.visibleColumns();
+  });
 
   // ---------- paging ----------
   protected readonly filteredRows = computed<readonly Row[]>(() =>
@@ -324,7 +378,7 @@ export class Table {
         filterRows(
           filterRows(
             this.rows(),
-            this.visibleColumns(),
+            this.searchCols(),
             this.search(),
             {},
             this.t().checked,

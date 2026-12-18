@@ -352,3 +352,79 @@
   outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
   outline-offset: var(--mui-focus-ring-offset);
 }
+
+/* ----------------------------------------------------------------
+   Column alignment, filter button and panel (filterMode="popover")
+   ---------------------------------------------------------------- */
+.mui-table__th--center,
+.mui-table__td--center {
+  text-align: center;
+}
+
+.mui-table__toolbar {
+  position: relative;
+}
+
+.mui-table__filter-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--mui-touch-target);
+  min-height: var(--mui-touch-target);
+  border: 1px solid var(--mui-color-border);
+  border-radius: var(--mui-radius-sm);
+  background-color: var(--mui-color-surface);
+  color: var(--mui-color-text);
+  cursor: pointer;
+}
+
+.mui-table__filter-btn[aria-expanded='true'] {
+  background-color: var(--mui-color-surface-raised);
+}
+
+.mui-table__filter-btn:focus-visible {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: var(--mui-focus-ring-offset);
+}
+
+.mui-table__filter-count {
+  position: absolute;
+  inset-block-start: calc(var(--mui-space-1) * -1);
+  inset-inline-end: calc(var(--mui-space-1) * -1);
+  min-width: 1.25rem;
+  padding: 0 var(--mui-space-1);
+  border-radius: 999px;
+  background-color: var(--mui-color-primary);
+  color: var(--mui-color-primary-text, var(--mui-color-surface));
+  font-size: var(--mui-font-size-xs);
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.mui-table__filter-panel {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: var(--mui-space-4);
+  z-index: 3;
+  display: grid;
+  gap: var(--mui-space-3);
+  width: min(22rem, calc(100% - 2 * var(--mui-space-4)));
+  max-height: 60vh;
+  overflow: auto;
+  padding: var(--mui-space-4);
+  border: 1px solid var(--mui-color-border);
+  border-radius: var(--mui-radius-md);
+  background-color: var(--mui-color-surface);
+  box-shadow: var(--mui-shadow-3);
+}
+
+.mui-table__filter-field {
+  display: grid;
+  gap: var(--mui-space-1);
+}
+
+.mui-table__filter-label {
+  font-size: var(--mui-font-size-sm);
+  color: var(--mui-color-text-muted);
+}

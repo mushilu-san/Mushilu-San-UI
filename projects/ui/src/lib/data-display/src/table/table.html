@@ -1,4 +1,4 @@
-@if (searchable() || chips().length || addable()) {
+@if (searchable() || chips().length || addable() || showFilterButton()) {
   <div class="mui-table__toolbar" part="toolbar">
     @if (searchable()) {
       <input
@@ -10,6 +10,58 @@
         [value]="search()"
         (input)="onSearch($any($event.currentTarget).value)"
       />
+    }
+    @if (showFilterButton()) {
+      <button
+        #filterBtn
+        type="button"
+        class="mui-table__filter-btn"
+        part="filter-button"
+        [attr.aria-label]="
+          t().filters + (activeFilterCount() ? ' (' + activeFilterCount() + ')' : '')
+        "
+        [attr.aria-expanded]="filterPanel()"
+        [attr.aria-controls]="filterPanel() ? filterPanelId : null"
+        (click)="toggleFilterPanel()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z"
+          />
+        </svg>
+        @if (activeFilterCount()) {
+          <span class="mui-table__filter-count" aria-hidden="true">{{ activeFilterCount() }}</span>
+        }
+      </button>
+      @if (filterPanel()) {
+        <div
+          class="mui-table__filter-panel"
+          part="filter-panel"
+          role="group"
+          [id]="filterPanelId"
+          [attr.aria-label]="t().filters"
+        >
+          @for (col of filterableColumns(); track col.key) {
+            <div class="mui-table__filter-field">
+              <span class="mui-table__filter-label" aria-hidden="true">{{ col.label }}</span>
+              <ng-container *ngTemplateOutlet="filterCtl; context: { $implicit: col }" />
+            </div>
+          }
+          <button type="button" class="mui-table__link-btn" (click)="clearAllFilters()">
+            {{ t().clearAll }}
+          </button>
+        </div>
+      }
     }
     @if (chips().length) {
       <ul class="mui-table__chips" part="chips" [attr.aria-label]="t().filtersLabel">
@@ -121,7 +173,14 @@
           </th>
         }
         @for (col of visibleColumns(); track col.key) {
-          <th class="mui-table__th" part="th" scope="col" [attr.aria-sort]="ariaSortAttr(col.key)">
+          <th
+            class="mui-table__th"
+            part="th"
+            scope="col"
+            [attr.aria-sort]="ariaSortAttr(col.key)"
+            [style.width]="col.width ?? null"
+            [class.mui-table__th--center]="col.align === 'center'"
+          >
             @if (col.sortable) {
               <button type="button" class="mui-table__sort-btn" part="sort-btn" (click)="sort(col)">
                 <span>{{ col.label }}</span>
@@ -166,37 +225,7 @@
           @for (col of visibleColumns(); track col.key) {
             <td class="mui-table__filter-cell">
               @if (col.filterable) {
-                @if (col.type === 'select' || col.type === 'checkbox') {
-                  <select
-                    class="mui-table__filter"
-                    [attr.aria-label]="t().filterBy + ' ' + col.label"
-                    (change)="setFilter(col.key, $any($event.currentTarget).value)"
-                  >
-                    <option value="" [selected]="!filters()[col.key]">{{ t().allOption }}</option>
-                    @if (col.type === 'select') {
-                      @for (o of col.options; track o.value) {
-                        <option [value]="o.value" [selected]="filters()[col.key] === o.value">
-                          {{ o.label }}
-                        </option>
-                      }
-                    } @else {
-                      <option value="true" [selected]="filters()[col.key] === 'true'">
-                        {{ t().checked }}
-                      </option>
-                      <option value="false" [selected]="filters()[col.key] === 'false'">
-                        {{ t().unchecked }}
-                      </option>
-                    }
-                  </select>
-                } @else {
-                  <input
-                    type="search"
-                    class="mui-table__filter"
-                    [attr.aria-label]="t().filterBy + ' ' + col.label"
-                    [value]="filters()[col.key] ?? ''"
-                    (input)="setFilter(col.key, $any($event.currentTarget).value)"
-                  />
-                }
+                <ng-container *ngTemplateOutlet="filterCtl; context: { $implicit: col }" />
               }
             </td>
           }
@@ -261,7 +290,11 @@
               </td>
             }
             @for (col of visibleColumns(); track col.key) {
-              <td class="mui-table__td" part="td">
+              <td
+                class="mui-table__td"
+                part="td"
+                [class.mui-table__td--center]="col.align === 'center'"
+              >
                 @if (col.type === 'checkbox') {
                   @if (col.editable) {
                     <label class="mui-table__hit">
@@ -393,3 +426,36 @@
     </button>
   </nav>
 }
+<ng-template #filterCtl let-col>
+  @if (col.type === 'select' || col.type === 'checkbox') {
+    <select
+      class="mui-table__filter"
+      [attr.aria-label]="t().filterBy + ' ' + col.label"
+      (change)="setFilter(col.key, $any($event.currentTarget).value)"
+    >
+      <option value="" [selected]="!filters()[col.key]">{{ t().allOption }}</option>
+      @if (col.type === 'select') {
+        @for (o of col.options; track o.value) {
+          <option [value]="o.value" [selected]="filters()[col.key] === o.value">
+            {{ o.label }}
+          </option>
+        }
+      } @else {
+        <option value="true" [selected]="filters()[col.key] === 'true'">
+          {{ t().checked }}
+        </option>
+        <option value="false" [selected]="filters()[col.key] === 'false'">
+          {{ t().unchecked }}
+        </option>
+      }
+    </select>
+  } @else {
+    <input
+      type="search"
+      class="mui-table__filter"
+      [attr.aria-label]="t().filterBy + ' ' + col.label"
+      [value]="filters()[col.key] ?? ''"
+      (input)="setFilter(col.key, $any($event.currentTarget).value)"
+    />
+  }
+</ng-template>
