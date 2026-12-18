@@ -408,8 +408,10 @@
   inset-inline-start: var(--mui-space-4);
   z-index: 3;
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  align-items: start;
   gap: var(--mui-space-3);
-  width: min(22rem, calc(100% - 2 * var(--mui-space-4)));
+  width: min(34rem, calc(100% - 2 * var(--mui-space-4)));
   max-height: 60vh;
   overflow: auto;
   padding: var(--mui-space-4);
@@ -427,4 +429,9 @@
 .mui-table__filter-label {
   font-size: var(--mui-font-size-sm);
   color: var(--mui-color-text-muted);
+}
+
+.mui-table__filter-panel > .mui-table__link-btn {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
