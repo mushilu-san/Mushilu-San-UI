@@ -75,7 +75,7 @@
     "@storybook/addon-docs": "^11.0.7",
     "@storybook/addon-onboarding": "^11.0.7",
     "@storybook/angular": "^11.0.7",
-    "@testing-library/angular": "^19.6.0",
+    "@testing-library/angular": "^19.7.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/user-event": "^14.6.14",
