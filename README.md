@@ -33,6 +33,15 @@ bootstrapApplication(App, {
 });
 ```
 
+To translate built-in text once for the whole app, pass default labels (English stays the default;
+a component's own `labels` input still wins):
+
+```ts
+provideMushiluUi({
+  labels: { table: { searchPlaceholder: 'חיפוש…', previous: 'הקודם', next: 'הבא' } },
+});
+```
+
 Then import components from their group entry point and use them standalone:
 
 ```ts
@@ -49,16 +58,16 @@ export class SaveAction {}
 
 Each group is an independent, tree-shakable bundle with its own size budget.
 
-| Import | Components |
-|--------|-----------|
-| `@mushilu-san/ui/primitives` | Button, Icon, Badge, Spinner, Divider, Avatar |
-| `@mushilu-san/ui/forms` | Input, Select, Checkbox, Radio, Textarea, Toggle, Slider, DatePicker, Calendar, InputOtp, … |
-| `@mushilu-san/ui/layout` | Container, Stack, Grid, Spacer, ScrollArea, Resizable, AspectRatio, Sidebar |
-| `@mushilu-san/ui/navigation` | Breadcrumb, Tabs, Pagination, NavLink, NavigationMenu, Menubar |
-| `@mushilu-san/ui/feedback` | Alert, Progress, Skeleton, Toast, Dialog, AlertDialog, Sheet |
-| `@mushilu-san/ui/data-display` | Card, Table, Accordion, Tooltip, Carousel, Chart, Empty, Typography |
-| `@mushilu-san/ui/mobile` | BottomSheet, FAB, SwipeAction, MobileNav |
-| `@mushilu-san/ui/overlays` | Popover, Dropdown Menu, Context Menu, Hover Card, Command, Combobox |
+| Import                         | Components                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------- |
+| `@mushilu-san/ui/primitives`   | Button, Icon, Badge, Spinner, Divider, Avatar                                               |
+| `@mushilu-san/ui/forms`        | Input, Select, Checkbox, Radio, Textarea, Toggle, Slider, DatePicker, Calendar, InputOtp, … |
+| `@mushilu-san/ui/layout`       | Container, Stack, Grid, Spacer, ScrollArea, Resizable, AspectRatio, Sidebar                 |
+| `@mushilu-san/ui/navigation`   | Breadcrumb, Tabs, Pagination, NavLink, NavigationMenu, Menubar                              |
+| `@mushilu-san/ui/feedback`     | Alert, Progress, Skeleton, Toast, Dialog, AlertDialog, Sheet                                |
+| `@mushilu-san/ui/data-display` | Card, Table, Accordion, Tooltip, Carousel, Chart, Empty, Typography                         |
+| `@mushilu-san/ui/mobile`       | BottomSheet, FAB, SwipeAction, MobileNav                                                    |
+| `@mushilu-san/ui/overlays`     | Popover, Dropdown Menu, Context Menu, Hover Card, Command, Combobox                         |
 
 ## Development
 
