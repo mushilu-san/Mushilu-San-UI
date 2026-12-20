@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  HostListener,
   InjectionToken,
   Injector,
   Signal,
@@ -61,7 +60,12 @@ export const CONTEXT_MENU_CONTEXT = new InjectionToken<ContextMenuContext>('CONT
       deps: [ContextMenu],
     },
   ],
-  host: { '[attr.part]': '"root"' },
+  host: {
+    '(document:pointerdown)': 'onDocumentPointerDown()',
+    '(document:click)': 'onDocumentClick()',
+    '(document:keydown.escape)': 'onEscape()',
+    '[attr.part]': '"root"',
+  },
 })
 export class ContextMenu {
   /** Whether the menu is open. Two-way bindable with `[(open)]`. */
@@ -118,7 +122,6 @@ export class ContextMenu {
    * openAt()/the contextmenu handler — by the time 'contextmenu' fires, the
    * browser's mousedown default action has already blurred the prior element.
    */
-  @HostListener('document:pointerdown')
   protected onDocumentPointerDown(): void {
     if (!this.open()) {
       this._restoreFocusEl = this.doc.activeElement as HTMLElement | null;
@@ -142,12 +145,10 @@ export class ContextMenu {
     }
   }
 
-  @HostListener('document:click')
   protected onDocumentClick(): void {
     if (this.open()) this.close();
   }
 
-  @HostListener('document:keydown.escape')
   protected onEscape(): void {
     if (this.open()) {
       this.close();

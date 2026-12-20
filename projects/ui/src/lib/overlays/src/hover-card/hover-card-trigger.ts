@@ -1,4 +1,4 @@
-import { Directive, HostListener, inject } from '@angular/core';
+import { Directive, inject } from '@angular/core';
 import { HOVER_CARD_CONTEXT } from './hover-card';
 
 /**
@@ -8,21 +8,27 @@ import { HOVER_CARD_CONTEXT } from './hover-card';
 @Directive({
   selector: '[muiHoverCardTrigger]',
   standalone: true,
-  host: { '[attr.part]': '"trigger"' },
+  host: {
+    '(mouseenter)': 'onMouseEnter()',
+    '(mouseleave)': 'onMouseLeave()',
+    '(focus)': 'onFocus()',
+    '(blur)': 'onBlur()',
+    '[attr.part]': '"trigger"',
+  },
 })
 export class HoverCardTrigger {
   private readonly ctx = inject(HOVER_CARD_CONTEXT);
 
-  @HostListener('mouseenter') onMouseEnter(): void {
+  onMouseEnter(): void {
     this.ctx.scheduleOpen();
   }
-  @HostListener('mouseleave') onMouseLeave(): void {
+  onMouseLeave(): void {
     this.ctx.scheduleClose();
   }
-  @HostListener('focus') onFocus(): void {
+  onFocus(): void {
     this.ctx.scheduleOpen();
   }
-  @HostListener('blur') onBlur(): void {
+  onBlur(): void {
     this.ctx.scheduleClose();
   }
 }

@@ -87,10 +87,13 @@ describe('parseLocaleNumber (H-B-867f88)', () => {
 describe('NumberInput attribute limits (H-T-ee565b)', () => {
   it('coerces string min/max attributes to numbers', async () => {
     const control = new FormControl<number | null>(5);
-    await renderTemplate('<mui-number-input label="Q" min="0" max="10" [formControl]="control" />', {
-      imports: [NumberInput, ReactiveFormsModule],
-      componentProperties: { control },
-    });
+    await renderTemplate(
+      '<mui-number-input label="Q" min="0" max="10" [formControl]="control" />',
+      {
+        imports: [NumberInput, ReactiveFormsModule],
+        componentProperties: { control },
+      },
+    );
     const input = screen.getByRole('spinbutton');
     await userEvent.clear(input);
     await userEvent.type(input, '99');

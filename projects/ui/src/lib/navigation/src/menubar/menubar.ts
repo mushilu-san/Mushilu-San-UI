@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  HostListener,
   Signal,
   ViewEncapsulation,
   forwardRef,
@@ -23,6 +22,7 @@ import { MENUBAR_CONTEXT, MenubarContext } from './menubar-context';
   encapsulation: ViewEncapsulation.Emulated,
   providers: [{ provide: MENUBAR_CONTEXT, useExisting: forwardRef(() => Menubar) }],
   host: {
+    '(document:click)': 'onDocumentClick($event)',
     role: 'menubar',
     '[attr.aria-label]': 'label()',
     '[attr.part]': '"root"',
@@ -87,7 +87,6 @@ export class Menubar implements MenubarContext {
     }
   }
 
-  @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: MouseEvent): void {
     if (!this.el.nativeElement.contains(event.target as Node)) {
       this._openId.set(null);

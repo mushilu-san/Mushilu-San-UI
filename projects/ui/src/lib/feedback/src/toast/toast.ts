@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   OnDestroy,
   ViewEncapsulation,
   input,
@@ -21,6 +20,7 @@ import type { ToastVariant } from './toast.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
   host: {
+    '(keydown.escape)': 'onEscape()',
     '[attr.data-variant]': 'variant()',
     '[attr.part]': '"root"',
     // Pause the auto-dismiss timer while the user is reading or interacting.
@@ -69,7 +69,6 @@ export class Toast implements OnDestroy {
     this.dismissed.emit();
   }
 
-  @HostListener('keydown.escape')
   protected onEscape(): void {
     this.dismiss();
   }

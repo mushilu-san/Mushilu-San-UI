@@ -13,7 +13,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { createDrag, injectLabels, resolveDirection, type Direction, type DragSession } from '@mushilu-san/ui';
+import {
+  createDrag,
+  injectLabels,
+  resolveDirection,
+  type Direction,
+  type DragSession,
+} from '@mushilu-san/ui';
 import type { SwipeActionColor, SwipeActionItem, SwipeSide } from './swipe-action.types';
 
 const REVEAL_THRESHOLD = 72; // px before actions snap fully open

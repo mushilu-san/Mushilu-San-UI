@@ -4,7 +4,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  HostListener,
   InjectionToken,
   Injector,
   Signal,
@@ -71,6 +70,7 @@ export const COMBOBOX_CONTEXT = new InjectionToken<ComboboxContext>('COMBOBOX_CO
     },
   ],
   host: {
+    '(document:click)': 'onDocumentClick($event)',
     '[attr.part]': '"root"',
     style: 'position:relative;display:inline-block;',
   },
@@ -117,7 +117,7 @@ export class Combobox {
   constructor() {
     // H-E-93d6a6: the panel's own `(keydown)="$event.stopPropagation()"` (see
     // combobox.html) halts bubbling before it ever reaches a bubble-phase
-    // `document:keydown.escape` HostListener, so Escape pressed inside the panel/search
+    // `document:keydown.escape` so Escape pressed inside the panel/search
     // input would never be observed here. A capture-phase listener runs on the way
     // *down* to the target, before that stopPropagation() call (which only takes effect
     // during the later bubble phase) and before the search input's own local
@@ -165,7 +165,6 @@ export class Combobox {
     this.closed.emit();
   }
 
-  @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: MouseEvent): void {
     const target = event.target;
     if (!(target instanceof Node)) return;

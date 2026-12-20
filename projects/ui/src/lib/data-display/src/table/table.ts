@@ -197,7 +197,9 @@ export class Table {
   }));
   private readonly injector = inject(Injector);
   private commitTimer: ReturnType<typeof setTimeout> | undefined;
-  private readonly clearCommitTimer = inject(DestroyRef).onDestroy(() => clearTimeout(this.commitTimer));
+  private readonly clearCommitTimer = inject(DestroyRef).onDestroy(() =>
+    clearTimeout(this.commitTimer),
+  );
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly editorRef = viewChild<ElementRef<HTMLElement>>('editor');
 

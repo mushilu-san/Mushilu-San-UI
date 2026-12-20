@@ -4,7 +4,6 @@ import {
   afterNextRender,
   Component,
   ElementRef,
-  HostListener,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -43,6 +42,8 @@ function norm(d: Date): Date {
     },
   ],
   host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(keydown.escape)': 'onEscape()',
     '[attr.data-open]': 'isOpen() ? "" : null',
     '[attr.data-disabled]': 'isDisabled() || null',
     '[attr.part]': '"root"',
@@ -111,7 +112,6 @@ export class DatePicker implements ControlValueAccessor {
     this.focusAfterRender('.dp-trigger');
   }
 
-  @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: MouseEvent): void {
     if (!this.isOpen()) return;
     if (!(this.el.nativeElement as HTMLElement).contains(event.target as Node)) {
@@ -119,7 +119,6 @@ export class DatePicker implements ControlValueAccessor {
     }
   }
 
-  @HostListener('keydown.escape')
   protected onEscape(): void {
     if (!this.isOpen()) return;
     this.close();

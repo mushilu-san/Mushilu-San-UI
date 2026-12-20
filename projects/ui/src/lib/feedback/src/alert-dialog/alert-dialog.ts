@@ -82,7 +82,9 @@ export class AlertDialog {
         }
         this.unlock = lockScroll(this.doc);
         // Focus cancel button (safe default for destructive confirmations)
-        afterNextRender(() => this.cancelRef()?.nativeElement?.focus(), { injector: this.injector });
+        afterNextRender(() => this.cancelRef()?.nativeElement?.focus(), {
+          injector: this.injector,
+        });
       } else if (!isOpen && this.wasOpen) {
         try {
           el.close();

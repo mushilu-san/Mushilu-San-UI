@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -34,6 +33,8 @@ let fabUid = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
   host: {
+    '(keydown.enter)': 'handleKeyActivation($event)',
+    '(keydown.space)': 'handleKeyActivation($event)',
     '[attr.data-variant]': 'variant()',
     '[attr.data-size]': 'size()',
     '[attr.data-extended]': 'extended() ? "" : null',
@@ -60,8 +61,6 @@ export class Fab {
   protected readonly uid = fabUid++;
   protected readonly isInteractive = computed(() => !this.disabled() && !this.loading());
 
-  @HostListener('keydown.enter', ['$event'])
-  @HostListener('keydown.space', ['$event'])
   protected handleKeyActivation(event: Event): void {
     if (!this.isInteractive()) {
       event.preventDefault();

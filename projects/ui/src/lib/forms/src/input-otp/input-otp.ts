@@ -53,7 +53,9 @@ export class InputOtp implements ControlValueAccessor {
   private readonly document = inject(DOCUMENT);
   private selectTimer: ReturnType<typeof setTimeout> | undefined;
 
-  private readonly clearSelectTimer = inject(DestroyRef).onDestroy(() => clearTimeout(this.selectTimer));
+  private readonly clearSelectTimer = inject(DestroyRef).onDestroy(() =>
+    clearTimeout(this.selectTimer),
+  );
   private readonly _cva = useCva<string>(this.disabled);
   protected readonly isDisabled = this._cva.isDisabled;
 

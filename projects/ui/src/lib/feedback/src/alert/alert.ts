@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -19,6 +18,7 @@ import type { AlertVariant } from './alert.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
   host: {
+    '(keydown.escape)': 'onEscape()',
     // danger/warning interrupt (assertive); info/success announce politely.
     '[attr.role]': 'assertive() ? "alert" : "status"',
     '[attr.aria-live]': 'assertive() ? "assertive" : "polite"',
@@ -50,7 +50,6 @@ export class Alert {
     this.dismissed.emit();
   }
 
-  @HostListener('keydown.escape')
   protected onEscape(): void {
     if (this.dismissible()) {
       this.dismiss();
