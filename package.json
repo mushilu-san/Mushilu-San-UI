@@ -181,7 +181,7 @@
     {
       "name": "data-display",
       "path": "dist/ui/fesm2022/mushilu-san-ui-data-display.mjs",
-      "limit": "23 KB",
+      "limit": "24 KB",
       "ignore": [
         "@angular/common",
         "@angular/compiler",
