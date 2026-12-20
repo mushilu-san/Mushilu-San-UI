@@ -334,3 +334,60 @@ describe('Calendar month-end navigation', () => {
     expect(document.querySelectorAll('.cal-day[tabindex="0"]').length).toBe(1);
   });
 });
+
+describe('Calendar locale + range (H-B-87444b, H-B-44d75d, H-A-28b43b)', () => {
+  const headers = () =>
+    Array.from(document.querySelectorAll('[role="columnheader"]')).map((e) =>
+      (e.textContent ?? '').trim(),
+    );
+
+  it('H-B-87444b: Hebrew weekday headers are all distinct', async () => {
+    await renderComponent(Calendar, { inputs: { locale: 'he-IL' } });
+    expect(new Set(headers()).size).toBe(7);
+  });
+
+  it('H-B-87444b: Arabic weekday headers are all distinct', async () => {
+    await renderComponent(Calendar, { inputs: { locale: 'ar-EG' } });
+    expect(new Set(headers()).size).toBe(7);
+  });
+
+  it('H-B-44d75d: firstDayOfWeek=1 starts the grid on Monday', async () => {
+    await renderComponent(Calendar, { inputs: { locale: 'en-US', firstDayOfWeek: 1 } });
+    expect(headers()[0]).toMatch(/^Mo/);
+    expect(headers()[6]).toMatch(/^Su/);
+  });
+
+  it('H-B-44d75d: locale decides the default week start (de-DE → Monday)', async () => {
+    await renderComponent(Calendar, { inputs: { locale: 'de-DE' } });
+    expect(headers()[0]).toMatch(/^Mo/);
+  });
+
+  it('H-A-28b43b: tab stop is inside the allowed range when today is out of range', async () => {
+    const min = new Date(2001, 4, 10);
+    const max = new Date(2001, 4, 20);
+    await renderComponent(Calendar, { inputs: { minDate: min, maxDate: max } });
+    const stop = document.querySelector<HTMLElement>('.cal-day[tabindex="0"]');
+    expect(stop?.getAttribute('aria-disabled')).toBeNull();
+    expect(stop?.textContent?.trim()).toBe('20'); // today is after maxDate → nearest allowed day
+  });
+
+  it('H-A-28b43b: keyboard navigation cannot move past maxDate', async () => {
+    const max = new Date(2001, 4, 20);
+    await renderComponent(Calendar, {
+      inputs: { value: new Date(2001, 4, 20), minDate: new Date(2001, 4, 1), maxDate: max },
+    });
+    const stop = document.querySelector<HTMLElement>('.cal-day[tabindex="0"]');
+    fireEvent.keyDown(stop as HTMLElement, { key: 'ArrowRight' });
+    fireEvent.keyDown(stop as HTMLElement, { key: 'PageDown' });
+    const after = document.querySelector<HTMLElement>('.cal-day[tabindex="0"]');
+    expect(after?.textContent?.trim()).toBe('20');
+  });
+
+  it('H-A-28b43b: next-month button is inert when the next month is out of range', async () => {
+    await renderComponent(Calendar, {
+      inputs: { value: new Date(2001, 4, 15), maxDate: new Date(2001, 4, 31) },
+    });
+    const next = screen.getByRole('button', { name: /next month/i });
+    expect(next.getAttribute('aria-disabled')).toBe('true');
+  });
+});

@@ -6,7 +6,7 @@
       type="button"
       part="prev-btn"
       [attr.aria-label]="'Previous month, ' + prevMonthLabel()"
-      [attr.aria-disabled]="isDisabled() || null"
+      [attr.aria-disabled]="isDisabled() || prevBlocked() || null"
       [attr.tabindex]="isDisabled() ? -1 : 0"
       (click)="prevMonth()"
     >
@@ -35,7 +35,7 @@
       type="button"
       part="next-btn"
       [attr.aria-label]="'Next month, ' + nextMonthLabel()"
-      [attr.aria-disabled]="isDisabled() || null"
+      [attr.aria-disabled]="isDisabled() || nextBlocked() || null"
       [attr.tabindex]="isDisabled() ? -1 : 0"
       (click)="nextMonth()"
     >

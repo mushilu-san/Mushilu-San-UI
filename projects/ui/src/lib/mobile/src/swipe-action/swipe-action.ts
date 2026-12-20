@@ -128,6 +128,7 @@ export class SwipeAction implements OnInit, OnDestroy {
     this._drag = createDrag(this.doc, {
       onMove: (ev) => this._onPointerMove(ev),
       onEnd: (ev) => this._onPointerUp(ev),
+      onCancel: (ev) => this.onPointerCancel(ev),
     });
   }
 

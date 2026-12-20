@@ -130,6 +130,10 @@ export class ResizablePanelGroup implements ResizableGroupContext, OnDestroy {
       onEnd: () => {
         this._dragState = null;
       },
+      // H-C-533996: a cancelled gesture (e.g. touch scroll took over) must not leave a stuck drag.
+      onCancel: () => {
+        this._dragState = null;
+      },
     });
   }
 

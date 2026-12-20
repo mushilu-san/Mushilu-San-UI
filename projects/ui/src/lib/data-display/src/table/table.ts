@@ -129,7 +129,12 @@ export class Table {
   /** Current page, from 1. Two-way bindable with `[(page)]`. */
   page = model(1);
   /** Total rows when you page on the server. Leave unset for browser paging. */
-  totalRows = input<number | undefined>(undefined);
+  totalRows = input<number | undefined, unknown>(undefined, {
+    transform: (v: unknown): number | undefined =>
+      v === undefined || v === null || v === '' || !Number.isFinite(Number(v))
+        ? undefined
+        : Number(v),
+  });
   /** Shows an add-row button in the toolbar. Handle `rowAdd` and pass the new row back in `rows`. */
   addable = input(false, { transform: booleanAttribute });
   /** Text overrides (for translation). Missing keys keep the English default. */

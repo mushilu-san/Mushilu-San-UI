@@ -13,6 +13,49 @@ import {
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import { useCva } from '@mushilu-san/ui';
 
+/** Attribute-friendly number transform: `min="0"` → 0; blank/invalid → `null` (no limit). */
+function toNumberOrNull(v: unknown): number | null {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Parses user-typed text in the given locale: localized digits (Arabic-Indic, Persian, …), group
+ * separators and decimal mark. Rejects hex/binary/exponent forms that `Number()` would accept.
+ * Returns `null` when the text is not (yet) a plain decimal number.
+ */
+export function parseLocaleNumber(text: string, locale: string): number | null {
+  let group = ',';
+  let decimal = '.';
+  let minus = '-';
+  const digits = new Map<string, string>();
+  try {
+    for (const p of new Intl.NumberFormat(locale).formatToParts(-11111.5)) {
+      if (p.type === 'group') group = p.value;
+      else if (p.type === 'decimal') decimal = p.value;
+      else if (p.type === 'minusSign') minus = p.value;
+    }
+    const plain = new Intl.NumberFormat(locale, { useGrouping: false });
+    for (let d = 0; d <= 9; d++) digits.set(plain.format(d), String(d));
+  } catch {
+    // Unknown locale: fall back to en-US-style parsing.
+  }
+  let out = '';
+  for (const ch of text.trim().replace(/[\u200e\u200f\u061c]/g, '')) {
+    const mapped = digits.get(ch);
+    if (mapped !== undefined) out += mapped;
+    else if (ch === decimal) out += '.';
+    else if (/[\s\u00a0\u202f']/.test(ch) || ch === group) continue;
+    else if (ch === minus || ch === '-' || ch === '\u2212') out += '-';
+    else if (ch === '+' || ch === '.') out += ch;
+    else return null;
+  }
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(out)) return null;
+  const n = Number(out);
+  return Number.isFinite(n) ? n : null;
+}
+
 /** NumberInput — numeric spinbutton with stepper buttons, limits and locale formatting. */
 @Component({
   selector: 'mui-number-input',
@@ -75,9 +118,9 @@ export class NumberInput implements ControlValueAccessor {
   /** Accessible name of the field. */
   label = input.required<string>();
   /** Smallest allowed number. */
-  min = input<number | null>(null);
+  min = input<number | null, unknown>(null, { transform: toNumberOrNull });
   /** Largest allowed number. */
-  max = input<number | null>(null);
+  max = input<number | null, unknown>(null, { transform: toNumberOrNull });
   /** Amount added or removed per step. */
   step = input(1, { transform: numberAttribute });
   /** BCP 47 locale for formatting. */
@@ -131,10 +174,12 @@ export class NumberInput implements ControlValueAccessor {
     if (this.isDisabled()) return;
     const text = (event.currentTarget as HTMLInputElement).value;
     this.raw.set(text);
-    const cleaned = text.trim().replace(this.decimal(), '.');
-    const parsed = Number(cleaned);
-    if (!cleaned) this.commit(null);
-    else if (Number.isFinite(parsed)) this.commit(parsed);
+    if (!text.trim()) {
+      this.commit(null);
+      return;
+    }
+    const parsed = parseLocaleNumber(text, this.locale());
+    if (parsed !== null) this.commit(parsed);
   }
 
   protected onBlur(): void {

@@ -62,6 +62,8 @@ export class CarouselContent implements OnInit, OnDestroy {
         if (towardNext) this.ctx.next();
         else this.ctx.prev();
       },
+      // H-C-875fe1: a cancelled gesture (browser took over for scrolling) must not change slide.
+      onCancel: () => undefined,
     });
   }
 
