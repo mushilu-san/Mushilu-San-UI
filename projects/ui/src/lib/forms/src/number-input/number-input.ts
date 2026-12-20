@@ -11,7 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import { useCva } from '@mushilu-san/ui';
+import { injectLabels, useCva } from '@mushilu-san/ui';
 
 /** Attribute-friendly number transform: `min="0"` → 0; blank/invalid → `null` (no limit). */
 function toNumberOrNull(v: unknown): number | null {
@@ -66,7 +66,7 @@ export function parseLocaleNumber(text: string, locale: string): number | null {
       class="step"
       part="decrement"
       tabindex="-1"
-      [attr.aria-label]="'Decrease ' + label()"
+      [attr.aria-label]="l('decrease', label())"
       [attr.aria-disabled]="isDisabled() || atMin() || null"
       (click)="stepBy(-1)"
     >
@@ -97,7 +97,7 @@ export function parseLocaleNumber(text: string, locale: string): number | null {
       class="step"
       part="increment"
       tabindex="-1"
-      [attr.aria-label]="'Increase ' + label()"
+      [attr.aria-label]="l('increase', label())"
       [attr.aria-disabled]="isDisabled() || atMax() || null"
       (click)="stepBy(1)"
     >
@@ -113,6 +113,7 @@ export function parseLocaleNumber(text: string, locale: string): number | null {
   host: { '[attr.part]': '"root"', '[attr.data-disabled]': 'isDisabled() || null' },
 })
 export class NumberInput implements ControlValueAccessor {
+  protected readonly l = injectLabels();
   /** Current number, or `null` when empty. Two-way bindable with `[(value)]`. */
   value = model<number | null>(null);
   /** Accessible name of the field. */

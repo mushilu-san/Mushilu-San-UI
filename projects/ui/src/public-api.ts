@@ -6,6 +6,8 @@
 
 export { provideMushiluUi } from './core/tokens/provider';
 export type { MushiluUiConfig } from './core/tokens/provider';
+export { DEFAULT_LABELS, injectLabels } from './core/tokens/labels';
+export type { MushiluCommonLabels, MushiluLabelKey } from './core/tokens/labels';
 export { createDrag } from './core/drag/create-drag';
 export type { DragCallbacks, DragSession } from './core/drag/create-drag';
 export { lockScroll } from './core/scroll-lock/scroll-lock';

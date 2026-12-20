@@ -14,7 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import { useCva } from '@mushilu-san/ui';
+import { injectLabels, useCva } from '@mushilu-san/ui';
 import type { MultiSelectOption } from './multi-select.types';
 
 let nextId = 0;
@@ -45,6 +45,7 @@ interface Row extends MultiSelectOption {
   },
 })
 export class MultiSelect implements ControlValueAccessor {
+  protected readonly l = injectLabels();
   /** Choices shown in the list. */
   options = input<readonly MultiSelectOption[]>([]);
   /** Selected values. Two-way bindable with `[(value)]`. */
@@ -171,7 +172,8 @@ export class MultiSelect implements ControlValueAccessor {
           return;
         }
         const step = event.key === 'ArrowDown' ? 1 : -1;
-        this.activeIndex.update((i) => (count ? (i + step + count) % count : 0));
+        // H-C-afbf26: clamp at the ends, like Combobox and Tree (listbox family policy: no wrap).
+        this.activeIndex.update((i) => (count ? Math.max(0, Math.min(count - 1, i + step)) : 0));
         this.scrollActive();
         break;
       }

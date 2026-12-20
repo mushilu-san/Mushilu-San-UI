@@ -16,7 +16,7 @@ import {
   signal,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import { useCva } from '@mushilu-san/ui';
+import { injectLabels, useCva } from '@mushilu-san/ui';
 import { Calendar } from '../calendar/calendar';
 
 let nextId = 0;
@@ -49,6 +49,7 @@ function norm(d: Date): Date {
   },
 })
 export class DatePicker implements ControlValueAccessor {
+  protected readonly l = injectLabels();
   /** Text shown in the trigger when no date is chosen. Default `Pick a date`. */
   placeholder = input('Pick a date');
   /** Earliest selectable date. Days before it are disabled. */

@@ -88,4 +88,11 @@ describe('MultiSelect', () => {
     expect(control.value).toEqual(['il']);
     expect(input).toHaveAttribute('aria-disabled', 'true');
   });
+
+  it('H-C-afbf26: ArrowUp at the first option clamps instead of wrapping', async () => {
+    const { control, input, user } = await setup();
+    input.focus();
+    await user.keyboard('{ArrowDown}{ArrowUp}{ArrowUp}{Enter}');
+    expect(control.value).toEqual(['il']);
+  });
 });

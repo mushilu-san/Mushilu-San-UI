@@ -15,7 +15,7 @@ import {
   runInInjectionContext,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import { resolveDirection, useCva } from '@mushilu-san/ui';
+import { injectLabels, resolveDirection, useCva } from '@mushilu-san/ui';
 
 let nextId = 0;
 
@@ -60,6 +60,7 @@ interface CalDay {
   host: { '[attr.part]': '"root"' },
 })
 export class Calendar implements ControlValueAccessor {
+  protected readonly l = injectLabels();
   /** Earliest selectable date. Days before it are disabled. */
   minDate = input<Date | null>(null);
   /** Latest selectable date. Days after it are disabled. */

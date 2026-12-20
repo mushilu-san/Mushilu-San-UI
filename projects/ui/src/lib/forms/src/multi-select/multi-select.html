@@ -1,6 +1,6 @@
 <div class="control" part="control">
   @if (chips().length) {
-    <ul class="chips" part="chips" [attr.aria-label]="'Selected ' + label()">
+    <ul class="chips" part="chips" [attr.aria-label]="l('selectedItems', label())">
       @for (chip of chips(); track chip.value) {
         <li class="chip" part="chip">
           <span>{{ chip.label }}</span>
@@ -8,7 +8,7 @@
             type="button"
             class="icon-btn"
             part="chip-remove"
-            [attr.aria-label]="'Remove ' + chip.label"
+            [attr.aria-label]="l('remove', chip.label)"
             [attr.aria-disabled]="isDisabled() || null"
             (click)="remove(chip.value)"
           >
@@ -38,7 +38,7 @@
     (keydown)="onKeydown($event)"
   />
   @if (clearable() && value().length && !isDisabled()) {
-    <button type="button" class="icon-btn" part="clear" aria-label="Clear all" (click)="clear()">
+    <button type="button" class="icon-btn" part="clear" [attr.aria-label]="l('clearAll')" (click)="clear()">
       <span aria-hidden="true">×</span>
     </button>
   }

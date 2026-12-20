@@ -17,7 +17,7 @@ import {
   signal,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import { resolveDirection, useCva } from '@mushilu-san/ui';
+import { injectLabels, resolveDirection, useCva } from '@mushilu-san/ui';
 
 @Component({
   selector: 'mui-input-otp',
@@ -39,6 +39,7 @@ import { resolveDirection, useCva } from '@mushilu-san/ui';
   },
 })
 export class InputOtp implements ControlValueAccessor {
+  protected readonly l = injectLabels();
   /** Number of characters, and therefore boxes. Default `6`. */
   length = input(6, { transform: numberAttribute });
   /** Disables every box. */

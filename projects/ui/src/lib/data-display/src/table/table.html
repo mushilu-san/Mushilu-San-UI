@@ -111,7 +111,7 @@
               <input
                 type="checkbox"
                 part="select-all"
-                aria-label="Select all rows"
+                [attr.aria-label]="l('selectAllRows')"
                 [checked]="allSelected()"
                 [indeterminate]="someSelected()"
                 [disabled]="loading() || rows().length === 0"
@@ -240,7 +240,7 @@
                   class="mui-table__hit mui-table__expand"
                   part="expand-btn"
                   [attr.aria-expanded]="isExpanded(row)"
-                  [attr.aria-label]="'Toggle details, row ' + (window().start + $index + 1)"
+                  [attr.aria-label]="l('toggleRowDetails', window().start + $index + 1)"
                   (click)="toggleExpanded(row)"
                 >
                   <span aria-hidden="true">{{ isExpanded(row) ? '−' : '+' }}</span>
@@ -253,7 +253,7 @@
                   <input
                     type="checkbox"
                     part="select-row"
-                    [attr.aria-label]="'Select row ' + (window().start + $index + 1)"
+                    [attr.aria-label]="l('selectRow', window().start + $index + 1)"
                     [checked]="isSelected(row)"
                     (change)="toggleRow(row)"
                   />

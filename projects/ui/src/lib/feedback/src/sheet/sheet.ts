@@ -13,7 +13,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { lockScroll } from '@mushilu-san/ui';
+import { injectLabels, lockScroll } from '@mushilu-san/ui';
 import type { SheetSide, SheetSize } from './sheet.types';
 
 let sheetUid = 0;
@@ -37,6 +37,7 @@ let sheetUid = 0;
   host: { '[attr.part]': '"root"' },
 })
 export class Sheet {
+  protected readonly l = injectLabels();
   /** Whether the sheet is open. Two-way bindable with `[(open)]`. */
   open = model(false);
   /** Edge the sheet slides from: `start`, `end`, `top`, `bottom`, or the physical `left` and `right`. Default `right`. */

@@ -10,6 +10,7 @@ import {
   output,
   untracked,
 } from '@angular/core';
+import { injectLabels } from '@mushilu-san/ui';
 import type { ToastVariant } from './toast.types';
 
 @Component({
@@ -30,6 +31,7 @@ import type { ToastVariant } from './toast.types';
   },
 })
 export class Toast implements OnDestroy {
+  protected readonly l = injectLabels();
   /** Meaning of the toast: `info`, `success`, `warning` or `danger`. Default `info`. */
   variant = input<ToastVariant>('info');
   /** Body text of the toast. */

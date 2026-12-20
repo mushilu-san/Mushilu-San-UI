@@ -33,7 +33,7 @@
         class="mui-swipe-action__kbd-trigger"
         part="kbd-trigger"
         [attr.aria-expanded]="revealedSide() !== null"
-        [attr.aria-label]="'More actions'"
+        [attr.aria-label]="l('moreActions')"
         (click)="revealSide(hasRight() ? 'right' : 'left')"
       >
         <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
@@ -49,7 +49,7 @@
         type="button"
         class="mui-swipe-action__kbd-collapse"
         part="kbd-collapse"
-        aria-label="Close actions"
+        [attr.aria-label]="l('closeActions')"
         (click)="collapse()"
       >
         <svg
@@ -70,7 +70,7 @@
 
 <!-- Accessible action buttons (always in DOM for keyboard/AT users) -->
 @if (actions().length > 0) {
-  <div class="mui-swipe-action__a11y-actions" role="group" aria-label="Row actions">
+  <div class="mui-swipe-action__a11y-actions" role="group" [attr.aria-label]="l('rowActions')">
     @for (action of actions(); track action.key) {
       <button
         type="button"

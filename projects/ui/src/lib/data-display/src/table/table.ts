@@ -21,6 +21,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { injectLabels } from '@mushilu-san/ui';
 import { NgTemplateOutlet } from '@angular/common';
 import { cellText, filterRows, pageCount } from './table-data';
 import {
@@ -87,6 +88,7 @@ export class TableRowActions {
   },
 })
 export class Table {
+  protected readonly l = injectLabels();
   /** Column definitions. */
   columns = input.required<TableColumn[]>();
   /** Row data — each row is a plain record keyed by column key. */

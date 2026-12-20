@@ -8,6 +8,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { injectLabels } from '@mushilu-san/ui';
 import type { AlertVariant } from './alert.types';
 
 @Component({
@@ -27,6 +28,7 @@ import type { AlertVariant } from './alert.types';
   },
 })
 export class Alert {
+  protected readonly l = injectLabels();
   /** Visual + semantic severity. */
   variant = input<AlertVariant>('info');
   /** Optional bold heading rendered above the projected body. */

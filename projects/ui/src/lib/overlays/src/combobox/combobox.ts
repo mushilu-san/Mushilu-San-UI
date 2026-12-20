@@ -20,6 +20,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { injectLabels } from '@mushilu-san/ui';
 
 export interface ComboboxContext {
   readonly open: Signal<boolean>;
@@ -75,6 +76,7 @@ export const COMBOBOX_CONTEXT = new InjectionToken<ComboboxContext>('COMBOBOX_CO
   },
 })
 export class Combobox {
+  protected readonly l = injectLabels();
   /** Value of the chosen item. Two-way bindable with `[(value)]`. */
   value = model('');
   /** Text shown in the trigger when nothing is chosen. Default `Select…`. */

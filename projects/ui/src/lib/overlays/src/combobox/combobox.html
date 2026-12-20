@@ -55,7 +55,7 @@
         (input)="search.set($any($event.target).value)"
         autocomplete="off"
         aria-autocomplete="list"
-        aria-label="Search options"
+        [attr.aria-label]="l('searchOptions')"
         (keydown.escape)="open.set(false)"
       />
     </div>

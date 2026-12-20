@@ -13,7 +13,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { lockScroll } from '@mushilu-san/ui';
+import { injectLabels, lockScroll } from '@mushilu-san/ui';
 import type { BottomSheetSize } from './bottom-sheet.types';
 
 let sheetUid = 0;
@@ -41,6 +41,7 @@ let sheetUid = 0;
   },
 })
 export class BottomSheet {
+  protected readonly l = injectLabels();
   /** Two-way open state. */
   open = model(false);
   /** Optional heading — wires up aria-labelledby when present. */

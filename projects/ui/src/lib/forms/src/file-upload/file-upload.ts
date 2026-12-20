@@ -14,7 +14,7 @@ import {
   signal,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import { useCva } from '@mushilu-san/ui';
+import { injectLabels, useCva } from '@mushilu-san/ui';
 import type { FileRejection } from './file-upload.types';
 
 let nextId = 0;
@@ -55,6 +55,7 @@ function matchesAccept(file: File, accept: string): boolean {
   },
 })
 export class FileUpload implements ControlValueAccessor {
+  protected readonly l = injectLabels();
   /** Chosen files. Two-way bindable with `[(value)]`. */
   value = model<File[]>([]);
   /** Accessible name and visible text of the dropzone. */
