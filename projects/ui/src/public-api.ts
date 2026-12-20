@@ -4,7 +4,7 @@
  * This entry exports only the root provider and cross-cutting tokens.
  */
 
-export { provideMushiluUi } from './core/tokens/provider';
+export { MUSHILU_UI_CONFIG, provideMushiluUi } from './core/tokens/provider';
 export type { MushiluUiConfig } from './core/tokens/provider';
 export { DEFAULT_LABELS, injectLabels } from './core/tokens/labels';
 export type { MushiluCommonLabels, MushiluLabelKey } from './core/tokens/labels';

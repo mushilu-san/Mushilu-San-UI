@@ -3,6 +3,7 @@ import { fireEvent, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { renderComponent, renderTemplate } from '../../../../core/testing';
+import { MUSHILU_UI_CONFIG } from '@mushilu-san/ui';
 import { Table, TableDetail, TableRowActions } from './table';
 import type { TableColumn } from './table.types';
 
@@ -252,6 +253,50 @@ describe('Table features', () => {
     fixture.detectChanges();
     expect(firstCells()).toContain('n100');
     expect(firstCells()).not.toContain('n0');
+  });
+
+  describe('default labels from provideMushiluUi()', () => {
+    const tpl = '<mui-table [columns]="columns" [rows]="rows" searchable [labels]="labels" />';
+
+    it('uses the configured table labels instead of English', async () => {
+      await renderTemplate(tpl, {
+        imports: [Table],
+        componentProperties: { columns: COLUMNS, rows: ROWS, labels: {} },
+        providers: [
+          {
+            provide: MUSHILU_UI_CONFIG,
+            useValue: { labels: { table: { searchPlaceholder: 'חיפוש…' } } },
+          },
+        ],
+      });
+      expect(screen.getByPlaceholderText('חיפוש…')).toBeInTheDocument();
+    });
+
+    it('lets the labels input override the configured default', async () => {
+      await renderTemplate(tpl, {
+        imports: [Table],
+        componentProperties: {
+          columns: COLUMNS,
+          rows: ROWS,
+          labels: { searchPlaceholder: 'Find' },
+        },
+        providers: [
+          {
+            provide: MUSHILU_UI_CONFIG,
+            useValue: { labels: { table: { searchPlaceholder: 'חיפוש…' } } },
+          },
+        ],
+      });
+      expect(screen.getByPlaceholderText('Find')).toBeInTheDocument();
+    });
+
+    it('keeps English without config', async () => {
+      await renderTemplate(tpl, {
+        imports: [Table],
+        componentProperties: { columns: COLUMNS, rows: ROWS, labels: {} },
+      });
+      expect(screen.getByPlaceholderText('Search…')).toBeInTheDocument();
+    });
   });
 });
 

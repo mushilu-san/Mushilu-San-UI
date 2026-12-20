@@ -7,11 +7,14 @@ import { InjectionToken, makeEnvironmentProviders, type EnvironmentProviders } f
  */
 export interface MushiluUiConfig {
   /**
-   * Text overrides for translation. Missing keys keep the English default.
+   * Text overrides for translation. A component's own `labels` input wins over these; missing keys
+   * keep the English default.
    */
   labels?: {
     /** Built-in accessible names shared by many components (see `DEFAULT_LABELS` for keys). */
     common?: MushiluCommonLabels;
+    /** Defaults for `mui-table`; keys are those of `TableLabels`. */
+    table?: Readonly<Record<string, string>>;
   };
 }
 

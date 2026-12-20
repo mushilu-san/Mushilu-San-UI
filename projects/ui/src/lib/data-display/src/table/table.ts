@@ -21,7 +21,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { injectLabels } from '@mushilu-san/ui';
+import { MUSHILU_UI_CONFIG, injectLabels } from '@mushilu-san/ui';
 import { NgTemplateOutlet } from '@angular/common';
 import { buildSearchIndex, cellText, filterRows, pageCount } from './table-data';
 import {
@@ -195,8 +195,10 @@ export class Table {
   private readonly cellTemplates = contentChildren(TableCell);
   protected readonly t = computed<TableLabels>(() => ({
     ...DEFAULT_TABLE_LABELS,
+    ...(this.config.labels?.table as Partial<TableLabels> | undefined),
     ...this.labels(),
   }));
+  private readonly config = inject(MUSHILU_UI_CONFIG);
   private readonly injector = inject(Injector);
   private commitTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly clearCommitTimer = inject(DestroyRef).onDestroy(() =>
