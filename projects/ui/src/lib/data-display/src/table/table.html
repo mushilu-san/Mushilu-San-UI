@@ -225,7 +225,7 @@
             <td [attr.colspan]="columnCount()"></td>
           </tr>
         }
-        @for (row of renderedRows(); track $index) {
+        @for (row of renderedRows(); track trackRow($index, row)) {
           <tr
             class="mui-table__tr"
             part="tr"

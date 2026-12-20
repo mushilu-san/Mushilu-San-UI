@@ -158,6 +158,31 @@ describe('Table features', () => {
     expect(screen.queryByText('Detail Alice')).toBeNull();
   });
 
+  it('H-P-bfbe34: rowKey keeps a row expanded after rows are replaced with fresh objects', async () => {
+    const rows = signal([
+      { id: 1, name: 'Alice', age: 30, role: 'Admin' },
+      { id: 2, name: 'Bob', age: 25, role: 'User' },
+    ]);
+    const { detectChanges } = await renderTemplate(
+      `<mui-table [columns]="cols" [rows]="rows()" rowKey="id">
+         <ng-template muiTableDetail let-row>Detail {{ row.name }}</ng-template>
+       </mui-table>`,
+      { imports: [Table, TableDetail], componentProperties: { cols: COLUMNS, rows } },
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle details, row 1' }));
+    expect(screen.getByText('Detail Alice')).toBeInTheDocument();
+    rows.set(rows().map((r) => ({ ...r }))); // server refresh: same ids, new objects
+    detectChanges();
+    expect(screen.getByText('Detail Alice')).toBeInTheDocument();
+  });
+
+  it('H-P-bfbe34: search uses the cached index and matches case-insensitively', async () => {
+    await render('searchable clientFilter');
+    const box = screen.getByRole('searchbox');
+    await userEvent.type(box, 'bOB');
+    expect(firstCells()).toEqual(['Bob']);
+  });
+
   it('renders a row-actions template in a trailing column with the row as context', async () => {
     const remove = vi.fn();
     await render(

@@ -23,7 +23,7 @@ import {
 } from '@angular/core';
 import { injectLabels } from '@mushilu-san/ui';
 import { NgTemplateOutlet } from '@angular/common';
-import { cellText, filterRows, pageCount } from './table-data';
+import { buildSearchIndex, cellText, filterRows, pageCount } from './table-data';
 import {
   DEFAULT_TABLE_LABELS,
   type SortDirection,
@@ -37,6 +37,9 @@ import {
 let tableUid = 0;
 
 type Row = Readonly<Record<string, unknown>>;
+
+/** Shared collator: constructing one per sort is slow with large tables. */
+const COLLATOR = new Intl.Collator(undefined, { numeric: true });
 
 /** Rows rendered above and below the viewport when virtual scrolling. */
 const OVERSCAN = 4;
@@ -106,6 +109,12 @@ export class Table {
   clientSort = input(false, { transform: booleanAttribute });
   /** Shows a loading row instead of data. */
   loading = input(false, { transform: booleanAttribute });
+  /**
+   * Name of a unique, stable field on each row (e.g. `id`). When set, rendered rows are tracked and
+   * expanded rows are remembered by this key, so sorting/filtering moves DOM rows instead of
+   * re-patching them and replacing `rows` with fresh objects keeps expansion state.
+   */
+  rowKey = input<string | undefined>(undefined);
   /** Text shown when there are no rows. */
   emptyMessage = input('No data');
   /** Adds a menu for showing and hiding columns. */
@@ -329,26 +338,32 @@ export class Table {
   protected readonly hasFilterRow = computed(() => this.visibleColumns().some((c) => c.filterable));
 
   // ---------- paging ----------
-  protected readonly filteredRows = computed<readonly Row[]>(() =>
-    this.clientFilter()
-      ? // Search looks at the shown columns; column filters keep working when their column is hidden.
-        filterRows(
-          filterRows(
-            this.rows(),
-            this.visibleColumns(),
-            this.search(),
-            {},
-            this.t().checked,
-            this.t().unchecked,
-          ),
-          this.columns(),
-          '',
-          this.filters(),
-          this.t().checked,
-          this.t().unchecked,
-        )
-      : this.rows(),
+  /**
+   * One lowercase search string per row (shown columns only), rebuilt only when rows, columns or
+   * labels change — not on every keystroke. Computed lazily: untouched until the user searches.
+   */
+  private readonly searchIndex = computed(() =>
+    buildSearchIndex(this.rows(), this.visibleColumns(), this.t().checked, this.t().unchecked),
   );
+
+  protected readonly filteredRows = computed<readonly Row[]>(() => {
+    if (!this.clientFilter()) return this.rows();
+    // Search looks at the shown columns; column filters keep working when their column is hidden.
+    let rows = this.rows();
+    const needle = this.search().trim().toLocaleLowerCase();
+    if (needle) {
+      const index = this.searchIndex();
+      rows = rows.filter((_, i) => index[i]?.includes(needle));
+    }
+    return filterRows(
+      rows,
+      this.columns(),
+      '',
+      this.filters(),
+      this.t().checked,
+      this.t().unchecked,
+    );
+  });
   protected readonly total = computed(() => this.totalRows() ?? this.filteredRows().length);
   protected readonly pages = computed(() => pageCount(this.total(), this.pageSize()));
   protected readonly currentPage = computed(() => Math.min(Math.max(1, this.page()), this.pages()));
@@ -365,7 +380,18 @@ export class Table {
     this.page.set(Math.min(Math.max(1, p), this.pages()));
   }
 
-  private readonly expanded = signal<ReadonlySet<Row>>(new Set());
+  private readonly expanded = signal<ReadonlySet<unknown>>(new Set());
+
+  private expandKey(row: Row): unknown {
+    const key = this.rowKey();
+    return key === undefined ? row : (row[key] ?? row);
+  }
+
+  /** `@for` track function: row key when `rowKey` is set, else the position. */
+  protected trackRow(index: number, row: Row): unknown {
+    const key = this.rowKey();
+    return key === undefined ? index : (row[key] ?? index);
+  }
   private readonly scrollTop = signal(0);
 
   protected readonly hiddenSet = computed(() => new Set(this.hiddenColumns()));
@@ -387,7 +413,7 @@ export class Table {
     const { key, direction } = this.sortState();
     if (!this.clientSort() || !direction) return rows;
     const sign = direction === 'asc' ? 1 : -1;
-    const collator = new Intl.Collator(undefined, { numeric: true });
+    const collator = COLLATOR;
     // Read each cell once (not once per comparison), then sort the keys.
     const keyed = rows.map((row) => {
       const value = row[key];
@@ -467,12 +493,13 @@ export class Table {
   }
 
   protected isExpanded(row: Row): boolean {
-    return this.expanded().has(row);
+    return this.expanded().has(this.expandKey(row));
   }
 
   protected toggleExpanded(row: Row): void {
     const next = new Set(this.expanded());
-    if (!next.delete(row)) next.add(row);
+    const key = this.expandKey(row);
+    if (!next.delete(key)) next.add(key);
     this.expanded.set(next);
   }
 
