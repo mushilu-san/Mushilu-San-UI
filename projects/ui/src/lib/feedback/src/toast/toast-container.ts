@@ -26,6 +26,7 @@ export type ToastPlacement =
     '[attr.aria-label]': 'label()',
     '[attr.data-placement]': 'placement()',
     '[attr.part]': '"root"',
+    '(document:keydown.escape)': 'onGlobalEscape($event)',
   },
 })
 export class ToastContainer {
@@ -45,6 +46,21 @@ export class ToastContainer {
   protected readonly urgentToasts = computed(() =>
     this.service.toasts().filter((t) => t.variant === 'warning' || t.variant === 'danger'),
   );
+
+  /**
+   * H-B-361498: Escape dismisses the newest toast even when focus is not inside it. It stays out of
+   * the way of anything else that handles Escape: it only acts when nothing consumed the key,
+   * focus is not in a field/widget, and no modal dialog is open.
+   */
+  protected onGlobalEscape(event: Event): void {
+    if (event.defaultPrevented) return;
+    const doc = (event.target as Node | null)?.ownerDocument;
+    const active = doc?.activeElement;
+    if (active && active !== doc.body) return;
+    if (doc?.querySelector('dialog[open]')) return;
+    const newest = this.service.toasts().at(-1);
+    if (newest) this.service.dismiss(newest.id);
+  }
 
   protected dismiss(id: number): void {
     this.service.dismiss(id);
