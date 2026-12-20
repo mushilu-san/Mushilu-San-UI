@@ -126,3 +126,12 @@
   width: 1.25em;
   color: var(--mui-color-primary);
 }
+
+/* Windowed list: options keep a fixed height so scroll maths stays exact. */
+.list--virtual .option {
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

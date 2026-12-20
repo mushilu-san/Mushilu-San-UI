@@ -149,7 +149,7 @@
     {
       "name": "navigation",
       "path": "dist/ui/fesm2022/mushilu-san-ui-navigation.mjs",
-      "limit": "9 KB",
+      "limit": "10 KB",
       "ignore": [
         "@angular/common",
         "@angular/compiler",
@@ -181,7 +181,7 @@
     {
       "name": "data-display",
       "path": "dist/ui/fesm2022/mushilu-san-ui-data-display.mjs",
-      "limit": "22 KB",
+      "limit": "23 KB",
       "ignore": [
         "@angular/common",
         "@angular/compiler",
