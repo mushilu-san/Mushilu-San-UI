@@ -104,4 +104,12 @@ describe('ToastService', () => {
     expect(service.toasts()[0].message).toBe('Toast 1');
     expect(service.toasts()[4].message).toBe('Toast 5');
   });
+
+  it('H-B-361498: over capacity, keeps unseen danger/warning toasts and drops info first', () => {
+    const danger = service.danger('keep me');
+    for (let i = 0; i < 6; i++) service.info(`info ${i}`);
+    const kept = service.toasts();
+    expect(kept.length).toBe(5);
+    expect(kept).toContain(danger);
+  });
 });

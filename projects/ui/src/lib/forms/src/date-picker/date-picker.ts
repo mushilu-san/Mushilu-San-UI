@@ -4,7 +4,6 @@ import {
   afterNextRender,
   Component,
   ElementRef,
-  HostListener,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -16,7 +15,7 @@ import {
   signal,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import { useCva } from '@mushilu-san/ui';
+import { injectLabels, useCva } from '@mushilu-san/ui';
 import { Calendar } from '../calendar/calendar';
 
 let nextId = 0;
@@ -43,12 +42,15 @@ function norm(d: Date): Date {
     },
   ],
   host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(keydown.escape)': 'onEscape()',
     '[attr.data-open]': 'isOpen() ? "" : null',
     '[attr.data-disabled]': 'isDisabled() || null',
     '[attr.part]': '"root"',
   },
 })
 export class DatePicker implements ControlValueAccessor {
+  protected readonly l = injectLabels();
   /** Text shown in the trigger when no date is chosen. Default `Pick a date`. */
   placeholder = input('Pick a date');
   /** Earliest selectable date. Days before it are disabled. */
@@ -110,7 +112,6 @@ export class DatePicker implements ControlValueAccessor {
     this.focusAfterRender('.dp-trigger');
   }
 
-  @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: MouseEvent): void {
     if (!this.isOpen()) return;
     if (!(this.el.nativeElement as HTMLElement).contains(event.target as Node)) {
@@ -118,7 +119,6 @@ export class DatePicker implements ControlValueAccessor {
     }
   }
 
-  @HostListener('keydown.escape')
   protected onEscape(): void {
     if (!this.isOpen()) return;
     this.close();

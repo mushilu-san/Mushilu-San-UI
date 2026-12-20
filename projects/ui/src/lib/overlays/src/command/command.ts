@@ -13,6 +13,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { injectLabels } from '@mushilu-san/ui';
 
 export interface CommandContext {
   readonly search: Signal<string>;
@@ -68,6 +69,7 @@ export const COMMAND_CONTEXT = new InjectionToken<CommandContext>('COMMAND_CONTE
   host: { '[attr.part]': '"root"' },
 })
 export class Command {
+  protected readonly l = injectLabels();
   private readonly doc = inject(DOCUMENT);
 
   /** The current search string — two-way bindable. */

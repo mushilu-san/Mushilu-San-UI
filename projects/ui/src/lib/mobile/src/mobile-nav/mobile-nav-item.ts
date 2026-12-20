@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   ViewEncapsulation,
   computed,
   inject,
@@ -26,6 +25,9 @@ import { MOBILE_NAV_CONTEXT } from './mobile-nav';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
   host: {
+    '(click)': 'select()',
+    '(keydown.enter)': 'onKey($event)',
+    '(keydown.space)': 'onKey($event)',
     '[attr.part]': '"item"',
   },
 })
@@ -46,13 +48,10 @@ export class MobileNavItem {
     return b > 0 ? String(b) : null;
   });
 
-  @HostListener('click')
   protected select(): void {
     this.ctx.setActive(this.value());
   }
 
-  @HostListener('keydown.enter', ['$event'])
-  @HostListener('keydown.space', ['$event'])
   protected onKey(event: Event): void {
     event.preventDefault();
     this.ctx.setActive(this.value());

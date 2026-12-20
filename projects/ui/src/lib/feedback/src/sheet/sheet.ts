@@ -1,15 +1,19 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   booleanAttribute,
   effect,
+  inject,
   input,
   model,
   output,
   viewChild,
 } from '@angular/core';
+import { injectLabels, lockScroll } from '@mushilu-san/ui';
 import type { SheetSide, SheetSize } from './sheet.types';
 
 let sheetUid = 0;
@@ -33,6 +37,7 @@ let sheetUid = 0;
   host: { '[attr.part]': '"root"' },
 })
 export class Sheet {
+  protected readonly l = injectLabels();
   /** Whether the sheet is open. Two-way bindable with `[(open)]`. */
   open = model(false);
   /** Edge the sheet slides from: `start`, `end`, `top`, `bottom`, or the physical `left` and `right`. Default `right`. */
@@ -57,6 +62,9 @@ export class Sheet {
 
   private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('dialog');
   private wasOpen = false;
+  private readonly doc = inject(DOCUMENT);
+  private unlock: (() => void) | null = null;
+  private readonly releaseOnDestroy = inject(DestroyRef).onDestroy(() => this.unlock?.());
 
   constructor() {
     effect(() => {
@@ -66,9 +74,12 @@ export class Sheet {
 
       if (isOpen && !this.wasOpen) {
         this.showNative(el);
+        this.unlock = lockScroll(this.doc);
         this.opened.emit();
       } else if (!isOpen && this.wasOpen) {
         if (el.open) this.closeNative(el);
+        this.unlock?.();
+        this.unlock = null;
         this.closed.emit();
       }
       this.wasOpen = isOpen;

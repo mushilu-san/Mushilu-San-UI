@@ -1,13 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   ViewEncapsulation,
   booleanAttribute,
   computed,
   input,
   output,
 } from '@angular/core';
+import { injectLabels } from '@mushilu-san/ui';
 import type { AlertVariant } from './alert.types';
 
 @Component({
@@ -18,6 +18,7 @@ import type { AlertVariant } from './alert.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
   host: {
+    '(keydown.escape)': 'onEscape()',
     // danger/warning interrupt (assertive); info/success announce politely.
     '[attr.role]': 'assertive() ? "alert" : "status"',
     '[attr.aria-live]': 'assertive() ? "assertive" : "polite"',
@@ -27,6 +28,7 @@ import type { AlertVariant } from './alert.types';
   },
 })
 export class Alert {
+  protected readonly l = injectLabels();
   /** Visual + semantic severity. */
   variant = input<AlertVariant>('info');
   /** Optional bold heading rendered above the projected body. */
@@ -48,7 +50,6 @@ export class Alert {
     this.dismissed.emit();
   }
 
-  @HostListener('keydown.escape')
   protected onEscape(): void {
     if (this.dismissible()) {
       this.dismiss();

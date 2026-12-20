@@ -5,6 +5,7 @@ import {
   ViewEncapsulation,
   model,
 } from '@angular/core';
+import { injectLabels } from '@mushilu-san/ui';
 
 export interface MobileNavContext {
   activeItem: import('@angular/core').Signal<string>;
@@ -27,7 +28,7 @@ export const MOBILE_NAV_CONTEXT = new InjectionToken<MobileNavContext>('MOBILE_N
   selector: 'mui-mobile-nav',
   standalone: true,
   template: `
-    <nav class="mui-mobile-nav__bar" part="bar" aria-label="Main navigation">
+    <nav class="mui-mobile-nav__bar" part="bar" [attr.aria-label]="l('mainNavigation')">
       <ng-content />
     </nav>
   `,
@@ -50,6 +51,7 @@ export const MOBILE_NAV_CONTEXT = new InjectionToken<MobileNavContext>('MOBILE_N
   ],
 })
 export class MobileNav {
+  protected readonly l = injectLabels();
   /** Two-way binding for the currently active item value. */
   activeItem = model<string>('');
 }

@@ -26,7 +26,7 @@
   }
 </div>
 @if (items().length) {
-  <ul class="files" part="files" aria-label="Selected files">
+  <ul class="files" part="files" [attr.aria-label]="l('selectedFiles')">
     @for (item of items(); track item.file) {
       <li class="file" part="file">
         @if (item.preview) {
@@ -39,7 +39,7 @@
             <progress
               max="100"
               [value]="percent"
-              [attr.aria-label]="'Upload progress of ' + item.file.name"
+              [attr.aria-label]="l('uploadProgress', item.file.name)"
             ></progress>
           }
         </span>
@@ -47,7 +47,7 @@
           type="button"
           class="remove"
           part="remove"
-          [attr.aria-label]="'Remove ' + item.file.name"
+          [attr.aria-label]="l('remove', item.file.name)"
           [attr.aria-disabled]="isDisabled() || null"
           (click)="remove(item.file)"
         >

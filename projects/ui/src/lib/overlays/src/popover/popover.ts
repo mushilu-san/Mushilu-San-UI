@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  HostListener,
   InjectionToken,
   Injector,
   ViewEncapsulation,
@@ -48,6 +47,8 @@ export const POPOVER_CONTEXT = new InjectionToken<PopoverContext>('POPOVER_CONTE
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
   host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape()',
     '[attr.data-open]': 'open() ? "" : null',
     '[attr.part]': '"root"',
   },
@@ -138,7 +139,6 @@ export class Popover {
     if (trigger) trigger.focus();
   }
 
-  @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: MouseEvent): void {
     if (!this.open() || !this.closeOnOutsideClick()) return;
     if (!(this.el.nativeElement as HTMLElement).contains(event.target as Node)) {
@@ -146,7 +146,6 @@ export class Popover {
     }
   }
 
-  @HostListener('document:keydown.escape')
   protected onEscape(): void {
     if (this.open() && this.closeOnEscape()) this.close();
   }

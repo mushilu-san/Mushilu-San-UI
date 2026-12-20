@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  HostListener,
   ViewEncapsulation,
   inject,
 } from '@angular/core';
@@ -18,6 +17,7 @@ import { TABS_CONTEXT } from './tabs';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
   host: {
+    '(keydown)': 'onKeydown($event)',
     role: 'tablist',
     '[attr.aria-orientation]': 'ctx.orientation()',
     '[attr.part]': '"tab-list"',
@@ -28,7 +28,6 @@ export class TabList {
   private el = inject(ElementRef<HTMLElement>);
   private readonly doc = inject(DOCUMENT);
 
-  @HostListener('keydown', ['$event'])
   onKeydown(event: Event): void {
     const e = event as KeyboardEvent;
     const tabs = Array.from(

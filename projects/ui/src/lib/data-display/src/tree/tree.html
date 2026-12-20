@@ -3,8 +3,14 @@
   role="tree"
   [attr.aria-label]="label()"
   [attr.aria-multiselectable]="checkboxes() || selectionMode() === 'multiple' || null"
+  [class.list--virtual]="virtualHeight() > 0"
+  [style.max-height.px]="virtualHeight() > 0 ? virtualHeight() : null"
+  (scroll)="onScroll($event)"
 >
-  @for (item of visible(); track item.node.id) {
+  @if (window().before > 0) {
+    <li aria-hidden="true" role="presentation" [style.height.px]="window().before"></li>
+  }
+  @for (item of rendered(); track item.node.id) {
     <li
       class="item"
       part="item"
@@ -18,6 +24,7 @@
       [attr.aria-checked]="checkboxes() ? checkedState(item.node) : null"
       [attr.aria-disabled]="item.node.disabled || null"
       [attr.tabindex]="item.node.id === tabId() ? 0 : -1"
+      [style.height.px]="virtualHeight() > 0 ? itemHeight() : null"
       [style.padding-inline-start]="'calc(var(--mui-space-5) * ' + (item.level - 1) + ')'"
       (click)="select(item.node)"
       (keydown)="onKeydown($event, item.node.id)"
@@ -41,5 +48,8 @@
       }
       <span part="label">{{ item.node.label }}</span>
     </li>
+  }
+  @if (window().after > 0) {
+    <li aria-hidden="true" role="presentation" [style.height.px]="window().after"></li>
   }
 </ul>

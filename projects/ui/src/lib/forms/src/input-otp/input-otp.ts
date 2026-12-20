@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   WritableSignal,
@@ -16,7 +17,7 @@ import {
   signal,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import { resolveDirection, useCva } from '@mushilu-san/ui';
+import { injectLabels, resolveDirection, useCva } from '@mushilu-san/ui';
 
 @Component({
   selector: 'mui-input-otp',
@@ -38,6 +39,7 @@ import { resolveDirection, useCva } from '@mushilu-san/ui';
   },
 })
 export class InputOtp implements ControlValueAccessor {
+  protected readonly l = injectLabels();
   /** Number of characters, and therefore boxes. Default `6`. */
   length = input(6, { transform: numberAttribute });
   /** Disables every box. */
@@ -49,6 +51,11 @@ export class InputOtp implements ControlValueAccessor {
 
   private readonly el = inject(ElementRef<HTMLElement>);
   private readonly document = inject(DOCUMENT);
+  private selectTimer: ReturnType<typeof setTimeout> | undefined;
+
+  private readonly clearSelectTimer = inject(DestroyRef).onDestroy(() =>
+    clearTimeout(this.selectTimer),
+  );
   private readonly _cva = useCva<string>(this.disabled);
   protected readonly isDisabled = this._cva.isDisabled;
 
@@ -170,7 +177,8 @@ export class InputOtp implements ControlValueAccessor {
     // callback runs, so a stale callback must not call .select() — .select() implicitly
     // re-focuses its target, which would yank focus back to an earlier slot mid-typing and
     // misroute the next keystroke.
-    setTimeout(() => {
+    clearTimeout(this.selectTimer); // H-B-972f3f: one pending select at a time, cancelled on destroy
+    this.selectTimer = setTimeout(() => {
       const inp = this.getInput(idx);
       if (inp && this.document.activeElement === inp) {
         inp.select();

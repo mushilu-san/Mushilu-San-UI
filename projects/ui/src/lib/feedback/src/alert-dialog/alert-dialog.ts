@@ -1,15 +1,21 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  Injector,
   ViewEncapsulation,
+  afterNextRender,
   booleanAttribute,
   effect,
+  inject,
   input,
   model,
   output,
   viewChild,
 } from '@angular/core';
+import { lockScroll } from '@mushilu-san/ui';
 
 let alertDialogUid = 0;
 
@@ -57,6 +63,10 @@ export class AlertDialog {
   private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('dialog');
   private readonly cancelRef = viewChild<ElementRef<HTMLButtonElement>>('cancelBtn');
   private wasOpen = false;
+  private readonly injector = inject(Injector);
+  private readonly doc = inject(DOCUMENT);
+  private unlock: (() => void) | null = null;
+  private readonly releaseOnDestroy = inject(DestroyRef).onDestroy(() => this.unlock?.());
 
   constructor() {
     effect(() => {
@@ -70,14 +80,19 @@ export class AlertDialog {
         } catch {
           el.setAttribute('open', '');
         }
+        this.unlock = lockScroll(this.doc);
         // Focus cancel button (safe default for destructive confirmations)
-        setTimeout(() => this.cancelRef()?.nativeElement?.focus(), 0);
+        afterNextRender(() => this.cancelRef()?.nativeElement?.focus(), {
+          injector: this.injector,
+        });
       } else if (!isOpen && this.wasOpen) {
         try {
           el.close();
         } catch {
           el.removeAttribute('open');
         }
+        this.unlock?.();
+        this.unlock = null;
       }
       this.wasOpen = isOpen;
     });

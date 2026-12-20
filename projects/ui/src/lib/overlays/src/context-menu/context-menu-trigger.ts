@@ -1,4 +1,4 @@
-import { Directive, ElementRef, HostListener, OnDestroy, inject } from '@angular/core';
+import { Directive, ElementRef, OnDestroy, inject } from '@angular/core';
 import { CONTEXT_MENU_CONTEXT } from './context-menu';
 
 const LONG_PRESS_MS = 600;
@@ -11,6 +11,7 @@ const LONG_PRESS_MS = 600;
   selector: '[muiContextMenuTrigger]',
   standalone: true,
   host: {
+    '(contextmenu)': 'onContextMenu($event)',
     '[attr.part]': '"trigger"',
   },
 })
@@ -47,7 +48,6 @@ export class ContextMenuTrigger implements OnDestroy {
     this.el.addEventListener('touchcancel', this.onTouchEndOrCancel, opts);
   }
 
-  @HostListener('contextmenu', ['$event'])
   onContextMenu(event: MouseEvent): void {
     event.preventDefault();
     event.stopPropagation();

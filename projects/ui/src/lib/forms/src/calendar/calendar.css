@@ -39,8 +39,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: var(--mui-touch-target, 44px);
+  height: var(--mui-touch-target, 44px);
+  min-width: var(--mui-touch-target, 44px);
+  min-height: var(--mui-touch-target, 44px);
   padding: 0;
   background: none;
   border: 1px solid var(--mui-color-border);

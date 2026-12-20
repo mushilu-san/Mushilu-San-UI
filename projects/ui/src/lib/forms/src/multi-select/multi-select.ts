@@ -9,12 +9,13 @@ import {
   inject,
   input,
   model,
+  numberAttribute,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import { useCva } from '@mushilu-san/ui';
+import { injectLabels, useCva } from '@mushilu-san/ui';
 import type { MultiSelectOption } from './multi-select.types';
 
 let nextId = 0;
@@ -45,6 +46,7 @@ interface Row extends MultiSelectOption {
   },
 })
 export class MultiSelect implements ControlValueAccessor {
+  protected readonly l = injectLabels();
   /** Choices shown in the list. */
   options = input<readonly MultiSelectOption[]>([]);
   /** Selected values. Two-way bindable with `[(value)]`. */
@@ -110,6 +112,48 @@ export class MultiSelect implements ControlValueAccessor {
     () => this.open() && (this.rows().length > 0 || this.loading() || this.options().length > 0),
   );
 
+  /**
+   * Option height in px used for windowing. Lists longer than `virtualThreshold` render only the
+   * options near the viewport (big-data support, H-P-5b5c62); every option is then this height.
+   */
+  optionHeight = input(44, { transform: numberAttribute });
+  /** Option count above which the list is windowed. Set very high to disable. Default 200. */
+  virtualThreshold = input(200, { transform: numberAttribute });
+
+  private readonly listScrollTop = signal(0);
+  /** Visible height of the list box in px (matches `max-height: 16rem`). */
+  private static readonly VIEWPORT = 256;
+  private static readonly OVERSCAN = 8;
+
+  protected readonly isVirtual = computed(() => this.rows().length > this.virtualThreshold());
+
+  protected readonly window = computed(
+    () => {
+      const total = this.rows().length;
+      if (!this.isVirtual()) return { start: 0, end: total, before: 0, after: 0 };
+      const h = this.optionHeight();
+      const first = Math.floor(this.listScrollTop() / h);
+      const start = Math.max(0, first - MultiSelect.OVERSCAN);
+      const end = Math.min(
+        total,
+        first + Math.ceil(MultiSelect.VIEWPORT / h) + MultiSelect.OVERSCAN,
+      );
+      return { start, end, before: start * h, after: (total - end) * h };
+    },
+    { equal: (a, b) => a.start === b.start && a.end === b.end },
+  );
+
+  protected readonly renderedRows = computed(() =>
+    this.isVirtual() ? this.rows().slice(this.window().start, this.window().end) : this.rows(),
+  );
+
+  protected onListScroll(event: Event): void {
+    if (!this.isVirtual()) return;
+    const h = this.optionHeight();
+    // Snap to whole options so the signal only changes when a new option scrolls in.
+    this.listScrollTop.set(Math.floor((event.currentTarget as HTMLElement).scrollTop / h) * h);
+  }
+
   protected readonly activeId = computed(() =>
     this.listVisible() && this.rows()[this.activeIndex()]
       ? `${this.uid}-opt-${this.activeIndex()}`
@@ -171,7 +215,8 @@ export class MultiSelect implements ControlValueAccessor {
           return;
         }
         const step = event.key === 'ArrowDown' ? 1 : -1;
-        this.activeIndex.update((i) => (count ? (i + step + count) % count : 0));
+        // H-C-afbf26: clamp at the ends, like Combobox and Tree (listbox family policy: no wrap).
+        this.activeIndex.update((i) => (count ? Math.max(0, Math.min(count - 1, i + step)) : 0));
         this.scrollActive();
         break;
       }
@@ -214,6 +259,18 @@ export class MultiSelect implements ControlValueAccessor {
   }
 
   private scrollActive(): void {
+    if (this.isVirtual()) {
+      // The active option may not be rendered: scroll the list by arithmetic, then it renders.
+      const list = this.el.nativeElement.querySelector<HTMLElement>('.list');
+      if (!list) return;
+      const h = this.optionHeight();
+      const top = this.activeIndex() * h;
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (top + h > list.scrollTop + MultiSelect.VIEWPORT)
+        list.scrollTop = top + h - MultiSelect.VIEWPORT;
+      this.listScrollTop.set(Math.floor(list.scrollTop / h) * h);
+      return;
+    }
     this.el.nativeElement
       .querySelector(`#${this.uid}-opt-${this.activeIndex()}`)
       ?.scrollIntoView?.({ block: 'nearest' });

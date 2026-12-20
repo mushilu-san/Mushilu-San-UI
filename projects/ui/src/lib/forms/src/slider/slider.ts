@@ -127,6 +127,9 @@ export class Slider implements ControlValueAccessor, OnDestroy {
       onEnd: () => {
         this._dragSession = null;
       },
+      onCancel: () => {
+        this._dragSession = null;
+      },
     });
   }
 

@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  HostListener,
   OnDestroy,
   ViewEncapsulation,
   inject,
@@ -37,6 +36,10 @@ export type TooltipPlacement = Placement;
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
+    '(mouseenter)': 'onMouseEnter()',
+    '(mouseleave)': 'onMouseLeave()',
+    '(focus)': 'onFocus()',
+    '(blur)': 'onBlur()',
     '[attr.aria-describedby]': 'visible() ? tooltipId : null',
   },
 })
@@ -53,16 +56,16 @@ export class Tooltip implements OnDestroy {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly doc = inject(DOCUMENT);
 
-  @HostListener('mouseenter') onMouseEnter(): void {
+  onMouseEnter(): void {
     this.show();
   }
-  @HostListener('mouseleave') onMouseLeave(): void {
+  onMouseLeave(): void {
     this.hide();
   }
-  @HostListener('focus') onFocus(): void {
+  onFocus(): void {
     this.show();
   }
-  @HostListener('blur') onBlur(): void {
+  onBlur(): void {
     this.hide();
   }
 

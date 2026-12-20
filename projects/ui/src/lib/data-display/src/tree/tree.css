@@ -76,3 +76,15 @@
     transition: none;
   }
 }
+
+/* Windowed tree: fixed-height nodes keep the scroll maths exact. */
+.list--virtual {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.list--virtual .item {
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: hidden;
+}

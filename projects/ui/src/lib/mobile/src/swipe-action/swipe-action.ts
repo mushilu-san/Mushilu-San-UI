@@ -13,7 +13,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { createDrag, resolveDirection, type Direction, type DragSession } from '@mushilu-san/ui';
+import {
+  createDrag,
+  injectLabels,
+  resolveDirection,
+  type Direction,
+  type DragSession,
+} from '@mushilu-san/ui';
 import type { SwipeActionColor, SwipeActionItem, SwipeSide } from './swipe-action.types';
 
 const REVEAL_THRESHOLD = 72; // px before actions snap fully open
@@ -52,6 +58,7 @@ const MAX_OVERSCROLL = 16; // px of rubber-band past the action rail
   },
 })
 export class SwipeAction implements OnInit, OnDestroy {
+  protected readonly l = injectLabels();
   private readonly doc = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -128,6 +135,7 @@ export class SwipeAction implements OnInit, OnDestroy {
     this._drag = createDrag(this.doc, {
       onMove: (ev) => this._onPointerMove(ev),
       onEnd: (ev) => this._onPointerUp(ev),
+      onCancel: (ev) => this.onPointerCancel(ev),
     });
   }
 

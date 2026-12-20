@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  HostListener,
   OnInit,
   ViewEncapsulation,
   booleanAttribute,
@@ -20,6 +19,8 @@ import { TABS_CONTEXT } from './tabs';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
   host: {
+    '(click)': 'onClick()',
+    '(keydown)': 'onKeydown($event)',
     role: 'tab',
     '[attr.aria-selected]': 'isActive()',
     '[attr.aria-disabled]': 'disabled() ? "true" : null',
@@ -49,12 +50,10 @@ export class Tab implements OnInit {
     if (unregister) this.destroyRef.onDestroy(unregister);
   }
 
-  @HostListener('click')
   onClick(): void {
     if (!this.disabled()) this.ctx.activeTab.set(this.value());
   }
 
-  @HostListener('keydown', ['$event'])
   onKeydown(event: Event): void {
     const e = event as KeyboardEvent;
     if ((e.key === 'Enter' || e.key === ' ') && !this.disabled()) {

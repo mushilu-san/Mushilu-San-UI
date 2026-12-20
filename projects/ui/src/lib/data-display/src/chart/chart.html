@@ -3,8 +3,37 @@
   class="mui-chart__canvas"
   [id]="canvasId"
   [attr.aria-label]="label()"
+  [attr.aria-describedby]="dataTable() ? canvasId + '-data' : null"
   role="img"
   part="canvas"
 >
   <p class="mui-chart__fallback">{{ label() }}</p>
 </canvas>
+@if (dataTable()) {
+  <!-- Visually hidden text alternative of the plotted values (WCAG 1.1.1 / 1.3.1). -->
+  <table class="mui-chart__fallback" [id]="canvasId + '-data'" part="data-table">
+    <caption>
+      {{
+        label()
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col"></th>
+        @for (h of table().headers; track $index) {
+          <th scope="col">{{ h }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of table().rows; track $index) {
+        <tr>
+          <th scope="row">{{ row.label }}</th>
+          @for (c of row.cells; track $index) {
+            <td>{{ c }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}

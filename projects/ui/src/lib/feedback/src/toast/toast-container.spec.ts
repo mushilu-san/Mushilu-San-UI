@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/angular';
 import { describe, expect, it } from 'vitest';
-import { renderTemplate } from '../../../../core/testing';
+import { renderComponent, renderTemplate } from '../../../../core/testing';
 import { ToastContainer } from './toast-container';
 import { ToastService } from './toast.service';
 import { TestBed } from '@angular/core/testing';
@@ -96,5 +96,18 @@ describe('ToastContainer (T-6)', () => {
       'data-placement',
       'top-center',
     );
+  });
+});
+
+describe('ToastContainer global Escape (H-B-361498)', () => {
+  it('dismisses the newest toast on Escape when nothing else has focus', async () => {
+    await renderComponent(ToastContainer, {});
+    const service = TestBed.inject(ToastService);
+    service.show('first', { duration: 0 });
+    const second = service.show('second', { duration: 0 });
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(service.toasts().some((t) => t.id === second.id)).toBe(false);
+    expect(service.toasts()).toHaveLength(1);
+    service.clear();
   });
 });

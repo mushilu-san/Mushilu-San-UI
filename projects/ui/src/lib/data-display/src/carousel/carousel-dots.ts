@@ -5,6 +5,7 @@ import {
   computed,
   inject,
 } from '@angular/core';
+import { injectLabels } from '@mushilu-san/ui';
 import { CAROUSEL_CONTEXT } from './carousel-context';
 
 @Component({
@@ -21,6 +22,7 @@ import { CAROUSEL_CONTEXT } from './carousel-context';
   },
 })
 export class CarouselDots {
+  protected readonly l = injectLabels();
   private readonly ctx = inject(CAROUSEL_CONTEXT);
 
   protected readonly dots = computed(() => Array.from({ length: this.ctx.count() }, (_, i) => i));

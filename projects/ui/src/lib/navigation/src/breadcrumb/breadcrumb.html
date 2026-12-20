@@ -1,4 +1,4 @@
-<nav aria-label="Breadcrumb" part="nav">
+<nav [attr.aria-label]="l('breadcrumb')" part="nav">
   <ol class="breadcrumb-list" role="list">
     @for (item of items(); track item.label; let i = $index) {
       <li class="breadcrumb-item" [attr.part]="'item'">

@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   InjectionToken,
   OnDestroy,
   Signal,
@@ -55,7 +54,10 @@ export const HOVER_CARD_CONTEXT = new InjectionToken<HoverCardContext>('HOVER_CA
       deps: [HoverCard],
     },
   ],
-  host: { '[attr.part]': '"root"' },
+  host: {
+    '(document:keydown.escape)': 'onEscape()',
+    '[attr.part]': '"root"',
+  },
 })
 export class HoverCard implements OnDestroy {
   /** Whether the card is open. Two-way bindable with `[(open)]`. */
@@ -87,7 +89,6 @@ export class HoverCard implements OnDestroy {
   }
 
   /** H-E-19e98b: Escape dismisses the card without moving focus (WCAG 1.4.13). */
-  @HostListener('document:keydown.escape')
   protected onEscape(): void {
     if (!this.open()) return;
     this.clearOpen();

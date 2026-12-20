@@ -5,8 +5,8 @@
       class="cal-nav"
       type="button"
       part="prev-btn"
-      [attr.aria-label]="'Previous month, ' + prevMonthLabel()"
-      [attr.aria-disabled]="isDisabled() || null"
+      [attr.aria-label]="l('prevMonth', prevMonthLabel())"
+      [attr.aria-disabled]="isDisabled() || prevBlocked() || null"
       [attr.tabindex]="isDisabled() ? -1 : 0"
       (click)="prevMonth()"
     >
@@ -34,8 +34,8 @@
       class="cal-nav"
       type="button"
       part="next-btn"
-      [attr.aria-label]="'Next month, ' + nextMonthLabel()"
-      [attr.aria-disabled]="isDisabled() || null"
+      [attr.aria-label]="l('nextMonth', nextMonthLabel())"
+      [attr.aria-disabled]="isDisabled() || nextBlocked() || null"
       [attr.tabindex]="isDisabled() ? -1 : 0"
       (click)="nextMonth()"
     >

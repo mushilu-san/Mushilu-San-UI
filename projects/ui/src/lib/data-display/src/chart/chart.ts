@@ -5,6 +5,8 @@ import {
   ElementRef,
   OnDestroy,
   ViewEncapsulation,
+  booleanAttribute,
+  computed,
   effect,
   input,
   viewChild,
@@ -36,10 +38,26 @@ function loadChartJs(): Promise<typeof ChartJs> {
 
 let chartUid = 0;
 
-const prefersReducedMotion =
-  typeof window !== 'undefined' &&
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** H-A-ba01d2: read when a chart is built (not once at module load), so the OS setting is honoured. */
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+/** Rows of the screen-reader data table are capped so big datasets do not flood the DOM. */
+const TABLE_MAX_ROWS = 100;
+
+function cellText(v: unknown): string {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'object') {
+    const p = v as { x?: unknown; y?: unknown };
+    return p.y !== undefined ? `${String(p.x ?? '')}, ${String(p.y)}` : JSON.stringify(v);
+  }
+  return String(v);
+}
 
 @Component({
   selector: 'mui-chart',
@@ -62,6 +80,26 @@ export class Chart implements AfterViewInit, OnDestroy {
   options = input<PortableChartOptions>({});
   /** Accessible name of the figure, describing what is shown. Default `Chart`. */
   label = input<string>('Chart');
+  /** Render a visually hidden table of the plotted values for screen readers. Default `true`. */
+  dataTable = input(true, { transform: booleanAttribute });
+
+  /** H-A-ba01d2: text alternative of the canvas — one row per label, one column per dataset. */
+  protected readonly table = computed(() => {
+    const { labels = [], datasets = [] } = this.data() as {
+      labels?: unknown[];
+      datasets?: { label?: string; data?: unknown[] }[];
+    };
+    const rowCount = Math.max(labels.length, ...datasets.map((d) => d.data?.length ?? 0), 0);
+    const shown = Math.min(rowCount, TABLE_MAX_ROWS);
+    return {
+      headers: datasets.map((d, i) => d.label ?? `Series ${i + 1}`),
+      rows: Array.from({ length: shown }, (_, r) => ({
+        label: cellText(labels[r] ?? r + 1),
+        cells: datasets.map((d) => cellText(d.data?.[r])),
+      })),
+      truncated: rowCount > shown,
+    };
+  });
 
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvasRef');
   private chartCtor?: typeof ChartJs;
@@ -96,7 +134,7 @@ export class Chart implements AfterViewInit, OnDestroy {
 
   /** Consumer options on top of the reduced-motion defaults. */
   private buildOptions(opts: PortableChartOptions): ChartOptions {
-    const baseOptions: ChartOptions = prefersReducedMotion
+    const baseOptions: ChartOptions = prefersReducedMotion()
       ? { animation: false, animations: {} }
       : {};
     return { ...baseOptions, ...opts } as ChartOptions;

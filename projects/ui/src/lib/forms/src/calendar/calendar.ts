@@ -15,7 +15,7 @@ import {
   runInInjectionContext,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import { resolveDirection, useCva } from '@mushilu-san/ui';
+import { injectLabels, resolveDirection, useCva } from '@mushilu-san/ui';
 
 let nextId = 0;
 
@@ -60,12 +60,24 @@ interface CalDay {
   host: { '[attr.part]': '"root"' },
 })
 export class Calendar implements ControlValueAccessor {
+  protected readonly l = injectLabels();
   /** Earliest selectable date. Days before it are disabled. */
   minDate = input<Date | null>(null);
   /** Latest selectable date. Days after it are disabled. */
   maxDate = input<Date | null>(null);
   /** BCP 47 locale used for month and weekday names. Default `en-US`. */
   locale = input('en-US');
+  /**
+   * First day of the week, 0 = Sunday … 6 = Saturday. Default: derived from `locale`
+   * (`Intl.Locale` week info), falling back to Sunday.
+   */
+  firstDayOfWeek = input<number | null, unknown>(null, {
+    transform: (v: unknown): number | null => {
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(v);
+      return Number.isInteger(n) ? ((n % 7) + 7) % 7 : null;
+    },
+  });
   /** Disables the whole calendar. */
   disabled = input(false, { transform: booleanAttribute });
   /** Selected date, or `null` when none is chosen. Two-way bindable with `[(value)]`. */
@@ -82,19 +94,54 @@ export class Calendar implements ControlValueAccessor {
 
   /* ── Linked signals for navigation state ───────────────── */
 
-  protected readonly viewMonth = linkedSignal<number>(() => {
+  /** H-A-28b43b: the date the grid starts on / keeps its tab stop on, always inside [minDate, maxDate]. */
+  private readonly _anchor = computed(() => {
     const v = this.value();
-    return v ? norm(v).getMonth() : this._today.getMonth();
+    return this.clampToRange(v ? norm(v) : this._today);
   });
 
-  protected readonly viewYear = linkedSignal<number>(() => {
-    const v = this.value();
-    return v ? norm(v).getFullYear() : this._today.getFullYear();
+  protected readonly viewMonth = linkedSignal<number>(() => this._anchor().getMonth());
+
+  protected readonly viewYear = linkedSignal<number>(() => this._anchor().getFullYear());
+
+  protected readonly focusedDate = linkedSignal<Date>(() => this._anchor());
+
+  /** 0 = Sunday … 6 = Saturday. */
+  protected readonly weekStart = computed(() => {
+    const explicit = this.firstDayOfWeek();
+    if (explicit !== null) return explicit;
+    try {
+      const loc = new Intl.Locale(this.locale()) as Intl.Locale & {
+        getWeekInfo?: () => { firstDay: number };
+        weekInfo?: { firstDay: number };
+      };
+      const first = (loc.getWeekInfo?.() ?? loc.weekInfo)?.firstDay; // 1 = Monday … 7 = Sunday
+      return first === undefined ? 0 : first % 7;
+    } catch {
+      return 0;
+    }
   });
 
-  protected readonly focusedDate = linkedSignal<Date>(() => {
-    const v = this.value();
-    return v ? norm(v) : this._today;
+  private clampToRange(d: Date): Date {
+    const minRaw = this.minDate();
+    const maxRaw = this.maxDate();
+    const min = minRaw ? norm(minRaw) : null;
+    const max = maxRaw ? norm(maxRaw) : null;
+    if (min && d.getTime() < min.getTime()) return min;
+    if (max && d.getTime() > max.getTime()) return max;
+    return d;
+  }
+
+  /** H-A-28b43b: prev/next are inert when the whole target month is outside the allowed range. */
+  protected readonly prevBlocked = computed(() => {
+    const minRaw = this.minDate();
+    if (!minRaw) return false;
+    return new Date(this.viewYear(), this.viewMonth(), 0).getTime() < norm(minRaw).getTime();
+  });
+  protected readonly nextBlocked = computed(() => {
+    const maxRaw = this.maxDate();
+    if (!maxRaw) return false;
+    return new Date(this.viewYear(), this.viewMonth() + 1, 1).getTime() > norm(maxRaw).getTime();
   });
 
   /* ── Display computations ───────────────────────────────── */
@@ -145,13 +192,17 @@ export class Calendar implements ControlValueAccessor {
 
   protected readonly weekDayNames = computed(() => {
     const { weekdayShort, weekdayLong } = this._fmt();
-    return Array.from({ length: 7 }, (_, i) => {
-      const date = new Date(2024, 0, 7 + i); // Jan 7, 2024 is a Sunday
-      return {
-        short: weekdayShort.format(date).slice(0, 2),
-        long: weekdayLong.format(date),
-      };
+    const start = this.weekStart();
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const date = new Date(2024, 0, 7 + ((i + start) % 7)); // Jan 7, 2024 is a Sunday
+      return { short: weekdayShort.format(date), long: weekdayLong.format(date) };
     });
+    // H-B-87444b: shorten to 2 characters only when that keeps the seven names distinct
+    // (en: "Su", "Mo"…). Scripts such as Hebrew/Arabic share a prefix, so keep the full short name.
+    const trimmed = days.map((d) => d.short.slice(0, 2));
+    return new Set(trimmed).size === 7
+      ? days.map((d, i) => ({ short: trimmed[i] ?? d.short, long: d.long }))
+      : days;
   });
 
   protected readonly weeks = computed((): CalDay[][] => {
@@ -165,7 +216,7 @@ export class Calendar implements ControlValueAccessor {
 
     const firstOfMonth = new Date(year, month, 1);
     const start = new Date(firstOfMonth);
-    start.setDate(start.getDate() - start.getDay()); // rewind to Sunday
+    start.setDate(start.getDate() - ((start.getDay() - this.weekStart() + 7) % 7)); // rewind to week start
 
     const weeks: CalDay[][] = [];
     const cursor = new Date(start);
@@ -196,6 +247,7 @@ export class Calendar implements ControlValueAccessor {
   /* ── Navigation ─────────────────────────────────────────── */
 
   protected prevMonth(): void {
+    if (this.isDisabled() || this.prevBlocked()) return;
     let m = this.viewMonth() - 1,
       y = this.viewYear();
     if (m < 0) {
@@ -206,6 +258,7 @@ export class Calendar implements ControlValueAccessor {
   }
 
   protected nextMonth(): void {
+    if (this.isDisabled() || this.nextBlocked()) return;
     let m = this.viewMonth() + 1,
       y = this.viewYear();
     if (m > 11) {
@@ -249,10 +302,10 @@ export class Calendar implements ControlValueAccessor {
         next.setDate(next.getDate() - 7);
         break;
       case 'Home':
-        next.setDate(next.getDate() - next.getDay());
+        next.setDate(next.getDate() - ((next.getDay() - this.weekStart() + 7) % 7));
         break;
       case 'End':
-        next.setDate(next.getDate() + (6 - next.getDay()));
+        next.setDate(next.getDate() + (6 - ((next.getDay() - this.weekStart() + 7) % 7)));
         break;
       case 'PageUp':
         next = addMonths(next, -1);
@@ -270,7 +323,7 @@ export class Calendar implements ControlValueAccessor {
     }
 
     event.preventDefault();
-    next = norm(next);
+    next = this.clampToRange(norm(next));
     if (next.getMonth() !== this.viewMonth() || next.getFullYear() !== this.viewYear()) {
       this.viewMonth.set(next.getMonth());
       this.viewYear.set(next.getFullYear());

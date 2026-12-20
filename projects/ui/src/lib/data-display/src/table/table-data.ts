@@ -13,6 +13,24 @@ export function cellText(col: TableColumn, row: Row, yes = 'Yes', no = 'No'): st
   return String(v ?? '');
 }
 
+/**
+ * Lowercase searchable text per row (cells joined with a separator that cannot be typed, so a
+ * search never matches across two cells). Index `i` belongs to `rows[i]`.
+ */
+export function buildSearchIndex(
+  rows: readonly Row[],
+  columns: readonly TableColumn[],
+  yes = 'Yes',
+  no = 'No',
+): readonly string[] {
+  return rows.map((row) =>
+    columns
+      .map((c) => cellText(c, row, yes, no))
+      .join('\u0001')
+      .toLocaleLowerCase(),
+  );
+}
+
 /** Keeps rows that match the search text (any searched column) and every column filter. Case-insensitive. */
 export function filterRows(
   rows: readonly Row[],

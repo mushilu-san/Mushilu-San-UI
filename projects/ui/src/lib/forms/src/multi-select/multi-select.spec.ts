@@ -88,4 +88,48 @@ describe('MultiSelect', () => {
     expect(control.value).toEqual(['il']);
     expect(input).toHaveAttribute('aria-disabled', 'true');
   });
+
+  it('H-C-afbf26: ArrowUp at the first option clamps instead of wrapping', async () => {
+    const { control, input, user } = await setup();
+    input.focus();
+    await user.keyboard('{ArrowDown}{ArrowUp}{ArrowUp}{Enter}');
+    expect(control.value).toEqual(['il']);
+  });
+});
+
+describe('MultiSelect big data (H-P-5b5c62)', () => {
+  it('windows long lists: renders far fewer options than the data and reports set size', async () => {
+    const many = Array.from({ length: 20000 }, (_, i) => ({ value: `v${i}`, label: `Item ${i}` }));
+    const control = new FormControl<string[]>([]);
+    await renderTemplate(
+      '<mui-multi-select label="Big" [options]="options" [formControl]="control" />',
+      {
+        imports: [MultiSelect, ReactiveFormsModule],
+        componentProperties: { options: many, control },
+      },
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('combobox', { name: 'Big' }));
+    const rendered = screen.getAllByRole('option');
+    expect(rendered.length).toBeLessThan(40);
+    expect(rendered[0]?.getAttribute('aria-setsize')).toBe('20000');
+    expect(rendered[0]?.getAttribute('aria-posinset')).toBe('1');
+  });
+
+  it('keeps keyboard selection working in a windowed list', async () => {
+    const many = Array.from({ length: 1000 }, (_, i) => ({ value: `v${i}`, label: `Item ${i}` }));
+    const control = new FormControl<string[]>([]);
+    await renderTemplate(
+      '<mui-multi-select label="Big" [options]="options" [formControl]="control" />',
+      {
+        imports: [MultiSelect, ReactiveFormsModule],
+        componentProperties: { options: many, control },
+      },
+    );
+    const user = userEvent.setup();
+    const input = screen.getByRole('combobox', { name: 'Big' });
+    input.focus();
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}');
+    expect(control.value).toEqual(['v2']);
+  });
 });

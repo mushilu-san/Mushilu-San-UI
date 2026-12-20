@@ -1,4 +1,4 @@
-<div role="group" class="otp-container" part="container" aria-label="One-time password">
+<div role="group" class="otp-container" part="container" [attr.aria-label]="l('oneTimePassword')">
   @for (idx of indices(); track idx) {
     <input
       class="otp-slot"
@@ -8,7 +8,7 @@
       autocomplete="one-time-code"
       maxlength="1"
       [value]="slots()[idx]"
-      [attr.aria-label]="'Digit ' + (idx + 1) + ' of ' + length()"
+      [attr.aria-label]="l('digitOf', idx + 1, length())"
       [attr.aria-disabled]="isDisabled() || null"
       [attr.tabindex]="isDisabled() ? -1 : 0"
       [attr.data-filled]="slots()[idx] ? '' : null"

@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  HostListener,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -27,6 +26,7 @@ let itemUid = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
   host: {
+    '(keydown)': 'onKeydown($event)',
     '[attr.part]': '"item"',
     '[attr.data-open]': 'isOpen() ? "" : null',
     '[attr.data-disabled]': 'disabled() ? "" : null',
@@ -95,7 +95,6 @@ export class AccordionItem {
     else this.open.update((v) => !v);
   }
 
-  @HostListener('keydown', ['$event'])
   protected onKeydown(event: Event): void {
     const e = event as KeyboardEvent;
     const triggers = Array.from(

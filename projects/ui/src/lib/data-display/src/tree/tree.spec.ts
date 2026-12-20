@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { renderTemplate } from '../../../../core/testing';
+import { renderComponent, renderTemplate } from '../../../../core/testing';
 import { Tree } from './tree';
 
 const NODES = [
@@ -95,5 +95,19 @@ describe('Tree', () => {
     expect(h).toHaveBeenLastCalledWith(['a', 'b']);
     await user.click(item('src'));
     expect(h).toHaveBeenLastCalledWith([]);
+  });
+});
+
+describe('Tree big data (H-P-5b5c62)', () => {
+  it('renders only a window of a 20,000-node tree and keeps keyboard focus working', async () => {
+    const nodes = Array.from({ length: 20000 }, (_, i) => ({ id: `n${i}`, label: `Node ${i}` }));
+    await renderComponent(Tree, { inputs: { nodes, label: 'Big', virtualHeight: 440 } });
+    const items = screen.getAllByRole('treeitem');
+    expect(items.length).toBeLessThan(40);
+    items[0]?.focus();
+    fireEvent.keyDown(items[0] as HTMLElement, { key: 'End' });
+    // End jumps to the last node: it must be rendered (and therefore focusable) afterwards.
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.getByRole('treeitem', { name: /Node 19999/ })).toBeInTheDocument();
   });
 });

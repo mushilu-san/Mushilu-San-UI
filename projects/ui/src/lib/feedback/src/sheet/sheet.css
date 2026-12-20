@@ -237,6 +237,7 @@
 .mui-sheet__body {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--mui-space-5);
 }
 

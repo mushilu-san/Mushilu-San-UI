@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  HostListener,
   InjectionToken,
   Injector,
   ViewEncapsulation,
@@ -41,6 +40,8 @@ export const DROPDOWN_MENU_CONTEXT = new InjectionToken<DropdownMenu>('DROPDOWN_
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
   host: {
+    '(keydown)': 'onKeydown($event)',
+    '(document:click)': 'onDocumentClick($event)',
     '[attr.data-open]': 'open() ? "" : null',
     '[attr.part]': '"root"',
   },
@@ -118,7 +119,6 @@ export class DropdownMenu {
   }
 
   /** Arrow-key / Home / End / Escape / Tab navigation across items. */
-  @HostListener('keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     if (!this.open()) return;
     const host = this.el.nativeElement as HTMLElement;
@@ -147,7 +147,6 @@ export class DropdownMenu {
     }
   }
 
-  @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: MouseEvent): void {
     if (!this.open()) return;
     if (!(this.el.nativeElement as HTMLElement).contains(event.target as Node)) {

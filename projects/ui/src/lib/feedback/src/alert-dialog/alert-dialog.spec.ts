@@ -112,15 +112,7 @@ describe('AlertDialog (fake timers)', () => {
     vi.useRealTimers();
   });
 
-  it('H-U-c3a905: does not move focus to the cancel button before the deferred timer fires', async () => {
-    const { detectChanges } = await renderComponent(AlertDialog, {
-      inputs: { open: true, heading: 'Delete?' },
-    });
-    detectChanges();
-    expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Cancel' }));
-  });
-
-  it('H-U-c3a905: moves focus to the cancel button once the deferred timer fires', async () => {
+  it('H-U-c3a905 / H-B-972f3f: moves focus to the cancel button after render (no setTimeout)', async () => {
     const { detectChanges } = await renderComponent(AlertDialog, {
       inputs: { open: true, heading: 'Delete?' },
     });

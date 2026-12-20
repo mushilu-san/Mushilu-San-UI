@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  DestroyRef,
   Directive,
   ElementRef,
   Injector,
@@ -20,9 +21,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { MUSHILU_UI_CONFIG, injectLabels } from '@mushilu-san/ui';
 import { NgTemplateOutlet } from '@angular/common';
-import { MUSHILU_UI_CONFIG } from '@mushilu-san/ui';
-import { cellText, filterRows, pageCount } from './table-data';
+import { buildSearchIndex, cellText, filterRows, pageCount } from './table-data';
 import {
   DEFAULT_TABLE_LABELS,
   type SortDirection,
@@ -36,6 +37,9 @@ import {
 let tableUid = 0;
 
 type Row = Readonly<Record<string, unknown>>;
+
+/** Shared collator: constructing one per sort is slow with large tables. */
+const COLLATOR = new Intl.Collator(undefined, { numeric: true });
 
 /** Rows rendered above and below the viewport when virtual scrolling. */
 const OVERSCAN = 4;
@@ -87,6 +91,7 @@ export class TableRowActions {
   },
 })
 export class Table {
+  protected readonly l = injectLabels();
   /** Column definitions. */
   columns = input.required<TableColumn[]>();
   /** Row data — each row is a plain record keyed by column key. */
@@ -104,6 +109,12 @@ export class Table {
   clientSort = input(false, { transform: booleanAttribute });
   /** Shows a loading row instead of data. */
   loading = input(false, { transform: booleanAttribute });
+  /**
+   * Name of a unique, stable field on each row (e.g. `id`). When set, rendered rows are tracked and
+   * expanded rows are remembered by this key, so sorting/filtering moves DOM rows instead of
+   * re-patching them and replacing `rows` with fresh objects keeps expansion state.
+   */
+  rowKey = input<string | undefined>(undefined);
   /** Text shown when there are no rows. */
   emptyMessage = input('No data');
   /** Adds a menu for showing and hiding columns. */
@@ -112,9 +123,11 @@ export class Table {
   hiddenColumns = model<readonly string[]>([]);
   /**
    * Row height in px. Above 0, only visible rows are rendered; every row must have this height.
-   * Do not combine with expandable rows.
+   * Expandable rows work too: an expanded row adds `virtualDetailHeight` px.
    */
   virtualRowHeight = input(0, { transform: numberAttribute });
+  /** Height in px of an expanded detail row when `virtualRowHeight` is set; longer content scrolls inside it. */
+  virtualDetailHeight = input(160, { transform: numberAttribute });
   /** Height in px of the scrolling area when `virtualRowHeight` is set. */
   viewportHeight = input(400, { transform: numberAttribute });
 
@@ -130,7 +143,12 @@ export class Table {
   /** Current page, from 1. Two-way bindable with `[(page)]`. */
   page = model(1);
   /** Total rows when you page on the server. Leave unset for browser paging. */
-  totalRows = input<number | undefined>(undefined);
+  totalRows = input<number | undefined, unknown>(undefined, {
+    transform: (v: unknown): number | undefined =>
+      v === undefined || v === null || v === '' || !Number.isFinite(Number(v))
+        ? undefined
+        : Number(v),
+  });
   /** Shows an add-row button in the toolbar. Handle `rowAdd` and pass the new row back in `rows`. */
   addable = input(false, { transform: booleanAttribute });
   /** Text overrides (for translation). Missing keys keep the English default. */
@@ -182,6 +200,10 @@ export class Table {
   }));
   private readonly config = inject(MUSHILU_UI_CONFIG);
   private readonly injector = inject(Injector);
+  private commitTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly clearCommitTimer = inject(DestroyRef).onDestroy(() =>
+    clearTimeout(this.commitTimer),
+  );
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly editorRef = viewChild<ElementRef<HTMLElement>>('editor');
 
@@ -242,7 +264,8 @@ export class Table {
         this.endEdit(true); // the change event already committed any new choice; Enter on an untouched select keeps the value
       } else if (col.type === 'combobox') {
         // A browser may apply a highlighted suggestion only after keydown: read the value one tick later.
-        setTimeout(() => {
+        clearTimeout(this.commitTimer); // H-B-972f3f: cancelled on destroy / superseded
+        this.commitTimer = setTimeout(() => {
           if (this.isEditing(row, col.key)) this.commit(row, col, el.value, true);
         });
       } else {
@@ -321,26 +344,32 @@ export class Table {
   protected readonly hasFilterRow = computed(() => this.visibleColumns().some((c) => c.filterable));
 
   // ---------- paging ----------
-  protected readonly filteredRows = computed<readonly Row[]>(() =>
-    this.clientFilter()
-      ? // Search looks at the shown columns; column filters keep working when their column is hidden.
-        filterRows(
-          filterRows(
-            this.rows(),
-            this.visibleColumns(),
-            this.search(),
-            {},
-            this.t().checked,
-            this.t().unchecked,
-          ),
-          this.columns(),
-          '',
-          this.filters(),
-          this.t().checked,
-          this.t().unchecked,
-        )
-      : this.rows(),
+  /**
+   * One lowercase search string per row (shown columns only), rebuilt only when rows, columns or
+   * labels change — not on every keystroke. Computed lazily: untouched until the user searches.
+   */
+  private readonly searchIndex = computed(() =>
+    buildSearchIndex(this.rows(), this.visibleColumns(), this.t().checked, this.t().unchecked),
   );
+
+  protected readonly filteredRows = computed<readonly Row[]>(() => {
+    if (!this.clientFilter()) return this.rows();
+    // Search looks at the shown columns; column filters keep working when their column is hidden.
+    let rows = this.rows();
+    const needle = this.search().trim().toLocaleLowerCase();
+    if (needle) {
+      const index = this.searchIndex();
+      rows = rows.filter((_, i) => index[i]?.includes(needle));
+    }
+    return filterRows(
+      rows,
+      this.columns(),
+      '',
+      this.filters(),
+      this.t().checked,
+      this.t().unchecked,
+    );
+  });
   protected readonly total = computed(() => this.totalRows() ?? this.filteredRows().length);
   protected readonly pages = computed(() => pageCount(this.total(), this.pageSize()));
   protected readonly currentPage = computed(() => Math.min(Math.max(1, this.page()), this.pages()));
@@ -357,7 +386,18 @@ export class Table {
     this.page.set(Math.min(Math.max(1, p), this.pages()));
   }
 
-  private readonly expanded = signal<ReadonlySet<Row>>(new Set());
+  private readonly expanded = signal<ReadonlySet<unknown>>(new Set());
+
+  private expandKey(row: Row): unknown {
+    const key = this.rowKey();
+    return key === undefined ? row : (row[key] ?? row);
+  }
+
+  /** `@for` track function: row key when `rowKey` is set, else the position. */
+  protected trackRow(index: number, row: Row): unknown {
+    const key = this.rowKey();
+    return key === undefined ? index : (row[key] ?? index);
+  }
   private readonly scrollTop = signal(0);
 
   protected readonly hiddenSet = computed(() => new Set(this.hiddenColumns()));
@@ -379,7 +419,7 @@ export class Table {
     const { key, direction } = this.sortState();
     if (!this.clientSort() || !direction) return rows;
     const sign = direction === 'asc' ? 1 : -1;
-    const collator = new Intl.Collator(undefined, { numeric: true });
+    const collator = COLLATOR;
     // Read each cell once (not once per comparison), then sort the keys.
     const keyed = rows.map((row) => {
       const value = row[key];
@@ -404,15 +444,59 @@ export class Table {
     return this.sortedRows().slice(start, start + size);
   });
 
+  /** Sorted indices (in the current page) of expanded rows; only built for windowed tables with details. */
+  private readonly expandedIndices = computed<readonly number[]>(() => {
+    if (this.virtualRowHeight() <= 0 || !this.detail() || this.expanded().size === 0) return [];
+    const out: number[] = [];
+    this.pagedRows().forEach((row, i) => {
+      if (this.isExpanded(row)) out.push(i);
+    });
+    return out;
+  });
+
   protected readonly window = computed(
     () => {
       const total = this.pagedRows().length;
       const height = this.virtualRowHeight();
       if (height <= 0) return { start: 0, end: total, before: 0, after: 0 };
-      const first = Math.floor(this.scrollTop() / height);
-      const start = Math.max(0, Math.min(first, total - 1) - OVERSCAN);
-      const end = Math.min(total, first + Math.ceil(this.viewportHeight() / height) + OVERSCAN);
-      return { start, end, before: start * height, after: (total - end) * height };
+      const detailHeight = this.virtualDetailHeight();
+      const open = this.expandedIndices();
+      // Number of expanded rows strictly before row i (binary search over the sorted indices).
+      const openBefore = (i: number): number => {
+        let lo = 0;
+        let hi = open.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if ((open[mid] ?? 0) < i) lo = mid + 1;
+          else hi = mid;
+        }
+        return lo;
+      };
+      const top = (i: number): number => i * height + openBefore(i) * detailHeight;
+      const bottom = (i: number): number => top(i) + height + (open.includes(i) ? detailHeight : 0);
+      // First row whose bottom edge is below the scroll offset.
+      const scroll = this.scrollTop();
+      let lo = 0;
+      let hi = Math.max(0, total - 1);
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (bottom(mid) > scroll) hi = mid;
+        else lo = mid + 1;
+      }
+      const first = lo;
+      // First row that starts below the bottom of the viewport.
+      const limit = scroll + this.viewportHeight();
+      lo = first;
+      hi = total;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (top(mid) >= limit) hi = mid;
+        else lo = mid + 1;
+      }
+      const start = Math.max(0, first - OVERSCAN);
+      const end = Math.min(total, lo + OVERSCAN);
+      const totalHeight = total * height + open.length * detailHeight;
+      return { start, end, before: top(start), after: totalHeight - top(end) };
     },
     {
       // Scrolling inside the same rows must not re-slice and re-diff the rendered rows.
@@ -459,12 +543,13 @@ export class Table {
   }
 
   protected isExpanded(row: Row): boolean {
-    return this.expanded().has(row);
+    return this.expanded().has(this.expandKey(row));
   }
 
   protected toggleExpanded(row: Row): void {
     const next = new Set(this.expanded());
-    if (!next.delete(row)) next.add(row);
+    const key = this.expandKey(row);
+    if (!next.delete(key)) next.add(key);
     this.expanded.set(next);
   }
 

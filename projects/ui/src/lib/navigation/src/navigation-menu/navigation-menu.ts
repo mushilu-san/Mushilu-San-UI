@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  HostListener,
   Signal,
   ViewEncapsulation,
   forwardRef,
@@ -26,6 +25,8 @@ import { NAV_MENU_CONTEXT, NavMenuContext } from './navigation-menu-context';
     },
   ],
   host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(keydown.escape)': 'onEscape()',
     role: 'navigation',
     '[attr.aria-label]': 'label()',
     '[attr.part]': '"root"',
@@ -43,14 +44,12 @@ export class NavigationMenu implements NavMenuContext {
     this._openId.set(id);
   }
 
-  @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: MouseEvent): void {
     if (!this.el.nativeElement.contains(event.target as Node)) {
       this._openId.set(null);
     }
   }
 
-  @HostListener('keydown.escape')
   protected onEscape(): void {
     this._openId.set(null);
   }

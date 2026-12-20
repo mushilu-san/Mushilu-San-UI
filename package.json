@@ -59,8 +59,8 @@
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.2",
     "@angular/platform-browser-dynamic": "^22.3.2",
-    "@angular/platform-server": "22.3.2",
-    "@angular/ssr": "22.3.0",
+    "@angular/platform-server": "22.3.4",
+    "@angular/ssr": "22.3.2",
     "@axe-core/playwright": "^4.14.1",
     "@changesets/cli": "^3.1.0",
     "@eslint/js": "^10.0.1",
@@ -149,7 +149,7 @@
     {
       "name": "navigation",
       "path": "dist/ui/fesm2022/mushilu-san-ui-navigation.mjs",
-      "limit": "9 KB",
+      "limit": "10 KB",
       "ignore": [
         "@angular/common",
         "@angular/compiler",
@@ -181,7 +181,7 @@
     {
       "name": "data-display",
       "path": "dist/ui/fesm2022/mushilu-san-ui-data-display.mjs",
-      "limit": "22 KB",
+      "limit": "24 KB",
       "ignore": [
         "@angular/common",
         "@angular/compiler",

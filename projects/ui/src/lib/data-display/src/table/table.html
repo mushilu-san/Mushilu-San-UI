@@ -111,7 +111,7 @@
               <input
                 type="checkbox"
                 part="select-all"
-                aria-label="Select all rows"
+                [attr.aria-label]="l('selectAllRows')"
                 [checked]="allSelected()"
                 [indeterminate]="someSelected()"
                 [disabled]="loading() || rows().length === 0"
@@ -225,7 +225,7 @@
             <td [attr.colspan]="columnCount()"></td>
           </tr>
         }
-        @for (row of renderedRows(); track $index) {
+        @for (row of renderedRows(); track trackRow($index, row)) {
           <tr
             class="mui-table__tr"
             part="tr"
@@ -240,7 +240,7 @@
                   class="mui-table__hit mui-table__expand"
                   part="expand-btn"
                   [attr.aria-expanded]="isExpanded(row)"
-                  [attr.aria-label]="'Toggle details, row ' + (window().start + $index + 1)"
+                  [attr.aria-label]="l('toggleRowDetails', window().start + $index + 1)"
                   (click)="toggleExpanded(row)"
                 >
                   <span aria-hidden="true">{{ isExpanded(row) ? '−' : '+' }}</span>
@@ -253,7 +253,7 @@
                   <input
                     type="checkbox"
                     part="select-row"
-                    [attr.aria-label]="'Select row ' + (window().start + $index + 1)"
+                    [attr.aria-label]="l('selectRow', window().start + $index + 1)"
                     [checked]="isSelected(row)"
                     (change)="toggleRow(row)"
                   />
@@ -353,9 +353,21 @@
           </tr>
           @if (detail(); as d) {
             @if (isExpanded(row)) {
-              <tr part="detail-row">
+              <tr
+                part="detail-row"
+                [style.height.px]="virtualRowHeight() > 0 ? virtualDetailHeight() : null"
+              >
                 <td class="mui-table__td" part="detail" [attr.colspan]="columnCount()">
-                  <ng-container *ngTemplateOutlet="d.template; context: { $implicit: row }" />
+                  @if (virtualRowHeight() > 0) {
+                    <div
+                      class="mui-table__detail-scroll"
+                      [style.max-height.px]="virtualDetailHeight()"
+                    >
+                      <ng-container *ngTemplateOutlet="d.template; context: { $implicit: row }" />
+                    </div>
+                  } @else {
+                    <ng-container *ngTemplateOutlet="d.template; context: { $implicit: row }" />
+                  }
                 </td>
               </tr>
             }

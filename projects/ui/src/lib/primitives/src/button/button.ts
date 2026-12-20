@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -18,6 +17,9 @@ import type { ButtonSize, ButtonVariant } from './button.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
   host: {
+    '(click)': 'handleClick($event)',
+    '(keydown.enter)': 'handleKeyActivation($event)',
+    '(keydown.space)': 'handleKeyActivation($event)',
     '[attr.data-variant]': 'variant()',
     '[attr.data-size]': 'size()',
     '[attr.aria-disabled]': 'disabled() || loading() ? "true" : null',
@@ -42,7 +44,6 @@ export class Button {
 
   protected readonly isInteractive = computed(() => !this.disabled() && !this.loading());
 
-  @HostListener('click', ['$event'])
   protected handleClick(event: Event): void {
     if (!this.isInteractive()) {
       event.preventDefault();
@@ -52,8 +53,6 @@ export class Button {
     this.clicked.emit(event as MouseEvent);
   }
 
-  @HostListener('keydown.enter', ['$event'])
-  @HostListener('keydown.space', ['$event'])
   protected handleKeyActivation(event: Event): void {
     if (!this.isInteractive()) {
       event.preventDefault();

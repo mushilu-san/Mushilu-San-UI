@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -18,6 +17,8 @@ import type { CardVariant } from './card.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
   host: {
+    '(click)': 'onClick()',
+    '(keydown)': 'onKeydown($event)',
     '[attr.data-variant]': 'variant()',
     '[attr.data-clickable]': 'isButton() ? "" : null',
     '[attr.part]': '"root"',
@@ -49,12 +50,10 @@ export class Card {
   /** Emitted when a clickable card is activated (click, Enter, Space), or the link-mode anchor is clicked (lets SPA apps route instead of navigating). */
   readonly clicked = output<void>();
 
-  @HostListener('click')
   protected onClick(): void {
     if (this.isButton()) this.clicked.emit();
   }
 
-  @HostListener('keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     if (!this.isButton()) return;
     if (event.key === 'Enter') {
