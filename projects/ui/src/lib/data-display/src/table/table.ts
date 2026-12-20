@@ -21,6 +21,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { MUSHILU_UI_CONFIG } from '@mushilu-san/ui';
 import { cellText, filterRows, pageCount } from './table-data';
 import {
   DEFAULT_TABLE_LABELS,
@@ -176,8 +177,10 @@ export class Table {
   private readonly cellTemplates = contentChildren(TableCell);
   protected readonly t = computed<TableLabels>(() => ({
     ...DEFAULT_TABLE_LABELS,
+    ...(this.config.labels?.table as Partial<TableLabels> | undefined),
     ...this.labels(),
   }));
+  private readonly config = inject(MUSHILU_UI_CONFIG);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly editorRef = viewChild<ElementRef<HTMLElement>>('editor');

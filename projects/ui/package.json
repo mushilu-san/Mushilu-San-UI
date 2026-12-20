@@ -30,5 +30,10 @@
   "sideEffects": false,
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
+  },
+  "exports": {
+    "./styles/*.css": {
+      "default": "./styles/*.css"
+    }
   }
 }

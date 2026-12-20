@@ -3,6 +3,8 @@
 }
 
 .mui-dialog__panel {
+  /* The reset zeroes margins; a modal <dialog> needs auto margins to stay centered. */
+  margin: auto;
   z-index: var(--mui-z-modal);
   inline-size: min(92vw, var(--dialog-width, 32rem));
   max-block-size: 86vh;
