@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   WritableSignal,
@@ -49,6 +50,9 @@ export class InputOtp implements ControlValueAccessor {
 
   private readonly el = inject(ElementRef<HTMLElement>);
   private readonly document = inject(DOCUMENT);
+  private selectTimer: ReturnType<typeof setTimeout> | undefined;
+
+  private readonly clearSelectTimer = inject(DestroyRef).onDestroy(() => clearTimeout(this.selectTimer));
   private readonly _cva = useCva<string>(this.disabled);
   protected readonly isDisabled = this._cva.isDisabled;
 
@@ -170,7 +174,8 @@ export class InputOtp implements ControlValueAccessor {
     // callback runs, so a stale callback must not call .select() — .select() implicitly
     // re-focuses its target, which would yank focus back to an earlier slot mid-typing and
     // misroute the next keystroke.
-    setTimeout(() => {
+    clearTimeout(this.selectTimer); // H-B-972f3f: one pending select at a time, cancelled on destroy
+    this.selectTimer = setTimeout(() => {
       const inp = this.getInput(idx);
       if (inp && this.document.activeElement === inp) {
         inp.select();

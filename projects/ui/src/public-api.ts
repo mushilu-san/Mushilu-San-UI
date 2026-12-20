@@ -8,6 +8,7 @@ export { provideMushiluUi } from './core/tokens/provider';
 export type { MushiluUiConfig } from './core/tokens/provider';
 export { createDrag } from './core/drag/create-drag';
 export type { DragCallbacks, DragSession } from './core/drag/create-drag';
+export { lockScroll } from './core/scroll-lock/scroll-lock';
 export { useCva } from './core/forms/use-cva';
 export type { CvaState } from './core/forms/use-cva';
 export { handleRovingFocus } from './core/a11y/roving-focus';

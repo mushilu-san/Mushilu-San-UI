@@ -67,3 +67,25 @@ h6 {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Forced-colors (Windows High Contrast): `box-shadow` is removed, so focus rings drawn with
+ * `outline: none` + `box-shadow` would vanish. Restore a real outline using the system
+ * Highlight color, and keep selected/active state indicators visible with borders.
+ */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+
+  [aria-selected='true'],
+  [aria-current],
+  [aria-pressed='true'],
+  [aria-checked='true'],
+  [data-state='active'],
+  [data-active] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}

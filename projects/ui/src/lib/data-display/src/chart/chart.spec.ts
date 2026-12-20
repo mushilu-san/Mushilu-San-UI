@@ -167,3 +167,20 @@ describe('Chart', () => {
     expect(mockUpdate).toHaveBeenCalled();
   });
 });
+
+describe('Chart a11y (H-A-ba01d2)', () => {
+  it('renders a screen-reader data table of the plotted values', async () => {
+    await renderComponent(Chart, {
+      inputs: {
+        label: 'Sales',
+        data: { labels: ['Jan', 'Feb'], datasets: [{ label: 'Units', data: [3, 5] }] },
+      },
+    });
+    const table = document.querySelector('table.mui-chart__fallback');
+    expect(table).toBeTruthy();
+    expect(table?.textContent).toContain('Jan');
+    expect(table?.textContent).toContain('Units');
+    expect(table?.textContent).toContain('5');
+    expect(document.querySelector('canvas')?.getAttribute('aria-describedby')).toBe(table?.id);
+  });
+});

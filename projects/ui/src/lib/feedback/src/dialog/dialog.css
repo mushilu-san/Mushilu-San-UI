@@ -54,6 +54,7 @@
   flex: 1 1 auto;
   padding: var(--mui-space-2) var(--mui-space-5);
   overflow-y: auto;
+  overscroll-behavior: contain;
   font-size: var(--mui-font-size-base);
   line-height: var(--mui-line-height-base);
 }

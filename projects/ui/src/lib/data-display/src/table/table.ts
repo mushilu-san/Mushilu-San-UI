@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  DestroyRef,
   Directive,
   ElementRef,
   Injector,
@@ -184,6 +185,8 @@ export class Table {
     ...this.labels(),
   }));
   private readonly injector = inject(Injector);
+  private commitTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly clearCommitTimer = inject(DestroyRef).onDestroy(() => clearTimeout(this.commitTimer));
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly editorRef = viewChild<ElementRef<HTMLElement>>('editor');
 
@@ -244,7 +247,8 @@ export class Table {
         this.endEdit(true); // the change event already committed any new choice; Enter on an untouched select keeps the value
       } else if (col.type === 'combobox') {
         // A browser may apply a highlighted suggestion only after keydown: read the value one tick later.
-        setTimeout(() => {
+        clearTimeout(this.commitTimer); // H-B-972f3f: cancelled on destroy / superseded
+        this.commitTimer = setTimeout(() => {
           if (this.isEditing(row, col.key)) this.commit(row, col, el.value, true);
         });
       } else {

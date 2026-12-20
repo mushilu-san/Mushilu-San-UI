@@ -2,7 +2,10 @@ import { Injectable, signal } from '@angular/core';
 import type { ToastOptions, ToastRef } from './toast.types';
 
 const DEFAULT_DURATION = 5000;
-/** Maximum number of toasts rendered at once; oldest are dropped when exceeded. */
+/**
+ * Maximum number of toasts rendered at once. When exceeded, the oldest `info`/`success` toast is
+ * dropped first so unseen `warning`/`danger` toasts are kept; only if there are none is the oldest dropped.
+ */
 const MAX_TOASTS = 5;
 
 @Injectable({ providedIn: 'root' })
@@ -23,7 +26,11 @@ export class ToastService {
     };
     this._toasts.update((list) => {
       const next = [...list, ref];
-      return next.length > MAX_TOASTS ? next.slice(-MAX_TOASTS) : next;
+      while (next.length > MAX_TOASTS) {
+        const droppable = next.findIndex((t) => t.variant === 'info' || t.variant === 'success');
+        next.splice(droppable === -1 ? 0 : droppable, 1);
+      }
+      return next;
     });
     return ref;
   }
