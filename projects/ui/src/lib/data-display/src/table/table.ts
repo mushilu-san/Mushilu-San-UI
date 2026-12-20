@@ -123,9 +123,11 @@ export class Table {
   hiddenColumns = model<readonly string[]>([]);
   /**
    * Row height in px. Above 0, only visible rows are rendered; every row must have this height.
-   * Do not combine with expandable rows.
+   * Expandable rows work too: an expanded row adds `virtualDetailHeight` px.
    */
   virtualRowHeight = input(0, { transform: numberAttribute });
+  /** Height in px of an expanded detail row when `virtualRowHeight` is set; longer content scrolls inside it. */
+  virtualDetailHeight = input(160, { transform: numberAttribute });
   /** Height in px of the scrolling area when `virtualRowHeight` is set. */
   viewportHeight = input(400, { transform: numberAttribute });
 
@@ -440,15 +442,59 @@ export class Table {
     return this.sortedRows().slice(start, start + size);
   });
 
+  /** Sorted indices (in the current page) of expanded rows; only built for windowed tables with details. */
+  private readonly expandedIndices = computed<readonly number[]>(() => {
+    if (this.virtualRowHeight() <= 0 || !this.detail() || this.expanded().size === 0) return [];
+    const out: number[] = [];
+    this.pagedRows().forEach((row, i) => {
+      if (this.isExpanded(row)) out.push(i);
+    });
+    return out;
+  });
+
   protected readonly window = computed(
     () => {
       const total = this.pagedRows().length;
       const height = this.virtualRowHeight();
       if (height <= 0) return { start: 0, end: total, before: 0, after: 0 };
-      const first = Math.floor(this.scrollTop() / height);
-      const start = Math.max(0, Math.min(first, total - 1) - OVERSCAN);
-      const end = Math.min(total, first + Math.ceil(this.viewportHeight() / height) + OVERSCAN);
-      return { start, end, before: start * height, after: (total - end) * height };
+      const detailHeight = this.virtualDetailHeight();
+      const open = this.expandedIndices();
+      // Number of expanded rows strictly before row i (binary search over the sorted indices).
+      const openBefore = (i: number): number => {
+        let lo = 0;
+        let hi = open.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if ((open[mid] ?? 0) < i) lo = mid + 1;
+          else hi = mid;
+        }
+        return lo;
+      };
+      const top = (i: number): number => i * height + openBefore(i) * detailHeight;
+      const bottom = (i: number): number => top(i) + height + (open.includes(i) ? detailHeight : 0);
+      // First row whose bottom edge is below the scroll offset.
+      const scroll = this.scrollTop();
+      let lo = 0;
+      let hi = Math.max(0, total - 1);
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (bottom(mid) > scroll) hi = mid;
+        else lo = mid + 1;
+      }
+      const first = lo;
+      // First row that starts below the bottom of the viewport.
+      const limit = scroll + this.viewportHeight();
+      lo = first;
+      hi = total;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (top(mid) >= limit) hi = mid;
+        else lo = mid + 1;
+      }
+      const start = Math.max(0, first - OVERSCAN);
+      const end = Math.min(total, lo + OVERSCAN);
+      const totalHeight = total * height + open.length * detailHeight;
+      return { start, end, before: top(start), after: totalHeight - top(end) };
     },
     {
       // Scrolling inside the same rows must not re-slice and re-diff the rendered rows.

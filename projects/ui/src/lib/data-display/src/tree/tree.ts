@@ -10,6 +10,7 @@ import {
   inject,
   input,
   model,
+  numberAttribute,
   signal,
 } from '@angular/core';
 import { resolveDirection } from '@mushilu-san/ui';
@@ -57,6 +58,16 @@ export class Tree {
   /** Expanded node ids. Two-way bindable with `[(expanded)]`. */
   expanded = model<string[]>([]);
 
+  /**
+   * Height in px of the scrolling area. Above 0 only the visible nodes are rendered (big trees),
+   * and every node is `itemHeight` tall. Default 0 renders all nodes.
+   */
+  virtualHeight = input(0, { transform: numberAttribute });
+  /** Node height in px when `virtualHeight` is set. Default 44 (the touch target). */
+  itemHeight = input(44, { transform: numberAttribute });
+
+  private readonly scrollTop = signal(0);
+
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly focusedId = signal<string | null>(null);
@@ -83,6 +94,33 @@ export class Tree {
     walk(this.nodes(), null, 1);
     return out;
   });
+
+  protected readonly window = computed(
+    () => {
+      const total = this.visible().length;
+      const viewport = this.virtualHeight();
+      if (viewport <= 0) return { start: 0, end: total, before: 0, after: 0 };
+      const h = this.itemHeight();
+      const first = Math.floor(this.scrollTop() / h);
+      const start = Math.max(0, first - 8);
+      const end = Math.min(total, first + Math.ceil(viewport / h) + 8);
+      return { start, end, before: start * h, after: (total - end) * h };
+    },
+    { equal: (a, b) => a.start === b.start && a.end === b.end && a.after === b.after },
+  );
+
+  protected readonly rendered = computed(() =>
+    this.virtualHeight() > 0
+      ? this.visible().slice(this.window().start, this.window().end)
+      : this.visible(),
+  );
+
+  protected onScroll(event: Event): void {
+    if (this.virtualHeight() <= 0) return;
+    const h = this.itemHeight();
+    // Snap to whole nodes so the signal changes only when a new node scrolls in.
+    this.scrollTop.set(Math.floor((event.currentTarget as HTMLElement).scrollTop / h) * h);
+  }
 
   /** The one node in the tab order. */
   protected readonly tabId = computed(() => {
@@ -204,8 +242,23 @@ export class Tree {
     if (id) this.focusNode(id);
   }
 
+  /** In a windowed tree, scrolls so the node is inside the rendered window (it may not exist yet). */
+  private scrollIntoWindow(id: string): void {
+    const viewport = this.virtualHeight();
+    if (viewport <= 0) return;
+    const list = this.el.nativeElement.querySelector<HTMLElement>('.list');
+    const index = this.visible().findIndex((f) => f.node.id === id);
+    if (!list || index < 0) return;
+    const h = this.itemHeight();
+    const top = index * h;
+    if (top < list.scrollTop) list.scrollTop = top;
+    else if (top + h > list.scrollTop + viewport) list.scrollTop = top + h - viewport;
+    this.scrollTop.set(Math.floor(list.scrollTop / h) * h);
+  }
+
   private focusNode(id: string): void {
     this.focusedId.set(id);
+    this.scrollIntoWindow(id);
     const element = () =>
       Array.from(this.el.nativeElement.querySelectorAll<HTMLElement>('[role="treeitem"]')).find(
         (li) => li.dataset['id'] === id,

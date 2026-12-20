@@ -353,9 +353,21 @@
           </tr>
           @if (detail(); as d) {
             @if (isExpanded(row)) {
-              <tr part="detail-row">
+              <tr
+                part="detail-row"
+                [style.height.px]="virtualRowHeight() > 0 ? virtualDetailHeight() : null"
+              >
                 <td class="mui-table__td" part="detail" [attr.colspan]="columnCount()">
-                  <ng-container *ngTemplateOutlet="d.template; context: { $implicit: row }" />
+                  @if (virtualRowHeight() > 0) {
+                    <div
+                      class="mui-table__detail-scroll"
+                      [style.max-height.px]="virtualDetailHeight()"
+                    >
+                      <ng-container *ngTemplateOutlet="d.template; context: { $implicit: row }" />
+                    </div>
+                  } @else {
+                    <ng-container *ngTemplateOutlet="d.template; context: { $implicit: row }" />
+                  }
                 </td>
               </tr>
             }

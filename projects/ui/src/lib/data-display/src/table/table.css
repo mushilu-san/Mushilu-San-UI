@@ -352,3 +352,9 @@
   outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
   outline-offset: var(--mui-focus-ring-offset);
 }
+
+/* Detail content in a windowed table scrolls inside its fixed-height row. */
+.mui-table__detail-scroll {
+  overflow: auto;
+  box-sizing: border-box;
+}

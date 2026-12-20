@@ -254,3 +254,27 @@ describe('Table features', () => {
     expect(firstCells()).not.toContain('n0');
   });
 });
+
+describe('Table virtual scroll with detail rows (H-P-bfbe34)', () => {
+  it('keeps spacer + row heights consistent when a row is expanded', async () => {
+    const rows = Array.from({ length: 1000 }, (_, i) => ({ id: i, name: `Row ${i}` }));
+    await renderTemplate(
+      `<mui-table [columns]="cols" [rows]="rows" rowKey="id" [virtualRowHeight]="40" [viewportHeight]="400" [virtualDetailHeight]="160">
+         <ng-template muiTableDetail let-row>Detail {{ row.name }}</ng-template>
+       </mui-table>`,
+      {
+        imports: [Table, TableDetail],
+        componentProperties: { cols: [{ key: 'name', label: 'Name' }], rows },
+      },
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Toggle details, row 1' }));
+    expect(screen.getByText('Detail Row 0')).toBeInTheDocument();
+    const spacers = Array.from(
+      document.querySelectorAll<HTMLElement>('tr[aria-hidden="true"]'),
+    ).map((tr) => parseFloat(tr.style.height || '0'));
+    const rendered = document.querySelectorAll('[part="tr"]').length;
+    expect(rendered).toBeLessThan(40);
+    const total = spacers.reduce((a, b) => a + b, 0) + rendered * 40 + 160;
+    expect(total).toBe(1000 * 40 + 160);
+  });
+});
