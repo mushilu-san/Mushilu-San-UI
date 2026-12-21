@@ -1,0 +1,40 @@
+:host {
+  display: block;
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-sans);
+  font-size: var(--mui-font-size-sm);
+}
+
+summary,
+.title {
+  font-weight: 600;
+}
+
+summary {
+  min-block-size: var(--mui-touch-target);
+  line-height: var(--mui-touch-target);
+  cursor: pointer;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding-inline-start: calc(var(--mui-toc-indent, 0) * var(--mui-space-4));
+}
+
+a {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--mui-touch-target);
+  color: inherit;
+}
+
+a:focus-visible,
+summary:focus-visible {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: var(--mui-focus-ring-offset);
+}

@@ -21,5 +21,6 @@
       <figcaption class="caption" part="caption">{{ c }}</figcaption>
     }
   </figure>
+  <ng-content select="[slot=footer]" />
   <button type="button" class="close" part="close" (click)="close()">{{ closeLabel() }}</button>
 </dialog>

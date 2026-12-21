@@ -86,3 +86,10 @@ export type {
   StatusGridColumnSet,
   StatusGridLabels,
 } from './status-grid/status-grid.types';
+
+// Heading
+export { Heading } from './heading/heading';
+export type { HeadingSize } from './heading/heading';
+
+// EntryCard
+export { EntryCard } from './entry-card/entry-card';

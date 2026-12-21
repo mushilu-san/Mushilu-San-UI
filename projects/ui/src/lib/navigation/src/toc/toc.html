@@ -1,0 +1,20 @@
+<ng-template #list>
+  <ul part="list">
+    @for (item of items(); track item.id) {
+      <li [style.--mui-toc-indent]="indent(item)">
+        <a part="link" [attr.href]="path + '#' + item.id">{{ item.text }}</a>
+      </li>
+    }
+  </ul>
+</ng-template>
+<nav [attr.aria-label]="label()">
+  @if (collapsible()) {
+    <details [open]="open()">
+      <summary part="title">{{ label() }}</summary>
+      <ng-container [ngTemplateOutlet]="list" />
+    </details>
+  } @else {
+    <div class="title" part="title" aria-hidden="true">{{ label() }}</div>
+    <ng-container [ngTemplateOutlet]="list" />
+  }
+</nav>

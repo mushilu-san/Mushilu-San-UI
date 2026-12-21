@@ -33,3 +33,8 @@ export { SiteHeader } from './site-header/site-header';
 export { Pager } from './pager/pager';
 export { PagerLink } from './pager/pager-link';
 export type { PagerDirection } from './pager/pager.types';
+
+export { SiteFooter } from './site-footer/site-footer';
+
+export { Toc } from './toc/toc';
+export type { TocItem } from './toc/toc';

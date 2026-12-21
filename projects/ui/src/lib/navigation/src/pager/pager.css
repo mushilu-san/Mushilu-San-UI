@@ -3,3 +3,36 @@
   justify-content: space-between;
   gap: var(--mui-space-4);
 }
+
+.status {
+  align-self: center;
+  margin-inline: auto;
+  color: var(--mui-color-text-muted);
+  font-size: var(--mui-font-size-sm);
+}
+
+:host ::ng-deep > [data-direction='previous'] {
+  order: -1;
+}
+
+:host ::ng-deep > [data-direction='next'] {
+  order: 1;
+}
+
+:host([data-compact]) {
+  align-items: center;
+  gap: var(--mui-space-2);
+}
+
+:host([data-compact]) ::ng-deep .text {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:host([data-compact]) ::ng-deep > a {
+  justify-content: center;
+}

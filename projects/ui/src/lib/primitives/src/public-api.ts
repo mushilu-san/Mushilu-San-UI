@@ -22,3 +22,6 @@ export type { AvatarSize, AvatarShape } from './avatar/avatar.types';
 
 export { CopyButton } from './copy-button/copy-button';
 export { Kbd } from './kbd/kbd';
+
+export { CodeBlock } from './code-block/code-block';
+export { Meta } from './meta/meta';

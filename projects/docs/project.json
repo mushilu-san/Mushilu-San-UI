@@ -33,6 +33,7 @@
         "styles": [
           "projects/ui/src/styles/reset.css",
           "projects/ui/src/styles/tokens.css",
+          "projects/ui/src/styles/prose.css",
           "projects/docs/src/styles.css"
         ],
         "assets": [

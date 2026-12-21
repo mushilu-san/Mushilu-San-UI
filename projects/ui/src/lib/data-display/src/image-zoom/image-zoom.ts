@@ -9,6 +9,7 @@ import {
 
 /**
  * ImageZoom — a thumbnail button that opens the image enlarged in a modal dialog.
+ * Project `[slot=footer]` content (e.g. an "open original" link) under the enlarged image.
  * Built on the native `<dialog>`: focus is trapped, Escape closes and focus returns to the trigger.
  */
 @Component({

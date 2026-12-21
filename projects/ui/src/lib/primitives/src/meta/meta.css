@@ -1,0 +1,13 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--mui-color-text-muted);
+  font-family: var(--mui-font-sans);
+  font-size: var(--mui-font-size-sm);
+}
+
+:host ::ng-deep > * + *::before {
+  content: '·' / '';
+  margin-inline: var(--mui-space-2);
+}
