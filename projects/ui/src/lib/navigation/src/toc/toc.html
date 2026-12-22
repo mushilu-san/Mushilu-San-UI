@@ -2,7 +2,7 @@
   <ul part="list">
     @for (item of items(); track item.id) {
       <li [style.--mui-toc-indent]="indent(item)">
-        <a part="link" [attr.href]="path + '#' + item.id">{{ item.text }}</a>
+        <a part="link" [attr.href]="href(item)">{{ item.text }}</a>
       </li>
     }
   </ul>
