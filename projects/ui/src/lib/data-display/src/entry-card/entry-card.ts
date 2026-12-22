@@ -10,7 +10,7 @@ import { NgTemplateOutlet } from '@angular/common';
 
 /**
  * EntryCard — a listing card: a real heading (optionally a link covering the card), a summary and
- * a `[slot=meta]` row. Set `lang` / `dir` on the element for mixed-language lists.
+ * a `[slot=meta]` row. Optional `[slot=media]` renders first and `[slot=eyebrow]` above the title. Set `lang` / `dir` on the element for mixed-language lists.
  *
  * Usage:
  *   <mui-entry-card heading="Title" href="/post" [headingLevel]="3" summary="Short text">
@@ -46,5 +46,8 @@ export class EntryCard {
   variant = input<'card' | 'row'>('card');
 
   /** The link was clicked. Call `preventDefault()` on the event to route in-app instead. */
+  /** `view-transition-name` set on the title, to morph it into the destination page's title. */
+  titleTransitionName = input<string | undefined>(undefined);
+
   readonly clicked = output<MouseEvent>();
 }

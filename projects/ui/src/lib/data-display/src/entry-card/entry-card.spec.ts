@@ -48,4 +48,19 @@ describe('EntryCard', () => {
     });
     expect(container.querySelector('mui-entry-card')).toHaveAttribute('data-variant', 'row');
   });
+
+  it('projects media and eyebrow before the title and sets the view transition name', async () => {
+    await renderTemplate(
+      '<mui-entry-card heading="Post" titleTransitionName="post-1"><img slot="media" alt="" src="x.png" /><span slot="eyebrow">May · 4 min</span></mui-entry-card>',
+      { imports: [EntryCard] },
+    );
+    const heading = screen.getByRole('heading', { name: 'Post' });
+    const media = document.querySelector('img') as HTMLElement;
+    const eyebrow = screen.getByText('May · 4 min');
+    const follows = (a: Node, b: Node) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(media, eyebrow)).toBe(true);
+    expect(follows(eyebrow, heading)).toBe(true);
+    expect(heading.style.getPropertyValue('view-transition-name')).toBe('post-1');
+  });
 });
