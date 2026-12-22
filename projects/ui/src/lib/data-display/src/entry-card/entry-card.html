@@ -1,23 +1,58 @@
 <ng-template #title>
   @if (href(); as h) {
-    <a class="link" part="link" [attr.href]="h" (click)="clicked.emit($event)">{{ heading() }}</a>
+    <a
+      class="link"
+      part="link"
+      [attr.href]="h"
+      [attr.hreflang]="hreflang() ?? null"
+      (click)="clicked.emit($event)"
+      >{{ heading() }}</a
+    >
   } @else {
     {{ heading() }}
   }
 </ng-template>
 @switch (headingLevel()) {
   @case (3) {
-    <h3 class="title" part="title"><ng-container [ngTemplateOutlet]="title" /></h3>
+    <h3
+      class="title"
+      part="title"
+      [attr.lang]="headingLang() ?? null"
+      [attr.dir]="headingDir() ?? null"
+    >
+      <ng-container [ngTemplateOutlet]="title" />
+    </h3>
   }
   @case (4) {
-    <h4 class="title" part="title"><ng-container [ngTemplateOutlet]="title" /></h4>
+    <h4
+      class="title"
+      part="title"
+      [attr.lang]="headingLang() ?? null"
+      [attr.dir]="headingDir() ?? null"
+    >
+      <ng-container [ngTemplateOutlet]="title" />
+    </h4>
   }
   @default {
-    <h2 class="title" part="title"><ng-container [ngTemplateOutlet]="title" /></h2>
+    <h2
+      class="title"
+      part="title"
+      [attr.lang]="headingLang() ?? null"
+      [attr.dir]="headingDir() ?? null"
+    >
+      <ng-container [ngTemplateOutlet]="title" />
+    </h2>
   }
 }
 @if (summary(); as s) {
-  <p class="summary" part="summary">{{ s }}</p>
+  <p
+    class="summary"
+    part="summary"
+    [attr.lang]="headingLang() ?? null"
+    [attr.dir]="headingDir() ?? null"
+  >
+    {{ s }}
+  </p>
 }
 <div class="meta" part="meta"><ng-content select="[slot=meta]" /></div>
 <ng-content />

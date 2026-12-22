@@ -7,14 +7,38 @@
     }
   </ul>
 </ng-template>
+<ng-template #titleText>
+  @switch (headingLevel()) {
+    @case (2) {
+      <h2 class="heading">{{ label() }}</h2>
+    }
+    @case (3) {
+      <h3 class="heading">{{ label() }}</h3>
+    }
+    @case (4) {
+      <h4 class="heading">{{ label() }}</h4>
+    }
+    @case (5) {
+      <h5 class="heading">{{ label() }}</h5>
+    }
+    @case (6) {
+      <h6 class="heading">{{ label() }}</h6>
+    }
+    @default {
+      {{ label() }}
+    }
+  }
+</ng-template>
 <nav [attr.aria-label]="label()">
   @if (collapsible()) {
     <details [open]="open()">
-      <summary part="title">{{ label() }}</summary>
+      <summary part="title"><ng-container [ngTemplateOutlet]="titleText" /></summary>
       <ng-container [ngTemplateOutlet]="list" />
     </details>
   } @else {
-    <div class="title" part="title" aria-hidden="true">{{ label() }}</div>
+    <div class="title" part="title" [attr.aria-hidden]="headingLevel() ? null : 'true'">
+      <ng-container [ngTemplateOutlet]="titleText" />
+    </div>
     <ng-container [ngTemplateOutlet]="list" />
   }
 </nav>

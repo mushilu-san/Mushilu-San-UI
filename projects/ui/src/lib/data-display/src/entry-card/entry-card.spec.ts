@@ -27,4 +27,25 @@ describe('EntryCard', () => {
     fireEvent.click(link);
     expect(onClick).toHaveBeenCalled();
   });
+
+  it('sets hreflang on the link and lang/dir on heading and summary only', async () => {
+    const { container } = await renderTemplate(
+      '<mui-entry-card heading="שלום" href="/he" hreflang="he" headingLang="he" headingDir="rtl" summary="תקציר"><span slot="meta">May</span></mui-entry-card>',
+      { imports: [EntryCard] },
+    );
+    expect(screen.getByRole('link')).toHaveAttribute('hreflang', 'he');
+    const h = screen.getByRole('heading');
+    expect(h).toHaveAttribute('lang', 'he');
+    expect(h).toHaveAttribute('dir', 'rtl');
+    expect(screen.getByText('תקציר')).toHaveAttribute('dir', 'rtl');
+    expect(screen.getByText('May').closest('.meta')).not.toHaveAttribute('dir');
+    expect(container.querySelector('mui-entry-card')).not.toHaveAttribute('lang');
+  });
+
+  it('reflects the row variant', async () => {
+    const { container } = await renderTemplate('<mui-entry-card heading="P" variant="row" />', {
+      imports: [EntryCard],
+    });
+    expect(container.querySelector('mui-entry-card')).toHaveAttribute('data-variant', 'row');
+  });
 });

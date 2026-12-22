@@ -67,3 +67,20 @@
   position: relative;
   z-index: 1;
 }
+
+/* Row variant: borderless, one-line summary, hover tint. */
+:host([data-variant='row']) {
+  border-color: transparent;
+  border-radius: var(--mui-radius-md);
+  background-color: transparent;
+}
+
+:host([data-variant='row']:hover) {
+  background-color: color-mix(in srgb, var(--mui-color-text) 6%, transparent);
+}
+
+:host([data-variant='row']) .summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

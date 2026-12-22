@@ -19,6 +19,7 @@ import {
   selector: 'mui-pager',
   standalone: true,
   template: `<ng-content />
+    <ng-content select="[slot=title]" />
     @if (status()) {
       <span class="status" part="status">{{ status() }}</span>
     }`,

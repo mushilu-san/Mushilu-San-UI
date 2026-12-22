@@ -25,7 +25,7 @@ import { NgTemplateOutlet } from '@angular/common';
   imports: [NgTemplateOutlet],
   templateUrl: './entry-card.html',
   styleUrl: './entry-card.css',
-  host: { '[attr.part]': '"root"' },
+  host: { '[attr.part]': '"root"', '[attr.data-variant]': 'variant()' },
 })
 export class EntryCard {
   /** Title text. */
@@ -36,6 +36,14 @@ export class EntryCard {
   href = input<string | undefined>(undefined);
   /** Short text under the title. */
   summary = input<string | undefined>(undefined);
+  /** `hreflang` of the title link, for entries shown in another language. */
+  hreflang = input<string | undefined>(undefined);
+  /** `lang` applied to the heading and summary only, so the meta row keeps the page language. */
+  headingLang = input<string | undefined>(undefined);
+  /** `dir` applied to the heading and summary only. */
+  headingDir = input<'ltr' | 'rtl' | 'auto' | undefined>(undefined);
+  /** `card` (default) is boxed; `row` is a borderless compact row with a one-line summary. */
+  variant = input<'card' | 'row'>('card');
 
   /** The link was clicked. Call `preventDefault()` on the event to route in-app instead. */
   readonly clicked = output<MouseEvent>();

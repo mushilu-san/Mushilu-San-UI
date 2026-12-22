@@ -5,6 +5,7 @@ import {
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
+  numberAttribute,
   computed,
   inject,
   input,
@@ -35,8 +36,18 @@ export class Toc {
   items = input.required<TocItem[]>();
   /** Title and accessible name (translate it). */
   label = input<string>('On this page');
-  /** Put the list in a disclosure that starts closed on screens narrower than 48rem. */
+  /** Put the list in a disclosure that starts closed on screens narrower than `breakpoint` (48rem). */
   collapsible = input(false, { transform: booleanAttribute });
+
+  /** Viewport width (any CSS length) from which a `collapsible` list starts open. Default `48rem`. */
+  breakpoint = input<string>('48rem');
+  /** Renders the title as a heading of this level (2–6) so it appears in the document outline. */
+  headingLevel = input<number | undefined, unknown>(undefined, {
+    transform: (v: unknown) => {
+      const n = numberAttribute(v, 0);
+      return n >= 2 && n <= 6 ? n : undefined;
+    },
+  });
 
   private readonly doc = inject(DOCUMENT);
   /** Keeps `#id` links on the current page even with `<base href="/">`. */
@@ -46,7 +57,7 @@ export class Toc {
 
   constructor() {
     afterNextRender(() => {
-      const query = this.doc.defaultView?.matchMedia?.('(min-width: 48rem)');
+      const query = this.doc.defaultView?.matchMedia?.(`(min-width: ${this.breakpoint()})`);
       if (query && !query.matches) this.open.set(false);
     });
   }
