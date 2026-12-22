@@ -16,4 +16,13 @@ describe('Pager compact series bar', () => {
     expect(screen.getByRole('link', { name: 'Part 1' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Series' })).toHaveAttribute('data-compact');
   });
+
+  it('projects [slot=title] content before the status', async () => {
+    await renderTemplate(
+      '<mui-pager compact status="Part 3 of 9"><a slot="title" href="/s">Series</a></mui-pager>',
+      { imports: [Pager] },
+    );
+    const title = screen.getByRole('link', { name: 'Series' });
+    expect(title.nextElementSibling).toHaveTextContent('Part 3 of 9');
+  });
 });

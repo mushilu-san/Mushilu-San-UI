@@ -38,3 +38,9 @@ summary:focus-visible {
   outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
   outline-offset: var(--mui-focus-ring-offset);
 }
+
+.heading {
+  display: inline;
+  margin: 0;
+  font: inherit;
+}
