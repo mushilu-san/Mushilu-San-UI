@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  margin: 0;
+  font-family: var(--mui-font-sans);
+  color: var(--mui-color-text);
+}
+
+:host(h1:not([data-size])),
+:host([data-size='h1']) {
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+:host(h2:not([data-size])),
+:host([data-size='h2']) {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+:host(h3:not([data-size])),
+:host([data-size='h3']) {
+  font-size: var(--mui-font-size-xl);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+:host(h4:not([data-size])),
+:host(h5:not([data-size])),
+:host(h6:not([data-size])),
+:host([data-size='h4']) {
+  font-size: var(--mui-font-size-lg);
+  font-weight: 600;
+  line-height: 1.4;
+}

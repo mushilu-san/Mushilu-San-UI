@@ -35,7 +35,7 @@
         "browserTarget": "ui:build",
         "compodoc": false,
         "port": 6006,
-        "styles": ["projects/ui/src/styles/tokens.css"]
+        "styles": ["projects/ui/src/styles/tokens.css", "projects/ui/src/styles/prose.css"]
       }
     },
     "build-storybook": {
@@ -45,7 +45,7 @@
         "browserTarget": "ui:build",
         "compodoc": false,
         "outputDir": "storybook-static",
-        "styles": ["projects/ui/src/styles/tokens.css"]
+        "styles": ["projects/ui/src/styles/tokens.css", "projects/ui/src/styles/prose.css"]
       }
     },
     "lint": {

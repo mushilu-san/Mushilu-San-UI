@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  booleanAttribute,
+  input,
+} from '@angular/core';
 
 /**
  * Pager — previous / next navigation landmark holding up to two `a[muiPagerLink]` items.
@@ -12,7 +18,10 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@a
 @Component({
   selector: 'mui-pager',
   standalone: true,
-  template: '<ng-content />',
+  template: `<ng-content />
+    @if (status()) {
+      <span class="status" part="status">{{ status() }}</span>
+    }`,
   styleUrl: './pager.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
@@ -20,9 +29,14 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@a
     role: 'navigation',
     '[attr.aria-label]': 'label()',
     '[attr.part]': '"root"',
+    '[attr.data-compact]': 'compact() ? "" : null',
   },
 })
 export class Pager {
   /** Accessible name of the navigation landmark (translate it). */
   label = input<string>('Pagination');
+  /** Text shown between the links, e.g. "Part 2 of 5" (translate it). */
+  status = input<string | undefined>(undefined);
+  /** Single-row bar with arrow-only links; link titles stay available to screen readers. */
+  compact = input(false, { transform: booleanAttribute });
 }

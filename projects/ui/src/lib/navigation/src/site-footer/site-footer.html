@@ -1,0 +1,10 @@
+<footer part="footer">
+  <div class="columns" part="columns">
+    <div class="about" part="about"><ng-content select="[slot=about]" /></div>
+    <ng-content select="[slot=links]" />
+  </div>
+  <div class="bottom" part="bottom">
+    <div part="copyright"><ng-content select="[slot=copyright]" /></div>
+    <div class="legal" part="legal"><ng-content select="[slot=legal]" /></div>
+  </div>
+</footer>

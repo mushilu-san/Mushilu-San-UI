@@ -16,6 +16,14 @@ beforeAll(() => {
 const tpl = '<mui-image-zoom src="/a.jpg" alt="A cert" caption="Issued 2026" />';
 
 describe('ImageZoom', () => {
+  it('projects footer content into the dialog', async () => {
+    await renderTemplate(
+      '<mui-image-zoom src="/a.jpg" alt="A"><a slot="footer" href="/a.pdf">Original</a></mui-image-zoom>',
+      { imports: [ImageZoom] },
+    );
+    expect(document.querySelector('dialog a')).toHaveAttribute('href', '/a.pdf');
+  });
+
   it('renders a trigger button named with the enlarge label and alt', async () => {
     await renderTemplate(tpl, { imports: [ImageZoom] });
     const btn = screen.getByRole('button', { name: 'Enlarge image: A cert' });

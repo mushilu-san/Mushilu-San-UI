@@ -1,0 +1,157 @@
+/*
+ * Prose styles for pre-rendered HTML (Markdown output, CMS bodies). Plain CSS, so it applies to
+ * content inserted with [innerHTML]. Import once, after tokens.css, and add `class="mui-prose"`.
+ */
+.mui-prose {
+  max-inline-size: var(--mui-prose-measure, 70ch);
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-sans);
+  font-size: var(--mui-font-size-base);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+.mui-prose > :first-child {
+  margin-block-start: 0;
+}
+
+.mui-prose > :last-child {
+  margin-block-end: 0;
+}
+
+.mui-prose :where(p, ul, ol, dl, blockquote, pre, table, figure, hr, .mui-code-block) {
+  margin-block: 0 var(--mui-space-4);
+}
+
+.mui-prose :where(h1, h2, h3, h4, h5, h6) {
+  margin-block: var(--mui-space-8) var(--mui-space-3);
+  line-height: 1.25;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.mui-prose :where(h1) {
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+}
+
+.mui-prose :where(h2) {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.mui-prose :where(h3) {
+  font-size: var(--mui-font-size-xl);
+}
+
+.mui-prose :where(h4, h5, h6) {
+  font-size: var(--mui-font-size-lg);
+}
+
+.mui-prose :where(ul, ol) {
+  padding-inline-start: var(--mui-space-6);
+}
+
+.mui-prose :where(li + li) {
+  margin-block-start: var(--mui-space-1);
+}
+
+.mui-prose :where(dt) {
+  font-weight: 600;
+}
+
+.mui-prose :where(dd) {
+  margin-inline-start: var(--mui-space-4);
+}
+
+.mui-prose :where(a) {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--mui-color-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+.mui-prose :where(a:focus-visible, pre:focus-visible) {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: var(--mui-focus-ring-offset);
+}
+
+.mui-prose :where(blockquote) {
+  margin-inline: 0;
+  padding-inline-start: var(--mui-space-4);
+  border-inline-start: 3px solid var(--mui-color-border);
+  color: var(--mui-color-text-muted);
+}
+
+.mui-prose :where(code, kbd) {
+  font-family: var(--mui-font-mono, monospace);
+  font-size: 0.875em;
+}
+
+.mui-prose :where(:not(pre) > code, kbd) {
+  padding: 0.15em 0.35em;
+  border-radius: var(--mui-radius-sm);
+  background-color: color-mix(in srgb, var(--mui-color-text) 8%, transparent);
+  unicode-bidi: isolate;
+}
+
+/* Code always reads left to right, also on RTL pages. */
+.mui-prose :where(pre) {
+  direction: ltr;
+  text-align: start;
+  overflow-x: auto;
+  padding: var(--mui-space-4);
+  border: 1px solid var(--mui-color-border);
+  border-radius: var(--mui-radius-md);
+  background-color: var(--mui-color-surface-raised);
+  line-height: 1.5;
+}
+
+.mui-prose :where(img, video) {
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--mui-radius-md);
+}
+
+.mui-prose :where(figure) {
+  margin-inline: 0;
+}
+
+.mui-prose :where(figcaption) {
+  color: var(--mui-color-text-muted);
+  font-size: var(--mui-font-size-sm);
+}
+
+.mui-prose :where(table) {
+  display: block;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.mui-prose :where(th, td) {
+  padding: var(--mui-space-2) var(--mui-space-3);
+  border: 1px solid var(--mui-color-border);
+  text-align: start;
+}
+
+.mui-prose :where(hr) {
+  border: 0;
+  border-block-start: 1px solid var(--mui-color-border);
+}
+
+/* Frame added by the muiCodeBlock directive. */
+.mui-code-block {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-block-end: var(--mui-space-4);
+}
+
+.mui-code-block > mui-copy-button {
+  align-self: flex-end;
+  margin-block-end: var(--mui-space-1);
+}
+
+.mui-code-block > pre {
+  margin: 0;
+}

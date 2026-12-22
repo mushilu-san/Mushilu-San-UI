@@ -1,0 +1,54 @@
+:host {
+  display: block;
+  border-block-start: 1px solid var(--mui-color-border);
+  background-color: var(--mui-color-surface);
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-sans);
+  font-size: var(--mui-font-size-sm);
+}
+
+footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mui-space-6);
+  padding: var(--mui-space-8) var(--mui-space-4);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: var(--mui-space-6);
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--mui-space-3);
+  color: var(--mui-color-text-muted);
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mui-space-4);
+}
+
+:host ::ng-deep a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--mui-touch-target);
+  min-inline-size: var(--mui-touch-target);
+  color: inherit;
+}
+
+:host ::ng-deep a:focus-visible {
+  outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
+  outline-offset: var(--mui-focus-ring-offset);
+}
+
+:host ::ng-deep [slot='links'] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
