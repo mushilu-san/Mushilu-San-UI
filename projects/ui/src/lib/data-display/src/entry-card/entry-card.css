@@ -33,8 +33,28 @@
   color: var(--mui-color-text-muted);
 }
 
-.meta:empty {
+.meta:empty,
+.media:empty,
+.eyebrow:empty {
   display: none;
+}
+
+.eyebrow {
+  font-size: var(--mui-font-size-sm);
+  color: var(--mui-color-text-muted);
+}
+
+.media {
+  overflow: hidden;
+  margin: calc(var(--mui-space-4) * -1) calc(var(--mui-space-4) * -1) var(--mui-space-1);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+
+.media ::ng-deep img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 .link {

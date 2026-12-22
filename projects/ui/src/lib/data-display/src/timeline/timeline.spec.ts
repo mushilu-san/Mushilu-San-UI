@@ -15,4 +15,13 @@ describe('Timeline', () => {
     expect(screen.getByText('May')).toBeInTheDocument();
     expect(screen.getByText('Done')).toBeInTheDocument();
   });
+
+  it('renders the heading as a real heading when headingLevel is set', async () => {
+    await renderTemplate(
+      '<mui-timeline><mui-timeline-item heading="Role" headingLevel="3" /><mui-timeline-item heading="Plain" /></mui-timeline>',
+      { imports: [Timeline, TimelineItem] },
+    );
+    expect(screen.getByRole('heading', { level: 3, name: 'Role' })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
+  });
 });

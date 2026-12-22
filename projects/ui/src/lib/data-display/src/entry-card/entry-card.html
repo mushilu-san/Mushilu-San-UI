@@ -12,6 +12,8 @@
     {{ heading() }}
   }
 </ng-template>
+<div class="media" part="media"><ng-content select="[slot=media]" /></div>
+<div class="eyebrow" part="eyebrow"><ng-content select="[slot=eyebrow]" /></div>
 @switch (headingLevel()) {
   @case (3) {
     <h3
@@ -19,6 +21,7 @@
       part="title"
       [attr.lang]="headingLang() ?? null"
       [attr.dir]="headingDir() ?? null"
+      [style.view-transition-name]="titleTransitionName() ?? null"
     >
       <ng-container [ngTemplateOutlet]="title" />
     </h3>
@@ -29,6 +32,7 @@
       part="title"
       [attr.lang]="headingLang() ?? null"
       [attr.dir]="headingDir() ?? null"
+      [style.view-transition-name]="titleTransitionName() ?? null"
     >
       <ng-container [ngTemplateOutlet]="title" />
     </h4>
@@ -39,6 +43,7 @@
       part="title"
       [attr.lang]="headingLang() ?? null"
       [attr.dir]="headingDir() ?? null"
+      [style.view-transition-name]="titleTransitionName() ?? null"
     >
       <ng-container [ngTemplateOutlet]="title" />
     </h2>

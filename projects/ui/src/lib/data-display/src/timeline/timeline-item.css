@@ -47,5 +47,7 @@
 }
 
 .heading {
+  margin: 0;
+  font-size: inherit;
   font-weight: var(--mui-font-weight-semibold);
 }
