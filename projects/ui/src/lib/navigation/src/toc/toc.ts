@@ -50,8 +50,6 @@ export class Toc {
   });
 
   private readonly doc = inject(DOCUMENT);
-  /** Keeps `#id` links on the current page even with `<base href="/">`. */
-  protected readonly path = this.doc.location?.pathname ?? '';
   protected readonly open = signal(true);
   private readonly minDepth = computed(() => Math.min(...this.items().map((i) => i.depth)));
 
@@ -60,6 +58,11 @@ export class Toc {
       const query = this.doc.defaultView?.matchMedia?.(`(min-width: ${this.breakpoint()})`);
       if (query && !query.matches) this.open.set(false);
     });
+  }
+
+  /** Keeps `#id` links on the current page even with `<base href="/">`; the path is read on each render so in-app navigation can't leave it stale. */
+  protected href(item: TocItem): string {
+    return `${this.doc.location?.pathname ?? ''}#${item.id}`;
   }
 
   protected indent(item: TocItem): number {

@@ -24,6 +24,21 @@ describe('Toc', () => {
     );
   });
 
+  it('re-reads the path when items change after in-app navigation', async () => {
+    const { rerender } = await renderTemplate(`<mui-toc [items]="items" />`, {
+      imports: [Toc],
+      componentProperties: { items },
+    });
+    const before = location.pathname;
+    history.pushState({}, '', '/posts/b');
+    try {
+      await rerender({ componentProperties: { items: [{ id: 'z', text: 'Zeta', depth: 2 }] } });
+      expect(screen.getByRole('link', { name: 'Zeta' })).toHaveAttribute('href', '/posts/b#z');
+    } finally {
+      history.pushState({}, '', before);
+    }
+  });
+
   it('indents deeper items', async () => {
     await render();
     const li = screen.getByRole('link', { name: 'Beta' }).parentElement as HTMLElement;
