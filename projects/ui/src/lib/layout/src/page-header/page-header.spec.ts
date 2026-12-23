@@ -21,3 +21,10 @@ describe('PageHeader level', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Sub' })).toBeInTheDocument();
   });
 });
+
+describe('PageHeader element', () => {
+  it('renders a native heading element', async () => {
+    await renderTemplate('<mui-page-header heading="Real" level="3" />', { imports: [PageHeader] });
+    expect(screen.getByRole('heading', { name: 'Real' }).tagName).toBe('H3');
+  });
+});

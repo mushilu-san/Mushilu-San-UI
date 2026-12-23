@@ -7,8 +7,9 @@ import {
 } from '@angular/core';
 import type { ContainerSize } from './container.types';
 
+/** Centered, width-capped wrapper. Use `<section muiContainer>` to keep semantic elements. Set `--mui-container-gutter` to change the inline padding. */
 @Component({
-  selector: 'mui-container',
+  selector: 'mui-container, [muiContainer]',
   standalone: true,
   template: '<ng-content />',
   styleUrl: './container.css',

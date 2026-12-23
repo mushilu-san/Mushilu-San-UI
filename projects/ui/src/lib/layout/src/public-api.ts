@@ -24,5 +24,7 @@ export { SidebarItem } from './sidebar/sidebar-item';
 export { SidebarTrigger } from './sidebar/sidebar-trigger';
 export { PageHeader } from './page-header/page-header';
 
+export { Hero } from './hero/hero';
+
 export { AppShell } from './app-shell/app-shell';
 export type { ShellNavItem, ShellDirection, ShellNavigate } from './app-shell/app-shell.types';

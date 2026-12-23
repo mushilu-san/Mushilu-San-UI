@@ -67,6 +67,20 @@
 }
 
 /* ----------------------------------------------------------------
+   Plain — no box; follows the hover rules so it never lifts
+   ---------------------------------------------------------------- */
+:host([data-variant='plain']),
+:host([data-variant='plain']):hover {
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+:host([data-accent]) {
+  border-block-start: 2px solid var(--mui-card-accent-color, var(--mui-color-primary));
+}
+
+/* ----------------------------------------------------------------
    Reduced motion
    ---------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {

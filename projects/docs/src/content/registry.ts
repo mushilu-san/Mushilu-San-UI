@@ -626,6 +626,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     load: () => import('./components/description-list/description-list.docs').then((m) => m.doc),
   },
   {
+    slug: 'hero',
+    name: 'Hero',
+    group: 'layout',
+    summary: 'Page opener with name, headline, facts, actions and photo.',
+    load: () => import('./components/hero/hero.docs').then((m) => m.doc),
+  },
+  {
     slug: 'page-header',
     name: 'Page header',
     group: 'layout',

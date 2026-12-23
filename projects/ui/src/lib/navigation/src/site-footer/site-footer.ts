@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/
 
 /**
  * SiteFooter — page footer with slots: `[slot=about]`, `[slot=links]` (one `<nav>` per section),
- * `[slot=legal]` and `[slot=copyright]`. Columns stack on narrow screens.
+ * `[slot=legal]` and `[slot=copyright]`. For a contact band above them, use `[slot=contact]` (heading and
+ * text) and `[slot=actions]` (buttons). Columns and band wrap on narrow screens. Set
+ * `--mui-site-footer-bg` for a muted background.
  */
 @Component({
   selector: 'mui-site-footer',

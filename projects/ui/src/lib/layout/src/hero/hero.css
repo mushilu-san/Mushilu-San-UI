@@ -1,0 +1,76 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mui-space-6);
+  padding-block: var(--mui-space-8);
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-sans);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mui-space-3);
+  min-width: 0;
+}
+
+.title,
+.headline,
+.tagline {
+  margin: 0;
+}
+
+.title {
+  font-size: var(--mui-font-size-3xl);
+  font-weight: var(--mui-font-weight-bold);
+  line-height: var(--mui-line-height-tight);
+}
+
+.headline {
+  font-size: var(--mui-font-size-xl);
+}
+
+.tagline {
+  color: var(--mui-color-text-muted);
+}
+
+.facts,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mui-space-3);
+}
+
+.media {
+  flex: none;
+  overflow: hidden;
+  inline-size: var(--mui-hero-media-size, 7rem);
+  aspect-ratio: 1;
+  border-radius: var(--mui-radius-lg);
+}
+
+.media ::ng-deep img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.media:empty,
+.facts:empty,
+.actions:empty {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  :host {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .media {
+    inline-size: var(--mui-hero-media-size, 16rem);
+  }
+}
