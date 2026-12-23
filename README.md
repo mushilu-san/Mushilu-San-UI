@@ -58,16 +58,16 @@ export class SaveAction {}
 
 Each group is an independent, tree-shakable bundle with its own size budget.
 
-| Import                         | Components                                                                                  |
-| ------------------------------ | ------------------------------------------------------------------------------------------- |
-| `@mushilu-san/ui/primitives`   | Button, Icon, Badge, Spinner, Divider, Avatar                                               |
-| `@mushilu-san/ui/forms`        | Input, Select, Checkbox, Radio, Textarea, Toggle, Slider, DatePicker, Calendar, InputOtp, … |
-| `@mushilu-san/ui/layout`       | Container, Stack, Grid, Spacer, ScrollArea, Resizable, AspectRatio, Sidebar                 |
-| `@mushilu-san/ui/navigation`   | Breadcrumb, Tabs, Pagination, NavLink, NavigationMenu, Menubar                              |
-| `@mushilu-san/ui/feedback`     | Alert, Progress, Skeleton, Toast, Dialog, AlertDialog, Sheet                                |
-| `@mushilu-san/ui/data-display` | Card, Table, Accordion, Tooltip, Carousel, Chart, Empty, Typography                         |
-| `@mushilu-san/ui/mobile`       | BottomSheet, FAB, SwipeAction, MobileNav                                                    |
-| `@mushilu-san/ui/overlays`     | Popover, Dropdown Menu, Context Menu, Hover Card, Command, Combobox                         |
+| Import                         | Components                                                                                                                                                                                                                              |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@mushilu-san/ui/primitives`   | Avatar, Badge, Button, Chip, Code block, Copy button, Divider, Icon, Kbd, Meta line, Spinner                                                                                                                                            |
+| `@mushilu-san/ui/forms`        | Calendar, Checkbox, Color picker, Date picker, Date range picker, File upload, Form field, Input, Input OTP, Input group, Label, Multi select, Number input, Radio, Rating, Select, Slider, Textarea, Time picker, Toggle, Toggle group |
+| `@mushilu-san/ui/layout`       | App shell, Aspect ratio, Container, Grid, Hero, Page header, Resizable, Scroll area, Sidebar, Spacer, Stack                                                                                                                             |
+| `@mushilu-san/ui/navigation`   | Breadcrumb, Menubar, Nav link, Navigation menu, Pager, Pagination, Site footer, Site header, Skip link, Table of contents, Tabs                                                                                                         |
+| `@mushilu-san/ui/feedback`     | Alert, Alert dialog, Dialog, Progress, Sheet, Skeleton, Toast                                                                                                                                                                           |
+| `@mushilu-san/ui/data-display` | Accordion, Card, Carousel, Chart, Description list, Empty state, Entry card, Heading, Image zoom, List, Stat, Status grid, Stepper, Table, Timeline, Tooltip, Tree, Tree select, Typography                                             |
+| `@mushilu-san/ui/mobile`       | Bottom sheet, Floating action button, Mobile navigation, Swipe action                                                                                                                                                                   |
+| `@mushilu-san/ui/overlays`     | Combobox, Command, Context menu, Dropdown menu, Hover card, Popover                                                                                                                                                                     |
 
 ## Development
 
