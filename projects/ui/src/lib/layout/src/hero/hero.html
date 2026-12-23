@@ -1,0 +1,23 @@
+<div class="media" part="media"><ng-content select="[slot=media]" /></div>
+<div class="text" part="text">
+  @switch (level()) {
+    @case (2) {
+      <h2 class="title" part="title">{{ heading() }}</h2>
+    }
+    @case (3) {
+      <h3 class="title" part="title">{{ heading() }}</h3>
+    }
+    @default {
+      <h1 class="title" part="title">{{ heading() }}</h1>
+    }
+  }
+  @if (headline()) {
+    <p class="headline" part="headline">{{ headline() }}</p>
+  }
+  @if (tagline()) {
+    <p class="tagline" part="tagline">{{ tagline() }}</p>
+  }
+  <div class="facts" part="facts"><ng-content select="[slot=facts]" /></div>
+  <div class="actions" part="actions"><ng-content select="[slot=actions]" /></div>
+  <ng-content />
+</div>

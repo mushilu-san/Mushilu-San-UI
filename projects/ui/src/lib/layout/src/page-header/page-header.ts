@@ -17,9 +17,26 @@ import {
     <ng-content select="[muiPageBreadcrumb]" />
     <div class="row">
       <div class="text">
-        <div class="title" part="title" role="heading" [attr.aria-level]="level()">
-          {{ heading() }}
-        </div>
+        @switch (level()) {
+          @case (2) {
+            <h2 class="title" part="title">{{ heading() }}</h2>
+          }
+          @case (3) {
+            <h3 class="title" part="title">{{ heading() }}</h3>
+          }
+          @case (4) {
+            <h4 class="title" part="title">{{ heading() }}</h4>
+          }
+          @case (5) {
+            <h5 class="title" part="title">{{ heading() }}</h5>
+          }
+          @case (6) {
+            <h6 class="title" part="title">{{ heading() }}</h6>
+          }
+          @default {
+            <h1 class="title" part="title">{{ heading() }}</h1>
+          }
+        }
         @if (description()) {
           <p part="description">{{ description() }}</p>
         }

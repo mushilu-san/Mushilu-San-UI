@@ -25,11 +25,11 @@
 }
 
 :host([data-padded]) {
-  padding-inline: var(--mui-space-4);
+  padding-inline: var(--mui-container-gutter, var(--mui-space-4));
 }
 
 @media (min-width: 768px) {
   :host([data-padded]) {
-    padding-inline: var(--mui-space-6);
+    padding-inline: var(--mui-container-gutter, var(--mui-space-6));
   }
 }

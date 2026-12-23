@@ -21,3 +21,14 @@ describe('SiteFooter', () => {
     expect(footer.getByText('2026')).toBeInTheDocument();
   });
 });
+
+describe('SiteFooter contact band', () => {
+  it('projects the contact text and actions', async () => {
+    await renderTemplate(
+      '<mui-site-footer><h2 slot="contact">Say hello</h2><a slot="actions" href="/x">Mail</a></mui-site-footer>',
+      { imports: [SiteFooter] },
+    );
+    expect(document.querySelector('.band .intro h2')).toHaveTextContent('Say hello');
+    expect(document.querySelector('.band .actions a')).toHaveTextContent('Mail');
+  });
+});

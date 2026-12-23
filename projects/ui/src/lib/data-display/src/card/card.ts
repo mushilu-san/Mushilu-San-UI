@@ -20,6 +20,7 @@ import type { CardVariant } from './card.types';
     '(click)': 'onClick()',
     '(keydown)': 'onKeydown($event)',
     '[attr.data-variant]': 'variant()',
+    '[attr.data-accent]': 'accent() ? "" : null',
     '[attr.data-clickable]': 'isButton() ? "" : null',
     '[attr.part]': '"root"',
     '[attr.data-link]': 'href() ? "" : null',
@@ -30,6 +31,8 @@ import type { CardVariant } from './card.types';
 export class Card {
   /** Visual style variant. */
   variant = input<CardVariant>('flat');
+  /** Draws a 2px line on top (color: `--mui-card-accent-color`). Meant for the `plain` variant. */
+  accent = input(false, { transform: booleanAttribute });
   /** When true, the card is keyboard-activatable and emits `clicked`. */
   clickable = input(false, { transform: booleanAttribute });
 

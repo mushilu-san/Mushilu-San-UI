@@ -1,4 +1,8 @@
 <footer part="footer">
+  <div class="band" part="band">
+    <div class="intro" part="intro"><ng-content select="[slot=contact]" /></div>
+    <div class="actions" part="actions"><ng-content select="[slot=actions]" /></div>
+  </div>
   <div class="columns" part="columns">
     <div class="about" part="about"><ng-content select="[slot=about]" /></div>
     <ng-content select="[slot=links]" />

@@ -1,7 +1,7 @@
 :host {
   display: block;
   border-block-start: 1px solid var(--mui-color-border);
-  background-color: var(--mui-color-surface);
+  background-color: var(--mui-site-footer-bg, var(--mui-color-surface));
   color: var(--mui-color-text);
   font-family: var(--mui-font-sans);
   font-size: var(--mui-font-size-sm);
@@ -12,6 +12,26 @@ footer {
   flex-direction: column;
   gap: var(--mui-space-6);
   padding: var(--mui-space-8) var(--mui-space-4);
+}
+
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mui-space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mui-space-3);
+}
+
+/* Unused layouts take no space. */
+.band:not(:has(.intro > *, .actions > *)),
+.columns:not(:has(.about > *, [slot='links'])) {
+  display: none;
 }
 
 .columns {
@@ -34,7 +54,7 @@ footer {
   gap: var(--mui-space-4);
 }
 
-:host ::ng-deep a {
+:host ::ng-deep a:not([muiButton]) {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--mui-touch-target);
@@ -42,7 +62,7 @@ footer {
   color: inherit;
 }
 
-:host ::ng-deep a:focus-visible {
+:host ::ng-deep a:not([muiButton]):focus-visible {
   outline: var(--mui-focus-ring-width) solid var(--mui-color-focus-ring);
   outline-offset: var(--mui-focus-ring-offset);
 }

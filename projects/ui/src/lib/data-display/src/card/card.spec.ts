@@ -122,3 +122,12 @@ describe('Card', () => {
     });
   });
 });
+
+describe('Card plain variant', () => {
+  it('reflects the plain variant and accent line', async () => {
+    await renderTemplate('<mui-card variant="plain" accent>Text</mui-card>', { imports: [Card] });
+    const host = document.querySelector('mui-card') as HTMLElement;
+    expect(host).toHaveAttribute('data-variant', 'plain');
+    expect(host).toHaveAttribute('data-accent', '');
+  });
+});

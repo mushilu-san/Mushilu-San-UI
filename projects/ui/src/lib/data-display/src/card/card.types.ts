@@ -1,1 +1,1 @@
-export type CardVariant = 'flat' | 'elevated' | 'outlined';
+export type CardVariant = 'flat' | 'elevated' | 'outlined' | 'plain';

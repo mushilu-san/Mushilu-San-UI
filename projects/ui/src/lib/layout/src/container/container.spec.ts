@@ -52,3 +52,14 @@ describe('Container', () => {
     expect(document.querySelector('mui-container')).toHaveAttribute('part', 'root');
   });
 });
+
+describe('Container attribute form', () => {
+  it('applies to a semantic element without a wrapper', async () => {
+    await renderTemplate('<section muiContainer size="md">Body</section>', {
+      imports: [Container],
+    });
+    const host = document.querySelector('section') as HTMLElement;
+    expect(host).toHaveAttribute('data-size', 'md');
+    expect(host).toHaveTextContent('Body');
+  });
+});
