@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '../../../../story';
 import { Toast } from './toast';
 import { ToastContainer } from './toast-container';
 import { ToastService } from './toast.service';

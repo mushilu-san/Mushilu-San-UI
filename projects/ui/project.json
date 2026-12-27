@@ -28,26 +28,6 @@
         "coverageExclude": ["**/testing/**", "**/*.stories.ts"]
       }
     },
-    "storybook": {
-      "executor": "@storybook/angular:start-storybook",
-      "options": {
-        "configDir": "projects/ui/.storybook",
-        "browserTarget": "ui:build",
-        "compodoc": false,
-        "port": 6006,
-        "styles": ["projects/ui/src/styles/tokens.css", "projects/ui/src/styles/prose.css"]
-      }
-    },
-    "build-storybook": {
-      "executor": "@storybook/angular:build-storybook",
-      "options": {
-        "configDir": "projects/ui/.storybook",
-        "browserTarget": "ui:build",
-        "compodoc": false,
-        "outputDir": "storybook-static",
-        "styles": ["projects/ui/src/styles/tokens.css", "projects/ui/src/styles/prose.css"]
-      }
-    },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {

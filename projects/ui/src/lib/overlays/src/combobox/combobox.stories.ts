@@ -1,4 +1,4 @@
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '../../../../story';
 import { Combobox } from './combobox';
 import { ComboboxItem } from './combobox-item';
 

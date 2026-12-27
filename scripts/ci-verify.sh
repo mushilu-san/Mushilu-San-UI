@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: ./scripts/ci-verify.sh [--skip-install] [--affected[=<base-ref>]]
-# Mirrors .github/workflows/ci.yml exactly: clean install -> lint -> format check -> test -> build -> size budget -> storybook build -> docs build -> e2e -> docs e2e.
+# Mirrors .github/workflows/ci.yml exactly: clean install -> lint -> format check -> test -> build -> size budget -> story host build -> docs build -> e2e -> docs e2e.
 # Run before pushing to catch CI failures locally. Requires the Node version from .nvmrc.
 # --affected swaps the Test and E2E steps for the git-diff-scoped variants (scripts/affected.mjs),
 # diffed against <base-ref> (default: origin/main) — everything else still runs in full.
@@ -55,8 +55,8 @@ npm run build
 echo "==> Bundle size budget"
 npm run size
 
-echo "==> Build Storybook"
-npm run storybook:build
+echo "==> Build story host"
+npm run stories:build
 
 echo "==> Build + verify docs site"
 npm run docs:verify

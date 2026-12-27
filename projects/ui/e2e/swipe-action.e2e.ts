@@ -8,7 +8,7 @@ type PlaywrightPage = import('@playwright/test').Page;
 // touch share one path), so a mouse drag exercises the same code as a finger swipe.
 async function swipe(
   page: PlaywrightPage,
-  frame: import('@playwright/test').FrameLocator,
+  frame: import('./helpers/story').StoryRoot,
   distancePx: number,
 ): Promise<void> {
   const box = await frame.locator('mui-swipe-action').boundingBox();

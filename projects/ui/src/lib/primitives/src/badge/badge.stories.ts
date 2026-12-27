@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '../../../../story';
 import { Badge } from './badge';
 
 const meta: Meta<Badge> = {

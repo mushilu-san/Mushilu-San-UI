@@ -1,4 +1,4 @@
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '../../../../story';
 import { ToggleGroup } from './toggle-group';
 import { ToggleGroupItem } from './toggle-group-item';
 

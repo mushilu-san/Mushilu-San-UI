@@ -20,6 +20,7 @@ describe('expectedRoutes', () => {
       '',
       'getting-started',
       'components',
+      'tokens',
       'components/group/forms',
       'components/button',
     ]);

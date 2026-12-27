@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '../../../../story';
 import { Divider } from './divider';
 
 const meta: Meta<Divider> = {

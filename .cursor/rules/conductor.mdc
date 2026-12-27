@@ -21,7 +21,7 @@ Foreman /mui-build   → code + reports/<c>.build.md
   ├ Sentinel-A11y /mui-a11y  → reports/<c>.a11y.md   (can BLOCK)
   └ Staff /mui-review        → reports/<c>.review.md
 Marshal /mui-test    → reports/<c>.test.md
-Prowler /mui-qa      → reports/<c>.qa.md      (browser/Storybook)
+Prowler /mui-qa      → reports/<c>.qa.md      (browser, stories)
 Gauge /mui-size      → reports/<c>.size.md
 Quartermaster /mui-ship → release-readiness.md + PR
 ```

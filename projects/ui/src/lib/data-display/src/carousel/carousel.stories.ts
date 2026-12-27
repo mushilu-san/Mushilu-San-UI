@@ -1,4 +1,4 @@
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '../../../../story';
 import { Carousel } from './carousel';
 import { CarouselContent } from './carousel-content';
 import { CarouselItem } from './carousel-item';

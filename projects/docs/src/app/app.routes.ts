@@ -33,6 +33,11 @@ export const routes: Routes = [
       import('./pages/component-page/component-page').then((m) => m.ComponentPage),
   },
   {
+    path: 'tokens',
+    title: 'Design tokens',
+    loadComponent: () => import('./pages/tokens/tokens-page').then((m) => m.TokensPage),
+  },
+  {
     path: 'playground',
     title: 'Theme playground',
     loadComponent: () =>

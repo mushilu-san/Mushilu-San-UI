@@ -1,0 +1,23 @@
+body {
+  margin: 0;
+  background: var(--mui-color-bg);
+  color: var(--mui-color-text);
+  font-family: var(--mui-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.layout-centered {
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+}
+
+body.layout-centered story-root {
+  display: block;
+  margin: auto;
+  padding: 1rem;
+}
+
+body.layout-padded {
+  padding: 1rem;
+}

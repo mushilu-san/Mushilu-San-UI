@@ -3,7 +3,7 @@
 Welcome to the **@mushilu-san/ui** wiki — the home for guides, architecture notes, and
 contribution docs for the mobile-first, token-themed Angular component library.
 
-> Looking for the published API? Run Storybook locally (see [Getting Started](#getting-started))
+> Looking for the published API? Run the component stories locally (see [Getting Started](#getting-started))
 > or browse the [README]. This wiki covers the *how* and *why* behind the library.
 
 ---
@@ -18,7 +18,7 @@ data-display, mobile, overlays) and every component meets a strict accessibility
 
 - **Package:** `@mushilu-san/ui`
 - **Selector prefix:** `mui-` (or the `[muiX]` attribute form)
-- **Stack:** Angular 22 · zoneless · Vitest · Storybook 10
+- **Stack:** Angular 22 · zoneless · Vitest · Playwright
 - **Status:** Pre-1.0 — under active development.
 
 ## Getting Started
@@ -60,10 +60,10 @@ import { Button } from '@mushilu-san/ui/primitives';
 
 ### Browsing the components
 
-Storybook is not publicly deployed yet. Run it locally to explore every component:
+The stories are not deployed. Run them locally to explore every component:
 
 ```bash
-./dev.sh storybook   # serves at http://localhost:6006
+./dev.sh stories   # serves at http://localhost:6006
 ```
 
 ## Architecture
@@ -90,7 +90,7 @@ This is currently a solo-maintained project. If you'd like to contribute:
 1. **Fork & branch** — create a feature branch from `main`.
 2. **Set up** — `nvm use && npm install`.
 3. **Develop** — follow the per-component checklist (scaffold → a11y → tests → stories → export).
-4. **Verify** — run `./scripts/ci-verify.sh` (lint → test → build → storybook) before pushing.
+4. **Verify** — run `./scripts/ci-verify.sh` (lint → test → build → story host) before pushing.
 5. **Changeset** — run `npm run changeset` to describe your change.
 6. **Open a PR** — ensure CI is green.
 

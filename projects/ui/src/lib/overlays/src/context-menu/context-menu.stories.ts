@@ -1,4 +1,4 @@
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '../../../../story';
 import { ContextMenu } from './context-menu';
 import { ContextMenuItem } from './context-menu-item';
 import { ContextMenuSeparator } from './context-menu-separator';

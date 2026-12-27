@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '../../../../story';
 import { Avatar } from './avatar';
 
 const SAMPLE_IMG = 'https://i.pravatar.cc/150?img=3';

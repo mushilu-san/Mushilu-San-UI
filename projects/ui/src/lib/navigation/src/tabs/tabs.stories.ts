@@ -1,4 +1,4 @@
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '../../../../story';
 import { Tabs } from './tabs';
 import { TabList } from './tab-list';
 import { Tab } from './tab';

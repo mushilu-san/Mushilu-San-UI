@@ -1,4 +1,4 @@
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '../../../../story';
 import { ResizablePanelGroup } from './resizable-panel-group';
 import { ResizablePanel } from './resizable-panel';
 import { ResizableHandle } from './resizable-handle';
@@ -6,7 +6,7 @@ import { ResizableHandle } from './resizable-handle';
 const IMPORTS = [ResizablePanelGroup, ResizablePanel, ResizableHandle];
 
 // `component` + `moduleMetadata` (rather than per-story `imports:`) is required for
-// multi-component groups to actually compile in the production Storybook build — see
+// multi-component groups to actually compile in the story host — see
 // Command/CommandItem for the established pattern. Without it, the story's template
 // string is inserted as static, uncompiled markup (host bindings never apply).
 const meta: Meta = {

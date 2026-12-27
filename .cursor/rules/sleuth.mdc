@@ -41,7 +41,7 @@ Write `.mui-team/reports/<component>.investigation.md`: the symptom, the reprodu
 **Sleuth investigation** (`reports/rating.investigation.md`):
 
 ```md
-symptom: getByRole('radio') → 0 elements; component renders fine in Storybook.
+symptom: getByRole('radio') → 0 elements; component renders fine in the story host.
 repro: yes, deterministic in vitest.
 H1: roles missing in template? → read rating.html: role=radio IS present. KILLED.
 H2: renderComponent wraps the host and the radiogroup is on :host, which the

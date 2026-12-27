@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '../../../../story';
 import { NavLink } from '../nav-link/nav-link';
 import { SiteHeader } from './site-header';
 

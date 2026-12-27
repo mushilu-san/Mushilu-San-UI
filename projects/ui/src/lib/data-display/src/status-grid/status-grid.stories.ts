@@ -1,5 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
-import { fn } from 'storybook/test';
+import { type Meta, type StoryObj, fn } from '../../../../story';
 import { StatusGrid } from './status-grid';
 import type { StatusGridStatus } from './status-grid.types';
 

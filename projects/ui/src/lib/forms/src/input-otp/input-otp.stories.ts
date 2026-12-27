@@ -1,4 +1,4 @@
-import { type Meta, type StoryObj } from '@storybook/angular';
+import { type Meta, type StoryObj } from '../../../../story';
 import { InputOtp } from './input-otp';
 
 const meta: Meta<InputOtp> = {

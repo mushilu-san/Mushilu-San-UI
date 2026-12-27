@@ -98,8 +98,8 @@ import { DocsSearch } from './docs-search';
       </a>
       <span class="spacer"></span>
       <docs-search />
+      <a class="ext" routerLink="/tokens">Tokens</a>
       <a class="ext" routerLink="/playground">Playground</a>
-      <a class="ext" href="storybook/">Storybook</a>
       <a class="ext" href="https://github.com/mushilu-san/Mushilu-San-UI" rel="noopener">GitHub</a>
       <docs-theme-toggle />
     </header>

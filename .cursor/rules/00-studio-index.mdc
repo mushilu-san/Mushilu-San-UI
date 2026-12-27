@@ -17,9 +17,9 @@ Pipeline: Frame → Spec → Build → (Style ‖ A11y ‖ Review) → Test → 
 - **Gauge** `/mui-size` — Guards per-group bundle budgets with size-limit — measures the entry-point group a change lands in and fails if it exceeds its KB limit.
 - **Marshal** `/mui-test` — Drives a component's vitest suite to green with the library's zoneless testing patterns and ≥80% coverage, including one test per ARIA behavior.
 - **Palette** `/mui-style` — Reviews a component's CSS/template for token discipline and design quality — only --mui-* tokens, real contrast, exposed parts, reduced motion, and no generic AI-slop styling.
-- **Prowler** `/mui-qa` — Browser-driven QA — drives a component's Storybook stories in a real browser to catch interaction, console, and visual bugs that unit tests miss, then writes a regression test for each.
+- **Prowler** `/mui-qa` — Browser-driven QA — drives a component's stories in a real browser to catch interaction, console, and visual bugs that unit tests miss, then writes a regression test for each.
 - **Quartermaster** `/mui-ship` — Release engineer — verifies all gates, runs ci-verify.sh, enforces the lockfile/Node discipline, writes a changeset, and opens the PR.
-- **Scribe** `/mui-docs` — Keeps the MDX group docs in sync with shipped components — adds each new component to its group page and tracks Diataxis coverage gaps.
+- **Scribe** `/mui-docs` — Keeps the docs site in sync with shipped components — adds each new component's page and tracks Diataxis coverage gaps.
 - **Sentinel-A11y** `/mui-a11y` — Audits a component against the library's mandatory accessibility contract — roles, keyboard, contrast, focus, touch targets, motion, and the required Accessibility story.
 - **Sleuth** `/mui-investigate` — Systematic debugger — no fix without investigation, traces the failure to root cause, and stops after three failed fixes instead of thrashing.
 - **Staff** `/mui-review` — Staff-engineer review of a component diff for Angular-zoneless correctness, security, and simplicity — signal APIs, OnPush, no innerHTML, surgical changes.

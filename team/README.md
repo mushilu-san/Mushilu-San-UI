@@ -40,12 +40,12 @@ an orchestrator and a debugger off to the side.
 | Sentinel-A11y | `/mui-a11y` | accessibility gate (can BLOCK) |
 | Staff | `/mui-review` | zoneless/security/simplicity review |
 | Marshal | `/mui-test` | vitest to green, ≥80% + ARIA tests |
-| Prowler | `/mui-qa` | browser/Storybook QA via Playwright + regression tests |
+| Prowler | `/mui-qa` | browser QA on the stories via Playwright + regression tests |
 | Gauge | `/mui-size` | per-group bundle budget |
 | Quartermaster | `/mui-ship` | ci-verify + changeset + PR |
 | Conductor | `/mui-autopilot` | run the whole pipeline, surface taste only |
 | Sleuth | `/mui-investigate` | Iron-Law debugging |
-| Scribe | `/mui-docs` | MDX/Diataxis docs sync (after ship) |
+| Scribe | `/mui-docs` | Docs site/Diataxis sync (after ship) |
 | Curator | `/mui-learn` | compounds learnings.md → CLAUDE.md (periodic) |
 | Warden | `/mui-guard` | freeze/unfreeze/guard (Claude-only hook controls) |
 | Bloodhound | `/mui-hunt` | whole-repo bug sweep — orchestrates all hunters |

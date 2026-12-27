@@ -1,4 +1,4 @@
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '../../../../story';
 import { NavigationMenu } from './navigation-menu';
 import { NavigationMenuItem } from './navigation-menu-item';
 import { NavigationMenuTrigger } from './navigation-menu-trigger';

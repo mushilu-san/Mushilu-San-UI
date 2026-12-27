@@ -24,7 +24,7 @@ jobs:
         # '' = canonical version from .nvmrc (single source of truth, shared with
         # local dev and the other workflows). '24' = forward-compat probe that
         # validates the `engines` range (^22.12.0 || >=24.0.0). Build/size/coverage/
-        # Storybook artifacts are produced on the canonical leg only.
+        # story host artifacts are produced on the canonical leg only.
         node: ['', '24']
     steps:
       # fetch-depth: 0 gives affected.mjs full history to diff a PR branch against its base ref.
@@ -40,7 +40,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: 'npm'
 
-      # Angular's incremental build cache speeds up ng build / Storybook across runs.
+      # Angular's incremental build cache speeds up builds across runs.
       - name: Cache Angular build cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -50,7 +50,7 @@ jobs:
             angular-cache-${{ runner.os }}-node${{ matrix.node || 'nvmrc' }}-${{ hashFiles('package-lock.json') }}-
             angular-cache-${{ runner.os }}-node${{ matrix.node || 'nvmrc' }}-
 
-      # Nx's task cache — skips build/test/lint/build-storybook when their inputs
+      # Nx's task cache — skips build/test/lint when their inputs
       # (per nx.json namedInputs) haven't changed since a prior run.
       - name: Cache Nx cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -128,18 +128,18 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # 7. Smoke test: catches broken stories before the deploy workflow runs on main
-      - name: Build Storybook
+      # 7. Story host: renders one story per page for the E2E specs
+      - name: Build story host
         if: matrix.node == ''
-        run: npm run storybook:build
+        run: npm run stories:build
 
-      # 8. Upload storybook-static so the e2e job can download it without rebuilding
-      - name: Upload Storybook artifact
+      # 8. Upload it so the e2e job can download it without rebuilding
+      - name: Upload story host artifact
         if: matrix.node == ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: storybook-static-${{ github.sha }}
-          path: storybook-static/
+          name: e2e-host-${{ github.sha }}
+          path: dist/e2e-host/
           retention-days: 1
           if-no-files-found: error
 
@@ -157,7 +157,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-  # E2E job — runs Playwright against the pre-built Storybook static output.
+  # E2E job — runs Playwright against the pre-built story host.
   # Kept separate so it can be parallelised and retried without re-running unit tests.
   e2e:
     name: E2E (Playwright / Chromium)
@@ -177,11 +177,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Download Storybook artifact
+      - name: Download story host artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: storybook-static-${{ github.sha }}
-          path: storybook-static/
+          name: e2e-host-${{ github.sha }}
+          path: dist/e2e-host/
 
       - name: Install Playwright browsers
         run: npx playwright install chromium --with-deps

@@ -1,4 +1,4 @@
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '../../../../story';
 import { HoverCard } from './hover-card';
 import { HoverCardContent } from './hover-card-content';
 import { HoverCardTrigger } from './hover-card-trigger';
