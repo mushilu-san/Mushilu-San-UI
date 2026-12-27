@@ -48,11 +48,6 @@ jobs:
       - name: Build docs site
         run: npx nx build docs --baseHref="${{ steps.pages.outputs.base_path }}/"
 
-      - name: Build Storybook into /storybook
-        run: |
-          npm run storybook:build
-          cp -R storybook-static dist/docs/browser/storybook
-
       # Unknown URLs: GitHub Pages serves 404.html; use the client-render shell.
       - name: Add 404 fallback
         run: cp dist/docs/browser/index.csr.html dist/docs/browser/404.html

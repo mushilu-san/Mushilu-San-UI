@@ -11,15 +11,15 @@
 #   build             Build the library (all entry points)
 #   test              Run unit tests with coverage (interactive watch)
 #   test:ci           Run unit tests with coverage (single pass, for CI)
-#   storybook         Start Storybook dev server on port 6006
-#   storybook:build   Build Storybook static output → storybook-static/
+#   stories           Serve the component stories on port 6006
+#   stories:build     Build the story host → dist/e2e-host/
 #   docs              Start the docs site dev server on port 4300
 #   docs:build        Build + verify the prerendered docs site → dist/docs/browser
 #   test:docs         Run docs site unit tests (single pass)
 #   changeset         Add a changeset (run before merging a PR)
 #   release-status    Show the release workflow's most recent runs
 #   lint              Run ESLint on the library
-#   clean             Delete dist/ coverage/ storybook-static/
+#   clean             Delete dist/ coverage/
 #   help              Show this help text
 
 set -euo pipefail
@@ -71,15 +71,15 @@ case "$COMMAND" in
     run_nx test ui --no-watch
     ;;
 
-  storybook)
-    echo "▶ Starting Storybook on http://localhost:6006 …"
-    npm run storybook
+  stories)
+    echo "▶ Serving component stories on http://localhost:6006 …"
+    npm run stories
     ;;
 
-  storybook:build)
-    echo "▶ Building Storybook static output…"
-    npm run storybook:build
-    echo "✔ Output → storybook-static/"
+  stories:build)
+    echo "▶ Building the story host…"
+    npm run stories:build
+    echo "✔ Output → dist/e2e-host/"
     ;;
 
   changeset)
@@ -112,7 +112,7 @@ case "$COMMAND" in
 
   clean)
     echo "▶ Cleaning build artefacts…"
-    rm -rf dist/ coverage/ storybook-static/ out-tsc/ dist/docs projects/docs/src/generated
+    rm -rf dist/ coverage/ out-tsc/ dist/docs projects/docs/src/generated
     echo "✔ Cleaned"
     ;;
 

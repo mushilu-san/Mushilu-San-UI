@@ -23,7 +23,7 @@
     },
     "build": {
       "executor": "@angular/build:application",
-      "dependsOn": ["extract-api", "collect-demos"],
+      "dependsOn": ["extract-api", "collect-demos", "collect-tokens"],
       "outputs": ["{workspaceRoot}/dist/docs"],
       "options": {
         "outputPath": "dist/docs",
@@ -83,11 +83,11 @@
         }
       },
       "defaultConfiguration": "development",
-      "dependsOn": ["extract-api", "collect-demos"]
+      "dependsOn": ["extract-api", "collect-demos", "collect-tokens"]
     },
     "test": {
       "executor": "@angular/build:unit-test",
-      "dependsOn": ["extract-api", "collect-demos"],
+      "dependsOn": ["extract-api", "collect-demos", "collect-tokens"],
       "options": {
         "buildTarget": "docs:build:development",
         "tsConfig": "projects/docs/tsconfig.spec.json",
@@ -106,6 +106,18 @@
       "executor": "nx:run-commands",
       "dependsOn": ["build"],
       "options": { "command": "node projects/docs/scripts/verify-build.mjs" }
+    },
+    "collect-tokens": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "{workspaceRoot}/projects/ui/src/styles/tokens.css",
+        "{projectRoot}/scripts/collect-tokens.mjs"
+      ],
+      "outputs": ["{projectRoot}/src/generated/design-tokens.ts"],
+      "options": {
+        "command": "node projects/docs/scripts/collect-tokens.mjs"
+      }
     },
     "collect-demos": {
       "executor": "nx:run-commands",

@@ -2,9 +2,9 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "storybook",
+      "name": "stories",
       "runtimeExecutable": "bash",
-      "runtimeArgs": ["-c", "cd '/Users/mzakay/Desktop/code project/Mushilu-San-UI' && export NVM_DIR=\"$HOME/.nvm\" && . \"$NVM_DIR/nvm.sh\" && nvm use 22 && npx nx run ui:storybook --port 6006"],
+      "runtimeArgs": ["-c", "cd '/Users/mzakay/Desktop/code project/Mushilu-San-UI' && export NVM_DIR=\"$HOME/.nvm\" && . \"$NVM_DIR/nvm.sh\" && nvm use 22 && npm run stories"],
       "port": 6006
     }
   ]

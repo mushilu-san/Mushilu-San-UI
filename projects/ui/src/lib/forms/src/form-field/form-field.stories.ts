@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '../../../../story';
 import { Checkbox } from '../checkbox/checkbox';
 import { Input } from '../input/input';
 import { Select } from '../select/select';

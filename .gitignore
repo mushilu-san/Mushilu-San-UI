@@ -46,9 +46,6 @@ Thumbs.db
 # Claude Code local settings
 .claude/settings.local.json
 
-*storybook.log
-storybook-static
-
 # Playwright
 /test-results/
 /playwright-report/
@@ -61,3 +58,6 @@ storybook-static
 
 # Docs site generated sources (extract-api / collect-demos)
 /projects/docs/src/generated/
+
+# Story host generated sources
+/projects/e2e-host/src/generated/

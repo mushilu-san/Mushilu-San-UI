@@ -89,6 +89,19 @@ export class App {
         <p>Next: browse <a routerLink="/components">all components</a>.</p>
       </li>
     </ol>
+    <h2>Theming</h2>
+    <p>
+      Components follow the operating system's colour scheme. Set
+      <code>data-theme="light"</code> or <code>data-theme="dark"</code> on
+      <code>&lt;html&gt;</code> to force one. See every <a routerLink="/tokens">design token</a>.
+    </p>
+    <h2>Forms</h2>
+    <p>
+      Form controls implement <code>ControlValueAccessor</code>, so they work with
+      <code>ngModel</code> and <code>formControl</code>.
+    </p>
+    <h2>Browser support</h2>
+    <p>Chrome, Edge and Firefox 120 or later, and Safari 17 or later.</p>
   `,
 })
 export class GettingStarted {

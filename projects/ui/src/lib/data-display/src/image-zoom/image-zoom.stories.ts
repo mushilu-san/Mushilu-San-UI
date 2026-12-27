@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '../../../../story';
 import { ImageZoom } from './image-zoom';
 
 const meta: Meta<ImageZoom> = {

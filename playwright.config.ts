@@ -13,7 +13,7 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'npx http-server storybook-static -p 6006 --cors -c-1 --silent',
+    command: 'npx http-server dist/e2e-host/browser -p 6006 --cors -c-1 --silent',
     port: 6006,
     reuseExistingServer: !process.env['CI'],
     timeout: 30_000,

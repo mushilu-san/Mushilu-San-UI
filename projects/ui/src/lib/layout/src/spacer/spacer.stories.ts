@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '../../../../story';
 import { Spacer } from './spacer';
 
 const meta: Meta<Spacer> = {

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "e2e-host",
+  "projectType": "application",
+  "sourceRoot": "projects/e2e-host/src",
+  "implicitDependencies": ["ui"],
+  "targets": {
+    "collect-stories": {
+      "executor": "nx:run-commands",
+      "options": { "command": "node projects/e2e-host/scripts/collect-stories.mjs" }
+    },
+    "build": {
+      "executor": "@angular/build:application",
+      "dependsOn": ["collect-stories"],
+      "inputs": ["default", "{workspaceRoot}/projects/ui/src/**/*"],
+      "outputs": ["{workspaceRoot}/dist/e2e-host"],
+      "options": {
+        "outputPath": "dist/e2e-host",
+        "index": "projects/e2e-host/src/index.html",
+        "browser": "projects/e2e-host/src/main.ts",
+        "tsConfig": "projects/e2e-host/tsconfig.json",
+        "aot": false,
+        "optimization": false,
+        "styles": [
+          "projects/ui/src/styles/tokens.css",
+          "projects/ui/src/styles/prose.css",
+          "projects/e2e-host/src/styles.css"
+        ]
+      }
+    },
+    "serve": {
+      "executor": "@angular/build:dev-server",
+      "dependsOn": ["collect-stories"],
+      "options": { "buildTarget": "e2e-host:build", "port": 6006 }
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["projects/e2e-host/src/**/*.ts"],
+        "eslintConfig": "projects/e2e-host/eslint.config.js"
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '../../../../story';
 import { Pagination } from './pagination';
 
 const meta: Meta<Pagination> = {

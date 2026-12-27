@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '../../../../story';
 import { SwipeAction } from './swipe-action';
 import type { SwipeActionItem } from './swipe-action.types';
 

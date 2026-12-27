@@ -1,4 +1,4 @@
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '../../../../story';
 import { Menubar } from './menubar';
 import { MenubarMenu } from './menubar-menu';
 import { MenubarTrigger } from './menubar-trigger';

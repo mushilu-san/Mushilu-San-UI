@@ -15,6 +15,7 @@ const PAGES = [
   '/',
   '/getting-started/',
   '/components/',
+  '/tokens/',
   '/playground/',
   ...componentSlugs.map((slug) => `/components/${slug}/`),
 ];

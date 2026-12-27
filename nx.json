@@ -14,11 +14,6 @@
     "lint": {
       "cache": true,
       "inputs": ["default"]
-    },
-    "build-storybook": {
-      "cache": true,
-      "inputs": ["production", "^production"],
-      "outputs": ["{workspaceRoot}/storybook-static"]
     }
   },
   "namedInputs": {

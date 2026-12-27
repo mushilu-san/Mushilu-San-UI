@@ -12,6 +12,7 @@ export function expectedRoutes(slugs, groups) {
     '',
     'getting-started',
     'components',
+    'tokens',
     ...groups.map((g) => `components/group/${g}`),
     ...slugs.map((s) => `components/${s}`),
   ];

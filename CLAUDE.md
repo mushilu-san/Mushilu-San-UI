@@ -12,12 +12,14 @@ Mobile-first, token-themed, zero runtime dependencies beyond Angular itself.
   `projects/ui/project.json` — bare `ng` commands fail with "not available outside a workspace".
   Use `npx nx <target> ui` (e.g. `nx build ui`, `nx test ui --no-watch`, `nx lint ui`) or the
   local `node_modules/.bin/nx`. All `npm run <script>` commands already do this internally.
-  `nx.json` defines cacheable targets (`build`, `test`, `lint`, `build-storybook`) — a second
+  `nx.json` defines cacheable targets (`build`, `test`, `lint`) — a second
   `nx build ui` with no relevant input changes reads from cache instead of re-running.
 - **Package manager:** npm (not pnpm, despite plan references to `pnpm changeset` — use `npm run changeset`).
 - **Component prefix:** `mui-` — all selectors start with `mui-` or use `[muiX]` attribute form.
 - **No zone.js** — library is fully zoneless. Never import `fakeAsync`/`tick` in tests.
-- **Storybook version:** 10.4.4 (at `projects/ui/.storybook/`). Config is NOT at workspace root.
+- **Stories:** there is no Storybook. `*.stories.ts` files are plain objects typed by
+  `projects/ui/src/story.ts`, rendered one per page by `projects/e2e-host` (`npm run stories`,
+  port 6006) for local browsing and the E2E specs. `play`, controls and addons do not exist.
 
 ## Dependency & lockfile rules (MANDATORY — CI broke repeatedly because of this)
 
@@ -40,7 +42,7 @@ CI failed for days in June 2026 because `package-lock.json` drifted out of sync 
 4. **Never replace `npm ci` with `npm install` in workflows.** `npm ci` failing with EUSAGE
    means the lockfile is stale — fix it locally per rule 1, never paper over it in CI.
 5. **Before every push:** run `./scripts/ci-verify.sh` — it mirrors `.github/workflows/ci.yml`
-   exactly (npm ci → lint → format → test → build → size → storybook → docs build → e2e → docs e2e).
+   exactly (npm ci → lint → format → test → build → size → story host → docs build → e2e → docs e2e).
    If it's green locally, CI is green.
 6. **GitHub Actions are pinned by commit SHA** with a `# vX.Y.Z` comment. When bumping,
    update both SHA and comment; pick releases that run on the current runner Node (≥24).
@@ -64,11 +66,11 @@ Or use the `./dev.sh` helper — it does this automatically.
 # Run all tests with coverage
 ./dev.sh test
 
-# Start Storybook dev server (port 6006)
-./dev.sh storybook
+# Serve the component stories (port 6006)
+./dev.sh stories
 
-# Build Storybook static output
-./dev.sh storybook:build
+# Build the story host → dist/e2e-host/
+./dev.sh stories:build
 
 # Docs site (Angular app, port 4300) — content in projects/docs/src/content
 ./dev.sh docs
@@ -127,7 +129,7 @@ projects/ui/
 │   │   ├── mobile/src/       BottomSheet, FAB, SwipeAction, MobileNav (done)
 │   │   └── overlays/src/     Popover, Dropdown Menu, Context Menu, Hover Card, Command, Combobox (done)
 │   └── public-api.ts     PRIMARY entry — exports provideMushiluUi() + MushiluUiConfig type
-├── project.json          Nx project config (build/test/lint/storybook targets) — replaces angular.json
+├── project.json          Nx project config (build/test/lint targets) — replaces angular.json
 ├── primitives/ng-package.json   → @mushilu-san/ui/primitives
 ├── forms/ng-package.json        → @mushilu-san/ui/forms
 ├── layout/ng-package.json       → @mushilu-san/ui/layout
@@ -136,9 +138,9 @@ projects/ui/
 ├── data-display/ng-package.json → @mushilu-san/ui/data-display
 ├── mobile/ng-package.json       → @mushilu-san/ui/mobile
 ├── overlays/ng-package.json     → @mushilu-san/ui/overlays
-├── .storybook/           main.ts, preview.ts, preview-head.html, tsconfig.json, typings.d.ts
-├── docs/                 MDX group pages
 └── tsconfig.spec.json    types: vitest/globals + @testing-library/jest-dom
+
+projects/e2e-host/        Story host — renders one story per page (JIT); E2E specs run against it
 
 projects/docs/            Docs site — Angular app (Nx project `docs`), prerendered; compiles the library from source
 ├── scripts/              build-time Node scripts: extract-api, collect-demos, tokenize, verify-build (+ *.spec.mjs)
@@ -195,7 +197,7 @@ These are non-negotiable — no exceptions.
 
 ### Stories requirement
 
-- Every component **must** have an `Accessibility` story that demonstrates correct ARIA usage, and the story must have `parameters: { a11y: { disable: false } }`.
+- Every component **must** have an `Accessibility` story that demonstrates correct ARIA usage, and it must be usable by the E2E specs.
 
 ---
 
@@ -210,7 +212,7 @@ These are non-negotiable — no exceptions.
 7. Styling: semantic `--mui-*` tokens only, `:host`-scoped, `part` attributes exposed
 8. Tests: all cases passing, ≥80% coverage — including at least one test per ARIA behaviour
 9. Stories: Default, variants, Interactive, Accessibility, MobilePreview
-10. MDX: add to group docs file …and add a docs page: `projects/docs/src/content/components/<slug>/`
+10. Docs: add a docs page: `projects/docs/src/content/components/<slug>/`
     (`<slug>.docs.ts` + `demos/*.demo.ts`), register it in `registry.ts`, and remove its classes from
     `undocumented.json`. The registry consistency spec fails until you do.
 11. Export from group `public-api.ts`
@@ -321,8 +323,8 @@ echo "export { Badge } from './badge/badge';" >> projects/ui/src/lib/primitives/
 ./dev.sh build
 ./dev.sh test
 
-# 5. Verify Storybook
-./dev.sh storybook
+# 5. Look at the stories
+./dev.sh stories
 ```
 
 ## Design tokens reference
@@ -433,7 +435,7 @@ Violating any of them will create a new audit issue. Read before writing code.
 
 ### E2E (audit: E-0 through E-7)
 
-- **Every new interactive component needs at minimum one Storybook story suitable for E2E** — exported as `Default` and usable by `gotoStory()`. Prefer stories without `moduleMetadata` (standalone components don't need it).
+- **Every new interactive component needs at minimum one story suitable for E2E** — exported as `Default` and usable by `gotoStory()`. Prefer stories without `moduleMetadata` (standalone components don't need it).
 - **Every overlay must have E2E coverage for**: focus moves inside on open, `Escape` closes, focus returns to trigger after close.
 - **Every touch-gesture component must have E2E coverage** using Playwright's `page.mouse` (pointer simulation) for the primary gesture (swipe, drag, long-press).
 

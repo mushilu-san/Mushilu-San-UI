@@ -1,4 +1,4 @@
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '../../../../story';
 import { Command } from './command';
 import { CommandEmpty } from './command-empty';
 import { CommandGroup } from './command-group';

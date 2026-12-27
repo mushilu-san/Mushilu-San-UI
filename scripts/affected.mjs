@@ -57,7 +57,7 @@ const SAFELIST_PREFIXES = [
   'projects/ui/src/styles/',
   'projects/ui/src/core/',
   'projects/ui/e2e/helpers/',
-  '.storybook/',
+  'projects/e2e-host/',
   '.github/workflows/',
 ];
 const SAFELIST_FILES = new Set([
@@ -68,6 +68,7 @@ const SAFELIST_FILES = new Set([
   'package-lock.json',
   'playwright.config.ts',
   'projects/ui/src/test-setup.ts',
+  'projects/ui/src/story.ts',
   'scripts/affected.mjs',
   'scripts/affected-run.mjs',
 ]);

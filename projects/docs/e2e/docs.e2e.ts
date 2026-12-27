@@ -9,6 +9,7 @@ const ROUTES = [
   '/getting-started/',
   '/components/',
   '/components/group/navigation/',
+  '/tokens/',
   '/playground/',
   ...componentSlugs.map((slug) => `/components/${slug}/`),
 ];

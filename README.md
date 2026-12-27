@@ -6,7 +6,7 @@ shipped across eight tree-shakable entry points and every one meets a strict acc
 contract (WCAG AA, full keyboard support, 44px touch targets, reduced-motion).
 
 - **Package:** `@mushilu-san/ui` · **Selector prefix:** `mui-` (or `[muiX]` attribute form)
-- **Angular:** 22.x · **Node:** 22.x (`.nvmrc`) · **Tests:** Vitest (zoneless) · **Docs:** Storybook 10
+- **Angular:** 22.x · **Node:** 22.x (`.nvmrc`) · **Tests:** Vitest (zoneless) · **Docs:** [docs site](projects/docs)
 
 ## Installation
 
@@ -77,13 +77,13 @@ correct Node version automatically.
 ```bash
 ./dev.sh build          # build the library (all entry points)
 ./dev.sh test           # run all tests with coverage
-./dev.sh storybook      # Storybook dev server on :6006
-./dev.sh storybook:build
+./dev.sh stories        # component stories on :6006
+./dev.sh stories:build
 ./dev.sh changeset      # add a changeset before a release PR
 ```
 
 Before pushing, run `./scripts/ci-verify.sh` — it mirrors CI exactly
-(`npm ci` → lint → format → test → build → size → storybook).
+(`npm ci` → lint → format → test → build → size → story host).
 
 > **Dependency discipline:** any change to `package.json` must regenerate
 > `package-lock.json` in the same commit, under the Node from `.nvmrc`. See

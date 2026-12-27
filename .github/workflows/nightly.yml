@@ -66,8 +66,8 @@ jobs:
       - name: Bundle size budget
         run: npm run size
 
-      - name: Build Storybook
-        run: npm run storybook:build
+      - name: Build story host
+        run: npm run stories:build
 
       - name: Install Playwright browsers
         run: npx playwright install chromium --with-deps

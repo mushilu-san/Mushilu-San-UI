@@ -1,5 +1,5 @@
-import { test, expect, type FrameLocator } from '@playwright/test';
-import { gotoStory } from './helpers/story';
+import { test, expect } from '@playwright/test';
+import { gotoStory, type StoryRoot } from './helpers/story';
 import { gotoStoryWithHarness } from './helpers/harness';
 import { MuiButtonHarness } from '../src/lib/primitives/src/testing/button-harness';
 
@@ -30,7 +30,7 @@ test.describe('Button — E2E click + state', () => {
   test.describe('A-8 #707: destructive contrast in dark theme', () => {
     // Force dark tokens and freeze transitions so colours are read settled,
     // not mid-animation (the button animates background-color over 0.1s).
-    const enableDarkWithoutTransitions = async (frame: FrameLocator) => {
+    const enableDarkWithoutTransitions = async (frame: StoryRoot) => {
       await frame.locator('html').evaluate((el) => {
         el.setAttribute('data-theme', 'dark');
         const style = document.createElement('style');
