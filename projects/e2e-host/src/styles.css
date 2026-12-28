@@ -21,3 +21,45 @@ body.layout-centered story-root {
 body.layout-padded {
   padding: 1rem;
 }
+
+.story-toolbar {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mui-space-2);
+  padding: var(--mui-space-2);
+  background: var(--mui-color-surface);
+  border-block-start: 1px solid var(--mui-color-border);
+  font-size: var(--mui-font-size-sm);
+}
+
+.story-toolbar :is(a, button, input) {
+  min-height: var(--mui-touch-target);
+  color: var(--mui-color-text);
+  font: inherit;
+}
+
+.story-toolbar a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.story-toolbar :is(button, input) {
+  padding-inline: var(--mui-space-3);
+  border: 1px solid var(--mui-color-input-border);
+  border-radius: var(--mui-radius-md);
+  background: var(--mui-color-bg);
+}
+
+.story-toolbar button[aria-pressed='true'] {
+  background: var(--mui-color-primary);
+  color: var(--mui-color-primary-text);
+}
+
+.story-toolbar input {
+  flex: 1;
+  min-width: 12rem;
+}

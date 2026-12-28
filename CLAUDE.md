@@ -19,7 +19,8 @@ Mobile-first, token-themed, zero runtime dependencies beyond Angular itself.
 - **No zone.js** — library is fully zoneless. Never import `fakeAsync`/`tick` in tests.
 - **Stories:** there is no Storybook. `*.stories.ts` files are plain objects typed by
   `projects/ui/src/story.ts`, rendered one per page by `projects/e2e-host` (`npm run stories`,
-  port 6006) for local browsing and the E2E specs. `play`, controls and addons do not exist.
+  port 6006) for local browsing and the E2E specs. `play` and addons do not exist. The URL takes
+  `&globals=theme:dark;direction:rtl`, `&args=name:value;…` and `&toolbar=1`.
 
 ## Dependency & lockfile rules (MANDATORY — CI broke repeatedly because of this)
 

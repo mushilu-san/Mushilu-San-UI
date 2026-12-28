@@ -3,8 +3,11 @@ import type { StoryResult } from '../../ui/src/story';
 import type { StoryEntry } from './story-index';
 
 /** Turns a story into a standalone root component (compiled at runtime by the JIT compiler). */
-export function renderStory({ meta, story }: StoryEntry): Type<unknown> {
-  const args = { ...meta.args, ...story.args };
+export function renderStory(
+  { meta, story }: StoryEntry,
+  overrides: Record<string, unknown> = {},
+): Type<unknown> {
+  const args = { ...meta.args, ...story.args, ...overrides };
   const render = story.render ?? meta.render ?? ((a) => ({ props: a }));
   let run = (): StoryResult => render(args);
   for (const decorator of [...(story.decorators ?? []), ...(meta.decorators ?? [])]) {
