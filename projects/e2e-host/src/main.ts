@@ -1,16 +1,17 @@
-// Renders one library story per page load: `/?id=forms-input--default`, optionally with
-// `&globals=theme:dark;direction:rtl`. Without an id it lists every story.
+// Renders one library story per page load: `/?id=forms-input--default`. Without an id it lists
+// every story. Optional: `&globals=theme:dark;direction:rtl`, `&args=variant:ghost;disabled:true`
+// (only for stories that bind their args) and `&toolbar=1` for on-page controls.
 import '@angular/compiler';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { STORY_MODULES } from './generated/stories';
 import { renderStory } from './render-story';
 import { indexStories } from './story-index';
+import { addToolbar } from './toolbar';
+import { parseArgs, parsePairs } from './url-params';
 
 const params = new URLSearchParams(location.search);
-const globals = Object.fromEntries(
-  (params.get('globals') ?? '').split(';').map((pair) => pair.split(':')),
-);
+const globals = parsePairs(params.get('globals'));
 document.documentElement.setAttribute('data-theme', globals['theme'] ?? 'light');
 document.documentElement.dir = globals['direction'] === 'rtl' ? 'rtl' : 'ltr';
 
@@ -22,14 +23,15 @@ if (id) {
   if (!entry) throw new Error(`Unknown story: ${id}`);
   const layout = entry.story.parameters?.layout ?? entry.meta.parameters?.layout ?? 'centered';
   document.body.className = `layout-${layout}`;
-  bootstrapApplication(renderStory(entry), {
+  if (params.has('toolbar')) addToolbar(params);
+  bootstrapApplication(renderStory(entry, parseArgs(params.get('args'))), {
     providers: [provideZonelessChangeDetection()],
   }).catch((error: unknown) => console.error(error));
 } else {
   const list = document.createElement('ul');
   for (const story of stories) {
     const link = document.createElement('a');
-    link.href = `?id=${story.id}`;
+    link.href = `?id=${story.id}&toolbar=1`;
     link.textContent = `${story.meta.title} · ${story.id.split('--')[1]}`;
     list.appendChild(document.createElement('li')).appendChild(link);
   }

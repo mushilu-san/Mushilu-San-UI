@@ -77,7 +77,7 @@ correct Node version automatically.
 ```bash
 ./dev.sh build          # build the library (all entry points)
 ./dev.sh test           # run all tests with coverage
-./dev.sh stories        # component stories on :6006
+./dev.sh stories        # component stories on :6006 (dark, RTL and args controls)
 ./dev.sh stories:build
 ./dev.sh changeset      # add a changeset before a release PR
 ```
